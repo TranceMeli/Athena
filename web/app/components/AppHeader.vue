@@ -1,3 +1,12 @@
+<script setup lang="ts">
+const { user, logout } = useAuth()
+
+async function onLogout() {
+  await logout()
+  await navigateTo('/')
+}
+</script>
+
 <template>
   <header class="header">
     <div class="container header__inner">
@@ -21,6 +30,38 @@
       </nav>
       <span class="header__spacer" />
       <ThemeToggle />
+      <!-- Der Anmeldezustand ist nur im Browser bekannt: erst nach der Hydration anzeigen. -->
+      <ClientOnly>
+        <template v-if="user">
+          <NuxtLink
+            class="btn btn--outline"
+            to="/konto"
+          >
+            {{ user.profile?.displayName ?? $t('nav.account') }}
+          </NuxtLink>
+          <button
+            type="button"
+            class="btn btn--outline"
+            @click="onLogout"
+          >
+            {{ $t('nav.logout') }}
+          </button>
+        </template>
+        <template v-else>
+          <NuxtLink
+            class="btn btn--outline"
+            to="/anmelden"
+          >
+            {{ $t('nav.login') }}
+          </NuxtLink>
+          <NuxtLink
+            class="btn btn--primary"
+            to="/anmelden#registrieren"
+          >
+            {{ $t('nav.register') }}
+          </NuxtLink>
+        </template>
+      </ClientOnly>
     </div>
   </header>
 </template>
@@ -32,12 +73,15 @@
 
   &__inner {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-5);
+    gap: var(--space-3);
     min-height: 72px;
+    padding-block: var(--space-2);
   }
 
   &__logo {
+    margin-right: var(--space-3);
     color: var(--text);
     font-family: var(--font-head);
     font-size: 1.375rem;

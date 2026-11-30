@@ -37,7 +37,9 @@ export default defineNuxtConfig({
 
   // Oeffentliche Seiten per SSR, geschuetzte Bereiche als SPA.
   routeRules: {
+    '/studio': { ssr: false },
     '/studio/**': { ssr: false },
+    '/konto': { ssr: false },
     '/konto/**': { ssr: false }
   },
 

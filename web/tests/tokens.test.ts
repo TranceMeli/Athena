@@ -64,6 +64,10 @@ describe('design tokens', () => {
       ['accent-text', 'surface', 4.5],
       ['on-accent', 'accent', 4.5],
       ['danger-text', 'bg', 4.5],
+      ['danger-text', 'surface', 4.5],
+      ['danger-text', 'surface2', 4.5],
+      ['accent-text', 'surface2', 4.5],
+      ['ok-text', 'ok-bg', 4.5],
       ['ok-text', 'ok-bg', 4.5],
       ['warn-text', 'warn-bg', 4.5],
       ['text', 'chip-selected', 4.5]

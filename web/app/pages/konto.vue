@@ -1,0 +1,425 @@
+<script setup lang="ts">
+import { describeUserAgent } from '~/utils/device'
+import type { SessionInfo } from '~/utils/api'
+
+definePageMeta({ middleware: 'auth' })
+
+const { t, locale } = useI18n()
+const nuxtApp = useNuxtApp()
+const auth = useAuth()
+useHead({ title: () => `${t('account.title')} – ${t('app.name')}` })
+
+// Wird der Nutzer anderswo abgemeldet (Sitzung beendet), verlaesst die Seite den geschuetzten Bereich.
+watch(() => auth.user.value, async (user) => {
+  if (!user) {
+    await navigateTo('/anmelden')
+  }
+})
+
+const dateFormat = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }))
+const formatDate = (iso: string) => dateFormat.value.format(new Date(iso))
+
+// ---------- E-Mail aendern ----------
+const emailForm = useFormSubmit()
+const email = reactive({ newEmail: '', currentPassword: '' })
+const emailRequested = ref(false)
+
+async function onChangeEmail() {
+  emailRequested.value = false
+  const ok = await emailForm.run(() => nuxtApp.$api.post('/api/auth/change-email', { ...email, newEmail: email.newEmail.trim() }).then(() => true))
+  if (ok) {
+    emailRequested.value = true
+    email.newEmail = ''
+    email.currentPassword = ''
+  }
+}
+
+// ---------- Passwort aendern ----------
+const passwordForm = useFormSubmit()
+const password = reactive({ currentPassword: '', newPassword: '' })
+const passwordChanged = ref(false)
+
+async function onChangePassword() {
+  passwordChanged.value = false
+  const ok = await passwordForm.run(() => nuxtApp.$api.post('/api/auth/change-password', { ...password }).then(() => true))
+  if (ok) {
+    passwordChanged.value = true
+    password.currentPassword = ''
+    password.newPassword = ''
+    await loadSessions() // alle anderen Sitzungen wurden beendet
+  }
+}
+
+// ---------- Sitzungen ----------
+const sessions = ref<SessionInfo[]>([])
+const sessionsLoaded = ref(false)
+const sessionsError = ref(false)
+const sessionForm = useFormSubmit()
+
+async function loadSessions() {
+  try {
+    sessions.value = await nuxtApp.$api.get<SessionInfo[]>('/api/auth/sessions')
+    sessionsError.value = false
+  } catch {
+    sessionsError.value = true
+  } finally {
+    sessionsLoaded.value = true
+  }
+}
+
+function deviceLabel(session: SessionInfo): string {
+  const { browser, os } = describeUserAgent(session.userAgent)
+  if (browser && os) {
+    return t('account.sessions.device', { browser, os })
+  }
+  return browser ? t('account.sessions.deviceBrowserOnly', { browser }) : t('account.sessions.unknownDevice')
+}
+
+async function revoke(session: SessionInfo) {
+  const ok = await sessionForm.run(() => nuxtApp.$api.delete(`/api/auth/sessions/${session.id}`).then(() => true))
+  if (ok) {
+    await loadSessions()
+  }
+}
+
+async function onLogout() {
+  await auth.logout()
+}
+
+async function onLogoutAll() {
+  await sessionForm.run(() => auth.logoutAll())
+}
+
+onMounted(loadSessions)
+</script>
+
+<template>
+  <div
+    v-if="auth.user.value"
+    class="account"
+  >
+    <header class="account__head">
+      <div>
+        <h1>{{ $t('account.title') }}</h1>
+        <p class="muted">
+          {{ $t('account.signedInAs', { name: auth.user.value.profile?.displayName ?? auth.user.value.email }) }}
+          <template v-if="auth.user.value.profile">
+            (@{{ auth.user.value.profile.username }})
+          </template>
+        </p>
+      </div>
+      <button
+        type="button"
+        class="btn btn--outline"
+        @click="onLogout"
+      >
+        {{ $t('account.logout') }}
+      </button>
+    </header>
+
+    <section
+      class="card account__card"
+      aria-labelledby="email-title"
+    >
+      <h2 id="email-title">
+        {{ $t('account.email.title') }}
+      </h2>
+      <p class="muted">
+        {{ $t('account.email.intro', { email: auth.user.value.email }) }}
+      </p>
+
+      <AlertMessage
+        v-if="emailRequested"
+        variant="success"
+      >
+        {{ $t('account.email.done') }}
+      </AlertMessage>
+
+      <form
+        method="post"
+        class="stack"
+        @submit.prevent="onChangeEmail"
+      >
+        <AlertMessage
+          v-if="emailForm.message.value"
+          variant="error"
+        >
+          {{ emailForm.message.value }}
+        </AlertMessage>
+
+        <FormField
+          id="account-new-email"
+          :label="$t('fields.newEmail')"
+          :error="emailForm.fieldError('newEmail')"
+        >
+          <template #default="{ describedBy, invalid }">
+            <input
+              id="account-new-email"
+              v-model="email.newEmail"
+              class="input"
+              type="email"
+              name="new-email"
+              autocomplete="email"
+              required
+              :aria-describedby="describedBy"
+              :aria-invalid="invalid"
+            >
+          </template>
+        </FormField>
+
+        <FormField
+          id="account-email-password"
+          :label="$t('fields.currentPassword')"
+          :error="emailForm.fieldError('currentPassword')"
+        >
+          <template #default="{ describedBy, invalid }">
+            <input
+              id="account-email-password"
+              v-model="email.currentPassword"
+              class="input"
+              type="password"
+              name="current-password"
+              autocomplete="current-password"
+              required
+              :aria-describedby="describedBy"
+              :aria-invalid="invalid"
+            >
+          </template>
+        </FormField>
+
+        <div>
+          <button
+            type="submit"
+            class="btn btn--primary"
+            :disabled="emailForm.disabled.value"
+          >
+            {{ emailForm.pending.value ? $t('account.email.pending') : $t('account.email.submit') }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section
+      class="card account__card"
+      aria-labelledby="password-title"
+    >
+      <h2 id="password-title">
+        {{ $t('account.password.title') }}
+      </h2>
+      <p class="muted">
+        {{ $t('account.password.intro') }}
+      </p>
+
+      <AlertMessage
+        v-if="passwordChanged"
+        variant="success"
+      >
+        {{ $t('account.password.done') }}
+      </AlertMessage>
+
+      <form
+        method="post"
+        class="stack"
+        @submit.prevent="onChangePassword"
+      >
+        <AlertMessage
+          v-if="passwordForm.message.value"
+          variant="error"
+        >
+          {{ passwordForm.message.value }}
+        </AlertMessage>
+
+        <FormField
+          id="account-current-password"
+          :label="$t('fields.currentPassword')"
+          :error="passwordForm.fieldError('currentPassword')"
+        >
+          <template #default="{ describedBy, invalid }">
+            <input
+              id="account-current-password"
+              v-model="password.currentPassword"
+              class="input"
+              type="password"
+              name="current-password"
+              autocomplete="current-password"
+              required
+              :aria-describedby="describedBy"
+              :aria-invalid="invalid"
+            >
+          </template>
+        </FormField>
+
+        <FormField
+          id="account-new-password"
+          :label="$t('fields.newPassword')"
+          :hint="$t('fields.passwordHint')"
+          :error="passwordForm.fieldError('newPassword')"
+        >
+          <template #default="{ describedBy, invalid }">
+            <input
+              id="account-new-password"
+              v-model="password.newPassword"
+              class="input"
+              type="password"
+              name="new-password"
+              autocomplete="new-password"
+              minlength="12"
+              maxlength="128"
+              required
+              :aria-describedby="describedBy"
+              :aria-invalid="invalid"
+            >
+          </template>
+        </FormField>
+
+        <div>
+          <button
+            type="submit"
+            class="btn btn--primary"
+            :disabled="passwordForm.disabled.value"
+          >
+            {{ passwordForm.pending.value ? $t('account.password.pending') : $t('account.password.submit') }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section
+      class="card account__card"
+      aria-labelledby="sessions-title"
+    >
+      <h2 id="sessions-title">
+        {{ $t('account.sessions.title') }}
+      </h2>
+      <p class="muted">
+        {{ $t('account.sessions.intro') }}
+      </p>
+
+      <AlertMessage
+        v-if="sessionsError"
+        variant="error"
+      >
+        {{ $t('account.sessions.loadFailed') }}
+      </AlertMessage>
+
+      <AlertMessage
+        v-if="sessionForm.message.value"
+        variant="error"
+      >
+        {{ sessionForm.message.value }}
+      </AlertMessage>
+
+      <ul
+        v-if="sessions.length"
+        class="sessions"
+      >
+        <li
+          v-for="session in sessions"
+          :key="session.id"
+          class="sessions__item"
+        >
+          <div class="sessions__info">
+            <p class="sessions__device">
+              {{ deviceLabel(session) }}
+              <span
+                v-if="session.isCurrent"
+                class="badge badge--ok"
+              >
+                {{ $t('account.sessions.current') }}
+              </span>
+            </p>
+            <p class="muted sessions__meta">
+              {{ $t('account.sessions.lastUsed', { date: formatDate(session.lastSeenAt) }) }}
+              ·
+              {{ $t('account.sessions.started', { date: formatDate(session.startedAt) }) }}
+            </p>
+          </div>
+          <button
+            v-if="!session.isCurrent"
+            type="button"
+            class="btn btn--outline"
+            :aria-label="$t('account.sessions.revokeLabel', { device: deviceLabel(session) })"
+            @click="revoke(session)"
+          >
+            {{ $t('account.sessions.revoke') }}
+          </button>
+        </li>
+      </ul>
+      <p
+        v-else-if="sessionsLoaded && !sessionsError"
+        class="muted"
+      >
+        {{ $t('account.sessions.empty') }}
+      </p>
+
+      <div>
+        <button
+          type="button"
+          class="btn btn--danger"
+          @click="onLogoutAll"
+        >
+          {{ $t('account.sessions.revokeAll') }}
+        </button>
+      </div>
+    </section>
+  </div>
+</template>
+
+<style lang="scss" scoped>
+.account {
+  display: flex;
+  max-width: 720px;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-inline: auto;
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-5);
+  }
+}
+
+.sessions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: var(--surface2);
+  }
+
+  &__device {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  &__meta {
+    font-size: 0.875rem;
+  }
+}
+</style>

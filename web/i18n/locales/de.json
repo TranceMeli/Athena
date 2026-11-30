@@ -5,7 +5,10 @@
   },
   "nav": {
     "discover": "Entdecken",
-    "studio": "Studio",
+    "account": "Konto",
+    "login": "Anmelden",
+    "register": "Registrieren",
+    "logout": "Abmelden",
     "main": "Hauptnavigation",
     "skip": "Zum Inhalt springen"
   },
@@ -17,7 +20,7 @@
   "home": {
     "title": "Willkommen bei ATHENA",
     "intro": "Hier entsteht eine Plattform, auf der Kreative ihre Arbeiten zeigen, ordnen und mit Besuchern ins Gespräch kommen.",
-    "phase": "Phase 0: Fundament"
+    "phase": "Phase 1: Konto und Anmeldung"
   },
   "status": {
     "title": "Systemstatus",
@@ -29,5 +32,116 @@
     "ok": "in Ordnung",
     "unreachable": "nicht erreichbar",
     "degraded": "eingeschränkt"
+  },
+  "errors": {
+    "network": "Keine Verbindung zum Server. Bitte prüfe deine Internetverbindung und versuche es erneut.",
+    "validation": "Bitte prüfe deine Eingaben.",
+    "server": "Auf dem Server ist ein Fehler aufgetreten. Bitte versuche es später erneut.",
+    "rateLimit": "Zu viele Versuche in kurzer Zeit. Bitte warte eine Minute und versuche es dann erneut.",
+    "generic": "Das hat leider nicht geklappt. Bitte versuche es erneut."
+  },
+  "fields": {
+    "email": "E-Mail-Adresse",
+    "password": "Passwort",
+    "newPassword": "Neues Passwort",
+    "currentPassword": "Aktuelles Passwort",
+    "newEmail": "Neue E-Mail-Adresse",
+    "displayName": "Künstlername",
+    "username": "Benutzername",
+    "passwordHint": "Mindestens 12 Zeichen.",
+    "usernameHint": "3 bis 30 Zeichen: Buchstaben, Ziffern, Unterstrich, Bindestrich. Wird Teil deiner Profil-Adresse."
+  },
+  "auth": {
+    "title": "Willkommen bei ATHENA",
+    "subtitle": "Zeige deine Arbeiten, ordne sie und komm mit Besuchern ins Gespräch.",
+    "login": {
+      "title": "Anmelden",
+      "submit": "Anmelden",
+      "pending": "Anmelden …",
+      "forgot": "Passwort vergessen?",
+      "notConfirmed": "Bitte bestätige zuerst deine E-Mail-Adresse. Wir haben dir dazu einen Link geschickt.",
+      "resend": "Bestätigungsmail erneut senden",
+      "resent": "Falls für diese Adresse ein unbestätigtes Konto existiert, haben wir die E-Mail erneut gesendet."
+    },
+    "register": {
+      "title": "Konto erstellen",
+      "submit": "Registrieren",
+      "pending": "Registrieren …",
+      "terms": "Ich akzeptiere die {terms} und habe die {privacy} gelesen.",
+      "termsLink": "Nutzungsbedingungen",
+      "privacyLink": "Datenschutzerklärung",
+      "doneTitle": "Fast geschafft",
+      "done": "Wir haben eine E-Mail an {email} geschickt. Bitte öffne den Link darin, um dein Konto zu bestätigen. Danach kannst du dich anmelden.",
+      "doneHint": "Keine E-Mail erhalten? Prüfe den Spam-Ordner oder lass sie dir erneut senden."
+    },
+    "forgot": {
+      "title": "Passwort vergessen",
+      "intro": "Gib deine E-Mail-Adresse ein. Wenn ein bestätigtes Konto dazu existiert, schicken wir dir einen Link zum Zurücksetzen.",
+      "submit": "Link senden",
+      "pending": "Sende …",
+      "done": "Falls ein Konto mit dieser Adresse existiert, haben wir dir eine E-Mail geschickt."
+    },
+    "reset": {
+      "title": "Neues Passwort festlegen",
+      "submit": "Passwort speichern",
+      "pending": "Speichere …",
+      "done": "Dein Passwort wurde geändert. Alle Geräte wurden abgemeldet, du kannst dich jetzt neu anmelden.",
+      "invalidLink": "Der Link ist ungültig oder abgelaufen. Fordere bitte einen neuen an.",
+      "requestNew": "Neuen Link anfordern"
+    },
+    "confirm": {
+      "title": "E-Mail-Adresse bestätigen",
+      "working": "Bestätige deine E-Mail-Adresse …",
+      "done": "Deine E-Mail-Adresse ist bestätigt. Du kannst dich jetzt anmelden.",
+      "failed": "Der Bestätigungslink ist ungültig oder abgelaufen. Du kannst dir unten einen neuen schicken lassen.",
+      "resendTitle": "Neuen Link anfordern",
+      "resend": "Link senden"
+    },
+    "emailChange": {
+      "title": "Neue E-Mail-Adresse bestätigen",
+      "working": "Bestätige deine neue E-Mail-Adresse …",
+      "done": "Deine E-Mail-Adresse wurde geändert. Melde dich ab sofort mit der neuen Adresse an.",
+      "failed": "Der Link ist ungültig oder abgelaufen. Starte die Änderung bitte in deinem Konto neu."
+    },
+    "toLogin": "Zur Anmeldung"
+  },
+  "account": {
+    "title": "Mein Konto",
+    "signedInAs": "Angemeldet als {name}",
+    "logout": "Abmelden",
+    "email": {
+      "title": "E-Mail-Adresse ändern",
+      "intro": "Aktuell: {email}. Wir schicken einen Bestätigungslink an die neue Adresse, erst danach ändert sie sich.",
+      "submit": "Änderung anfordern",
+      "pending": "Sende …",
+      "done": "Wir haben einen Link an die neue Adresse geschickt. Die Änderung gilt nach der Bestätigung."
+    },
+    "password": {
+      "title": "Passwort ändern",
+      "intro": "Nach der Änderung werden alle anderen Geräte abgemeldet.",
+      "submit": "Passwort ändern",
+      "pending": "Speichere …",
+      "done": "Dein Passwort wurde geändert. Alle anderen Geräte wurden abgemeldet."
+    },
+    "sessions": {
+      "title": "Aktive Sitzungen",
+      "intro": "Diese Geräte sind aktuell bei ATHENA angemeldet.",
+      "current": "Dieses Gerät",
+      "device": "{browser} auf {os}",
+      "deviceBrowserOnly": "{browser}",
+      "unknownDevice": "Unbekanntes Gerät",
+      "lastUsed": "Zuletzt aktiv: {date}",
+      "started": "Angemeldet seit: {date}",
+      "revoke": "Abmelden",
+      "revokeLabel": "Sitzung auf {device} beenden",
+      "revokeAll": "Auf allen Geräten abmelden",
+      "empty": "Keine aktiven Sitzungen.",
+      "loadFailed": "Die Sitzungen konnten nicht geladen werden."
+    }
+  },
+  "legal": {
+    "terms": "Nutzungsbedingungen",
+    "privacy": "Datenschutzerklärung",
+    "placeholder": "Dieser Text wird vor dem Start der Plattform ergänzt."
   }
 }

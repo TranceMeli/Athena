@@ -59,7 +59,7 @@ Mailpit: <http://localhost:8025>, MinIO-Konsole: <http://localhost:9001>.
 | API-Tests (Unit, Architektur, Integration) | `dotnet test api/Athena.sln` |
 | Frontend-Unit-Tests (inkl. Kontrast der Tokens) | `cd web; npm test` |
 | ESLint / Stylelint / Typen | `npm run lint`, `npm run lint:css`, `npm run typecheck` |
-| E2E (Playwright, axe) | `npx playwright install chromium`, dann `npm run test:e2e` (Umgebung muss laufen) |
+| E2E (Playwright, axe) | Umgebung starten (API und `npm run dev`), dann `npm run test:e2e`. Ohne Browser-Download mit dem installierten Edge: `$env:E2E_BROWSER_CHANNEL="msedge"`. Die Tests legen Konten `e2e-*@example.com` an (danach in der Entwicklungsdatenbank löschen). |
 
 Die Integrationstests brauchen eine PostgreSQL-Datenbank und legen pro Testklasse eine eigene Datenbank `athena_test_*` an (und löschen sie danach).
 Verbindung über die Umgebungsvariable `TEST_DB_CONNECTION` (Benutzer mit `CREATEDB`-Recht, Standard: der lokale Entwicklungsbenutzer `athena`).

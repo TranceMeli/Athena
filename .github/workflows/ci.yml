@@ -108,7 +108,9 @@ jobs:
       - name: API und Web starten
         run: |
           dotnet run --project api/src/Athena.Api --no-launch-profile --urls http://localhost:8081 > api.log 2>&1 &
-          (cd web && npm run build && PORT=3000 node .output/server/index.mjs > ../web.log 2>&1 &)
+          # Dev-Server: leitet /api an die API weiter (in Produktion macht das der Proxy) und die API
+          # schreibt Mails als Dateien (Development), aus denen die Tests Links lesen.
+          (cd web && npx nuxt dev --port 3000 > ../web.log 2>&1 &)
           for i in $(seq 1 60); do
             curl -sf http://localhost:8081/api/health/ready && curl -sf http://localhost:3000/ > /dev/null && exit 0
             sleep 2
