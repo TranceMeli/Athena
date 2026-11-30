@@ -23,9 +23,6 @@ coverage/
 playwright-report/
 test-results/
 
-# Rendering-Ergebnisse und Werkzeuge
-docs/uml/*.png
-docs/uml/*.svg
 tools/
 
 *.log

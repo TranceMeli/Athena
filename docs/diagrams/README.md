@@ -1,0 +1,14 @@
+# Diagramme
+
+Alle Diagramme sind Mermaid-Blöcke in Markdown. GitHub, VS Code (mit Markdown-Vorschau) und viele andere Werkzeuge rendern sie direkt, ein eigenes Renderwerkzeug ist nicht nötig.
+
+| Diagramm | Datei |
+|---|---|
+| Domänenmodell (ER) | [01-domain-model.md](01-domain-model.md) |
+| Anwendungsfälle | [02-use-cases.md](02-use-cases.md) |
+| Authentifizierung (Sequenz) | [03-auth-sequence.md](03-auth-sequence.md) |
+| Sichtbarkeit eines Werks (Zustände) | [04-visibility-state.md](04-visibility-state.md) |
+| Architektur und Deployment | [05-deployment.md](05-deployment.md) |
+| Werk aufrufen (Sequenz) | [06-view-work-sequence.md](06-view-work-sequence.md) |
+
+Änderungen an Konzept oder Datenmodell zuerst hier nachziehen, damit Diagramme und Code nicht auseinanderlaufen.

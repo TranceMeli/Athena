@@ -10,7 +10,7 @@ Stand: **Phase 0 (Fundament)**. Konzept, Datenmodell und Diagramme: [docs/](docs
 api/      .NET 10 Solution (src/Athena.Api, tests/*)
 web/      Nuxt 4 (Vue 3, TypeScript, SCSS, eigene Design-Tokens, kein Tailwind)
 deploy/   Docker Compose, Caddy-Proxy, .env.example
-docs/     UML (PlantUML), Entscheidungen
+docs/     Diagramme (Mermaid, siehe docs/diagrams), Entscheidungen
 ```
 
 ## Voraussetzungen
