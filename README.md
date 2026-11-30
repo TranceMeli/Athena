@@ -61,7 +61,28 @@ Mailpit: <http://localhost:8025>, MinIO-Konsole: <http://localhost:9001>.
 | ESLint / Stylelint / Typen | `npm run lint`, `npm run lint:css`, `npm run typecheck` |
 | E2E (Playwright, axe) | `npx playwright install chromium`, dann `npm run test:e2e` (Umgebung muss laufen) |
 
-Die Integrationstests mit echter Datenbank (Testcontainers) werden ohne Docker übersprungen und laufen in der CI.
+Die Integrationstests brauchen eine PostgreSQL-Datenbank und legen pro Testklasse eine eigene Datenbank `athena_test_*` an (und löschen sie danach).
+Verbindung über die Umgebungsvariable `TEST_DB_CONNECTION` (Benutzer mit `CREATEDB`-Recht, Standard: der lokale Entwicklungsbenutzer `athena`).
+Ist keine Datenbank erreichbar, werden sie lokal übersprungen; in der CI (`CI=true`) oder mit `REQUIRE_TEST_DB=1` schlagen sie dann fehl.
+
+## Datenbank-Migrationen
+
+Das EF-Werkzeug ist als lokales Tool im Repo festgelegt (`dotnet tool restore`).
+
+```powershell
+cd api
+dotnet tool restore
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+dotnet ef migrations add NameDerMigration --project src/Athena.Api --startup-project src/Athena.Api --output-dir Infrastructure/Persistence/Migrations
+dotnet ef database update --project src/Athena.Api --startup-project src/Athena.Api
+```
+
+Ein Test schlägt fehl, wenn das Modell geändert wurde, ohne eine Migration zu erzeugen.
+
+## E-Mail in der Entwicklung
+
+Solange kein Mailserver angebunden ist, schreibt die API jede Mail (zum Beispiel den Bestätigungslink) als Textdatei nach
+`api/src/Athena.Api/.dev-mail/` und ins Log. Der echte Versand (SMTP oder Anbieter) kommt vor dem ersten Deployment.
 
 ## Konfiguration
 

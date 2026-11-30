@@ -56,7 +56,7 @@ erDiagram
     ArtistProfile {
         uuid id PK
         uuid user_id FK
-        string username UK "citext"
+        string username UK "immer klein geschrieben"
         string display_name
         string bio
         bool comments_enabled

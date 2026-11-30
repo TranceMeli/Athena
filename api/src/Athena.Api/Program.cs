@@ -1,6 +1,12 @@
 using Athena.Api.Common.Configuration;
+using Athena.Api.Common.Email;
+using Athena.Api.Common.RateLimiting;
 using Athena.Api.Features.Health;
+using Athena.Api.Features.Identity;
+using Athena.Api.Features.Profiles;
+using Athena.Api.Infrastructure.Email;
 using Athena.Api.Infrastructure.Persistence;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Serilog;
@@ -34,9 +40,23 @@ try
             "Die Datenbankverbindung fehlt. Setze DB_CONNECTION (siehe deploy/.env.example) oder ConnectionStrings:Default.");
     }
 
+    builder.Services.AddSingleton(TimeProvider.System);
+
     builder.Services.AddDbContext<AthenaDbContext>(options => options
         .UseNpgsql(connectionString)
         .UseSnakeCaseNamingConvention());
+
+    // Schluessel fuer E-Mail-/Reset-Token in der Datenbank, damit sie Neustarts und mehrere Instanzen ueberleben.
+    builder.Services.AddDataProtection()
+        .SetApplicationName("athena")
+        .PersistKeysToDbContext<AthenaDbContext>();
+
+    builder.Services.AddSingleton<IEmailSender, DevFileEmailSender>();
+    builder.Services.AddAthenaRateLimiting(
+        builder.Configuration.GetValue("Athena:RateLimits:AuthPerMinute", 10));
+
+    builder.Services.AddIdentityFeature();
+    builder.Services.AddProfilesFeature();
 
     builder.Services.AddProblemDetails();
     builder.Services.AddOpenApi();
@@ -46,6 +66,7 @@ try
     app.UseExceptionHandler();
     app.UseStatusCodePages();
     app.UseSerilogRequestLogging();
+    app.UseRateLimiter();
 
     if (app.Environment.IsDevelopment())
     {
@@ -53,6 +74,7 @@ try
     }
 
     app.MapHealthEndpoints();
+    app.MapAuthEndpoints();
 
     app.Run();
 }

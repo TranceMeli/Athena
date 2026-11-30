@@ -27,6 +27,9 @@ tools/
 
 *.log
 
+# Entwicklungs-Mails (Bestaetigungslinks), siehe DevFileEmailSender
+.dev-mail/
+
 # Editor / OS
 .idea/
 .vscode/*

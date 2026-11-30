@@ -17,6 +17,7 @@ public static class FlatEnvironmentMapping
         ("ACCESS_TOKEN_MINUTES", "Athena:Auth:AccessTokenMinutes"),
         ("REFRESH_TOKEN_DAYS", "Athena:Auth:RefreshTokenDays"),
         ("COOKIE_SECURE", "Athena:Auth:CookieSecure"),
+        ("MAIL_FROM", "Athena:Mail:From"),
     ];
 
     public static IDictionary<string, string?> Collect(Func<string, string?> getVariable)

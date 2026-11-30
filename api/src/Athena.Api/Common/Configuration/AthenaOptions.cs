@@ -9,6 +9,24 @@ public sealed class AthenaOptions
     public string PublicOrigin { get; set; } = "http://localhost:8080";
 
     public AuthOptions Auth { get; set; } = new();
+
+    public MailOptions Mail { get; set; } = new();
+
+    public RateLimitOptions RateLimits { get; set; } = new();
+}
+
+public sealed class MailOptions
+{
+    public string From { get; set; } = "noreply@athena.local";
+
+    /// <summary>Ordner (relativ zum Content-Root) fuer den Entwicklungsversand als Dateien.</summary>
+    public string DevPickupDirectory { get; set; } = ".dev-mail";
+}
+
+public sealed class RateLimitOptions
+{
+    /// <summary>Erlaubte Anfragen pro Minute und IP an Auth-Endpunkte.</summary>
+    public int AuthPerMinute { get; set; } = 10;
 }
 
 public sealed class AuthOptions
@@ -70,6 +88,16 @@ public sealed class AthenaOptionsValidator(string environmentName) : IValidateOp
         if (string.IsNullOrWhiteSpace(auth.Issuer) || string.IsNullOrWhiteSpace(auth.Audience))
         {
             failures.Add("Athena:Auth:Issuer und Athena:Auth:Audience duerfen nicht leer sein.");
+        }
+
+        if (string.IsNullOrWhiteSpace(options.Mail.From) || !options.Mail.From.Contains('@'))
+        {
+            failures.Add("Athena:Mail:From (MAIL_FROM) muss eine E-Mail-Adresse sein.");
+        }
+
+        if (options.RateLimits.AuthPerMinute is < 1 or > 100_000)
+        {
+            failures.Add("Athena:RateLimits:AuthPerMinute muss zwischen 1 und 100000 liegen.");
         }
 
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);

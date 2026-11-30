@@ -13,6 +13,24 @@ jobs:
   api:
     name: API (.NET)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: athena
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U athena"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      # Integrationstests legen pro Lauf eigene Datenbanken an (Benutzer braucht CREATEDB, hier Superuser).
+      TEST_DB_CONNECTION: Host=localhost;Port=5432;Database=postgres;Username=athena;Password=ci-only-password
+      CI: "true"
     defaults:
       run:
         working-directory: api
@@ -23,7 +41,6 @@ jobs:
           dotnet-version: 10.0.x
       - run: dotnet restore
       - run: dotnet build --no-restore -c Release
-      # Docker ist auf ubuntu-latest vorhanden: die Testcontainers-Tests laufen hier mit.
       - run: dotnet test --no-build -c Release
       - name: Bekannte Schwachstellen in Paketen
         run: dotnet list package --vulnerable --include-transitive
