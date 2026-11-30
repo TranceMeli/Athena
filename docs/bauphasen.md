@@ -1,0 +1,168 @@
+# Bauphasen und Datenschutz-Plan
+
+Stand: 2026-11-30. Dieses Dokument ist der gemeinsame Plan für ATHENA: Phasen mit Status und der Datenschutz als Querschnittsthema, abgeleitet aus der Checkliste „DSGVO-konforme Webanwendungen". Es ist eine Arbeitsgrundlage und keine Rechtsberatung. Rechtstexte (Datenschutzerklärung, Impressum, Nutzungsbedingungen) sollten vor dem Start rechtlich geprüft werden.
+
+Die Entscheidungen zur Architektur stehen in der Konzeptbeschreibung, die Diagramme in [diagrams/](diagrams/).
+
+## 1. Phasenübersicht
+
+Datenschutzaufgaben sind **fett** markiert und in Abschnitt 2 erklärt.
+
+| Phase | Inhalt | Status |
+|---|---|---|
+| 0 Fundament | Repo, API-Gerüst, Nuxt, Tokens, CI, lokale Umgebung | erledigt |
+| 1 Identity | Registrierung, E-Mail-Bestätigung, Login (JWT-Cookies), CSRF, Refresh-Rotation, Sitzungen, Passwort und E-Mail ändern, Rollen, Frontend | erledigt |
+| 2 Profil | Profil bearbeiten (Banner, Bild, Bio, Links), Disziplinen, öffentliche Profilseite per SSR. **Footer mit Pflichtlinks und Impressum-Platzhalter, Cookie „i18n_redirected" abschalten, Verarbeitungsverzeichnis beginnen, Passwort-Hash-Iterationen prüfen** | nächste |
+| 3 Werke und Medien | Werke, Upload (erst Bild, dann Audio), Metadaten, Sichtbarkeit, Veröffentlichungsdatum, Freundes-Link. **EXIF- und GPS-Daten aus Uploads entfernen, Medienspeicher als Auftragsverarbeiter erfassen** | geplant |
+| 4 Sammlungen | Sammlungen, Reihenfolge, Featured Works, Freundes-Link für Sammlungen. **Standard-Ablauf für Freundes-Links festlegen** | geplant |
+| 5 Kommentare | Profil- und Werkkommentare, Antworten, Moderation, Melden. **Keine IP-Speicherung, Anonymisierung bei Kontolöschung, Meldeverfahren** | geplant |
+| 6 Studio-Abschluss | Dashboard, Konto löschen, Datenexport. **Löschkonzept mit automatischen Aufräumjobs, Auskunft und Export, MFA für Admin-Konten, Protokoll sicherheitsrelevanter Ereignisse** | geplant |
+| 7 Entdecken | Suche, Filter, neue Werke. **Keine Tracker, keine personalisierte Auswertung** | geplant |
+| 8 Deployment-Bereitschaft | Produktionskonfiguration, Backups, Monitoring, Audits. **TLS, AVV, finale Rechtstexte, Consent-Entscheidung, Wiederherstellungstest, Incident-Prozess, Sicherheitsprüfung, Datenschutz-Folgenabschätzung prüfen** | geplant |
+
+## 2. Datenschutz-Querschnitt
+
+Status: **erfüllt**, **teilweise**, **offen** (bezogen auf den heutigen Code).
+
+### 2.1 Verantwortliche und Dienstleister (Checkliste 1)
+
+| Anforderung | Status | Plan |
+|---|---|---|
+| Verantwortlichen bestimmen | offen | Betreiber (Person oder Firma) festlegen, Voraussetzung für Impressum und Datenschutzerklärung. Phase 8, Entscheidung früher. |
+| Auftragsverarbeiter erfassen | offen | Siehe Abschnitt 4. Liste wächst mit den Hosting-Entscheidungen. |
+| AVV mit jedem Dienstleister | offen | Vor dem Livegang abschließen (Hoster, E-Mail-Dienst, Objektspeicher, Backup-Ziel). Phase 8. |
+| Drittlandübermittlung prüfen | offen | Besonders bei US-Anbietern (z. B. Cloudflare R2). Standardvertragsklauseln dokumentieren oder EU-Anbieter bevorzugen. Phase 8. |
+| Verzeichnis von Verarbeitungstätigkeiten (Art. 30) | offen | Lebendes Dokument unter `docs/datenschutz/`, ab Phase 2 mitführen. |
+
+### 2.2 Datenminimierung und Zweckbindung (Checkliste 2)
+
+| Anforderung | Status | Plan |
+|---|---|---|
+| Keine Pflichtfelder ohne Zweck | erfüllt | Registrierung fragt nur Künstlername, Benutzername, E-Mail, Passwort und Zustimmung ab. Bei neuen Feldern jeweils Zweck prüfen. |
+| Keine unnötige Speicherung von IP, Standort, Geräte-ID | erfüllt | Die IP wird nur flüchtig im Arbeitsspeicher für das Rate Limiting genutzt. Gespeichert wird je Sitzung nur der User-Agent (für die Geräteliste). |
+| Server-Logs trennen und begrenzen | offen | Log-Inhalte und Aufbewahrungsdauer festlegen (z. B. 14 bis 30 Tage, keine Passwörter, Tokens oder Mailinhalte). Phase 8. |
+| Löschfristen je Datenkategorie, automatisiert | offen | Vorschlag in Abschnitt 5. Aufräumjobs in Phase 6. |
+| Pseudonymisierung, Verschlüsselung | teilweise | Passwörter und Refresh-Tokens liegen nur als Hash vor, Freundes-Links ebenso. Verschlüsselung ruhender Daten über den Hoster (Phase 8). |
+| Need-to-know-Zugriff | erfüllt | Besitzer-Prüfung und Rollen sind umgesetzt, Sichtbarkeit wird zentral durchgesetzt (Phase 3). |
+| EXIF/GPS aus hochgeladenen Bildern entfernen | offen | Phase 3. |
+
+### 2.3 Rechtsgrundlagen (Checkliste 3)
+
+| Funktion | Rechtsgrundlage | Hinweis |
+|---|---|---|
+| Registrierung, Login, Konto, Werke und Profil veröffentlichen | Vertrag (Art. 6 Abs. 1 lit. b) | Nutzungsvertrag zwischen Plattform und Künstler |
+| Kommentare schreiben | Vertrag bzw. berechtigtes Interesse | In der Datenschutzerklärung beschreiben, wer Kommentare sieht |
+| Sicherheit, Rate Limiting, Missbrauchsschutz | Berechtigtes Interesse (Art. 6 Abs. 1 lit. f) | Interessenabwägung kurz dokumentieren |
+| Systemmails (Bestätigung, Passwort) | Vertrag | Keine Werbung in Systemmails |
+| Newsletter, Statistik, Marketing | Einwilligung | Aktuell **nicht vorgesehen**. Falls später doch: Opt-in, nachweisbar, widerrufbar. |
+
+### 2.4 Informationspflichten (Checkliste 4)
+
+| Anforderung | Status | Plan |
+|---|---|---|
+| Datenschutzerklärung mit allen Pflichtangaben | offen (Platzhalterseite) | Inhalte stehen in der Checkliste Abschnitt 4. Entwurf in Phase 8, aber Gliederung schon in Phase 2 anlegen. |
+| Hinweis bei der Registrierung | teilweise | Link zur Datenschutzerklärung ist im Formular. Zusätzlich kurz nennen, dass Profil und Werke **öffentlich** sind. |
+| Hinweis auf Beschwerderecht, Rechte, Speicherdauer | offen | Teil der Datenschutzerklärung. |
+
+### 2.5 Cookies, lokaler Speicher und Consent (Checkliste 5)
+
+Heutige Zugriffe auf das Endgerät (alle technisch notwendig oder vom Nutzer gewünscht, daher ohne Einwilligung nach § 25 Abs. 2 TDDDG):
+
+| Eintrag | Art | Zweck | Bewertung |
+|---|---|---|---|
+| `athena_at` (bzw. `__Host-athena_at`) | Cookie, HttpOnly | Anmeldung | notwendig |
+| `athena_rt` (bzw. `__Secure-athena_rt`) | Cookie, HttpOnly | Sitzung erneuern | notwendig |
+| `athena_csrf` | Cookie, HttpOnly | Schutz vor CSRF | notwendig |
+| `athena-theme` | localStorage | gewählter Farbmodus | vom Nutzer gewünschte Funktion |
+| `athena-session-hint` | localStorage | „war angemeldet" (spart Anfragen) | notwendig, enthält kein Geheimnis |
+| `i18n_redirected` | Cookie | Sprachwahl des i18n-Moduls | **nicht nötig**, solange es nur Deutsch gibt: **abschalten** (Phase 2) |
+
+Weitere Punkte:
+
+- **Keine Drittanbieter-Einbindungen**: Schriften sind selbst gehostet, es gibt keine Analyse, kein Tracking, keine Werbung. Damit ist **kein Cookie-Banner nötig**, solange das so bleibt.
+- Regel für die Zukunft: Jede neue Einbindung (Analyse, Einbettung von Videos, externe Schriften, Karten) braucht vorher eine Bewertung. Externe Medien (YouTube, SoundCloud-Einbettungen bei externen Links) erst nach Klick laden.
+- Falls doch einwilligungspflichtige Dienste kommen: gleichwertige Schaltflächen „Alle akzeptieren", „Alle ablehnen", „Einstellungen", dauerhafter Link zu den Einstellungen, Consent-Protokoll (Zeitpunkt, Version, Auswahl).
+
+### 2.6 Technische Sicherheit (Checkliste 6, Art. 32)
+
+| Anforderung | Status | Plan |
+|---|---|---|
+| TLS überall | offen | Produktion mit HTTPS, HSTS, Cookie-Präfixe `__Host-`/`__Secure-` sind vorbereitet (`COOKIE_SECURE`). Phase 8. |
+| Sichere Passwort-Speicherung | teilweise | Identity speichert gesalzene PBKDF2-Hashes (Standard 100.000 Iterationen). Iterationszahl gegen aktuelle Empfehlungen (OWASP) prüfen und gegebenenfalls erhöhen oder auf Argon2id umstellen. Phase 2. |
+| MFA für Admin-Konten (und optional Nutzer) | offen | TOTP über Identity. Admin-Konten Pflicht, Nutzer optional. Phase 6. |
+| Rollen und minimale Rechte | erfüllt | Rollen `User`/`Admin`, Besitzer-Prüfung. |
+| Eingabevalidierung, XSS, CSRF | erfüllt/teilweise | Validierung, CSRF-Schutz und Cookie-Attribute sind umgesetzt, Kommentare werden nur als Text ausgegeben (Phase 5). Content-Security-Policy in Phase 8. |
+| Sichere Sessions, kurze Laufzeiten | erfüllt | Access Token 15 Minuten, Refresh-Rotation, Widerruf wirkt sofort, Höchstdauer 90 Tage. |
+| Updates, Dependency-Scans, Pentest | teilweise | CI listet bekannte Schwachstellen. Regelmäßiger Rhythmus und Sicherheitsprüfung (ASVS-Liste) in Phase 8. |
+| Backups, Wiederherstellungstest | offen | Phase 8, inklusive Aufbewahrungsdauer (siehe Löschkonzept). |
+| Protokoll sicherheitsrelevanter Ereignisse | teilweise | Wiederverwendete Refresh-Tokens werden geloggt. Zusätzlich Audit-Protokoll für Admin-Aktionen, Passwortänderungen und Sperren (ohne unnötige personenbezogene Daten). Phase 6. |
+| Vorfallreaktion (Meldung binnen 72 Stunden) | offen | Kurzer Prozess als Dokument, Kontaktweg zur Aufsichtsbehörde. Phase 8. |
+| Datenschutz-Folgenabschätzung (Art. 35) | offen | Einschätzung dokumentieren. Bei einer Plattform ohne Profiling, Tracking oder sensible Daten voraussichtlich nicht erforderlich, die Begründung gehört trotzdem ins Dokument. Phase 8. |
+
+### 2.7 Betroffenenrechte (Checkliste 7)
+
+| Recht | Status | Plan |
+|---|---|---|
+| Auskunft und Datenübertragbarkeit | offen | JSON-Export aller eigenen Daten im Konto (Profil, Werke, Sammlungen, Kommentare, Sitzungen) mit Download der Medien. Phase 6. |
+| Berichtigung | teilweise | E-Mail und Passwort änderbar. Profil in Phase 2, Werke in Phase 3. |
+| Löschung | offen | „Konto löschen" mit Neu-Eingabe des Passworts: Konto, Profil, Werke, Sammlungen, Medien (inklusive Objektspeicher) werden gelöscht, Kommentare auf fremden Seiten anonymisiert („Gelöschter Nutzer"). Backups laufen nach der festgelegten Frist aus. Phase 6. |
+| Widerspruch und Widerruf | erfüllt (derzeit gegenstandslos) | Es gibt keine einwilligungsbasierte Verarbeitung. Kontaktweg in der Datenschutzerklärung. |
+| Beschwerderecht | offen | Hinweis in der Datenschutzerklärung. |
+| Identitätsprüfung ohne Zusatzdaten | erfüllt | Anfragen laufen über das angemeldete Konto bzw. die bestätigte E-Mail. |
+| Reaktionsfrist (ein Monat) | offen | Interne Anlaufstelle und Prozess festlegen, Phase 8. |
+
+### 2.8 Pflichtseiten und Dokumentation (Checkliste 8)
+
+| Anforderung | Status | Plan |
+|---|---|---|
+| Impressum (§ 5 DDG) | offen | Seite `/impressum` anlegen, **Footer mit Links zu Impressum, Datenschutz und Nutzungsbedingungen auf jeder Seite** (Phase 2). Inhalt nach Klärung des Betreibers. |
+| Datenschutzerklärung | offen (Platzhalter) | Siehe 2.4. |
+| Nutzungsbedingungen | offen (Platzhalter) | Phase 8, zusammen mit Regeln für Inhalte, Urheberrecht, Meldeverfahren (DSA). |
+| Dauerhafter Link zu Cookie-/Consent-Einstellungen | nicht nötig | Nur nötig, falls später einwilligungspflichtige Dienste kommen. |
+| AVV, TOMs, Löschkonzept, Risikobewertung versionieren | offen | Ablage unter `docs/datenschutz/` im Repo (Dokumente versioniert, ohne Geheimnisse). |
+| Dokumentation bei Änderungen aktualisieren | offen | Regel: Pull Requests, die Daten, Dienste oder Cookies ändern, aktualisieren `docs/datenschutz/`. |
+
+## 3. Sofort umsetzbar (kleine Aufgaben, Phase 2)
+
+1. Cookie `i18n_redirected` abschalten (Spracherkennung per Cookie deaktivieren, solange es nur Deutsch gibt).
+2. Footer mit Links zu Impressum, Datenschutz und Nutzungsbedingungen; Seite `/impressum` als Platzhalter.
+3. Hinweis im Registrierungsformular, dass Profil und Werke öffentlich sichtbar sind.
+4. Passwort-Hash-Iterationen prüfen (Messung auf dem Zielsystem, Ziel: moderat unter 0,5 s pro Login).
+5. Ordner `docs/datenschutz/` mit Vorlage für das Verarbeitungsverzeichnis anlegen.
+
+## 4. Dienstleister (Auftragsverarbeiter), vorläufig
+
+Noch nichts entschieden, es wird lokal entwickelt. Jeder Eintrag braucht vor dem Livegang einen AVV und eine Prüfung der Drittlandübermittlung.
+
+| Zweck | Kandidat | Offene Frage |
+|---|---|---|
+| Hosting (Server, Datenbank) | offen | EU-Standort, AVV |
+| Objektspeicher für Medien | Cloudflare R2 oder anderer S3-kompatibler Anbieter | Standort, Drittlandübermittlung (R2) |
+| E-Mail-Versand | offen | EU-Anbieter bevorzugen, AVV |
+| Backups | offen | Verschlüsselung, Aufbewahrung |
+| CI/Code (GitHub) | GitHub | Enthält keine Nutzerdaten, kein AVV für Nutzerdaten nötig. Keine echten Daten in Tests oder Logs. |
+
+## 5. Datenkategorien und Löschfristen (Vorschlag zur Freigabe)
+
+| Daten | Zweck | Löschfrist |
+|---|---|---|
+| Konto (E-Mail, Passwort-Hash, Zustimmung mit Zeitpunkt) | Anmeldung | bis zur Kontolöschung |
+| Unbestätigte Konten | Registrierung | nach 7 Tagen automatisch |
+| Profil, Werke, Sammlungen, Medien | Kernfunktion | bis zur Löschung durch den Nutzer oder die Kontolöschung; als gelöscht markierte Werke endgültig nach 30 Tagen |
+| Kommentare | Interaktion | bis zur Löschung; bei Kontolöschung des Autors anonymisiert |
+| Refresh-Tokens und Sitzungen | Anmeldung | abgelaufene und widerrufene nach 30 Tagen |
+| Freundes-Links | Teilen | bis zum Widerruf oder Ablauf (Standard-Ablauf in Phase 4 festlegen) |
+| Server-Logs | Sicherheit, Fehlersuche | 14 bis 30 Tage, ohne Passwörter, Tokens und Mailinhalte |
+| Backups | Wiederherstellung | z. B. 30 Tage Rotation, gelöschte Konten laufen so aus |
+| Meldungen (Inhalte melden) | Moderation | nach Abschluss und Frist (z. B. 6 Monate) |
+
+## 6. Offene Entscheidungen zum Datenschutz
+
+1. **Wer ist der Betreiber?** (Privatperson, Verein, Firma) Das bestimmt Impressum, Datenschutzerklärung und Verträge.
+2. **Hoster und Region**: Ziel EU. Bestimmt Drittlandfragen und AVV.
+3. **Objektspeicher**: R2 (US-Anbieter) oder EU-Alternative.
+4. **E-Mail-Dienst**: EU-Anbieter mit AVV.
+5. **Admin-MFA** verpflichtend (Empfehlung: ja).
+6. **Aufbewahrungsfristen** aus Abschnitt 5 bestätigen oder ändern.
+7. **Altersgrenze**: Ab welchem Alter dürfen Nutzer ein Konto anlegen (in der Regel 16 Jahre, sonst Zustimmung der Eltern)? In die Nutzungsbedingungen aufnehmen.
+8. **Rechtliche Prüfung** der finalen Texte (Datenschutzerklärung, Impressum, Nutzungsbedingungen) vor dem Livegang.
