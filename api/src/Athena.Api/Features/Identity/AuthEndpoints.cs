@@ -1,4 +1,5 @@
 using System.Text;
+using Athena.Api.Common.Authorization;
 using Athena.Api.Common.Configuration;
 using Athena.Api.Common.Contracts;
 using Athena.Api.Common.Email;
@@ -23,6 +24,10 @@ public static class AuthEndpoints
         group.MapPost("/register", Register);
         group.MapPost("/confirm-email", ConfirmEmail);
         group.MapPost("/resend-confirmation", ResendConfirmation);
+
+        app.MapSessionEndpoints();
+        app.MapAccountEndpoints();
+        app.MapAdminEndpoints();
 
         return app;
     }
@@ -89,7 +94,15 @@ public static class AuthEndpoints
                 return Results.Accepted();
             }
 
-            return Results.ValidationProblem(ToErrors(created.Errors));
+            return Results.ValidationProblem(IdentityErrorMapper.ToErrors(created.Errors));
+        }
+
+        var roleResult = await users.AddToRoleAsync(user, Roles.User);
+        if (!roleResult.Succeeded)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            logger.LogError("Rolle {Role} konnte nicht zugewiesen werden: {Errors}", Roles.User, roleResult.Errors);
+            return Results.Problem(title: "Die Registrierung ist fehlgeschlagen.", statusCode: StatusCodes.Status500InternalServerError);
         }
 
         var outcome = await profiles.CreateAsync(user.Id, request.Username!, displayName, cancellationToken);
@@ -185,7 +198,7 @@ public static class AuthEndpoints
     }
 
     /// <summary>Ein Fehler beim Mailversand darf die Registrierung nicht scheitern lassen (erneut senden ist moeglich).</summary>
-    private static async Task TrySendAsync(
+    internal static async Task TrySendAsync(
         IEmailSender mail, EmailMessage message, ILogger logger, CancellationToken cancellationToken)
     {
         try
@@ -198,19 +211,7 @@ public static class AuthEndpoints
         }
     }
 
-    private static Dictionary<string, string[]> ToErrors(IEnumerable<IdentityError> identityErrors) =>
-        identityErrors
-            .GroupBy(e => e.Code.StartsWith("Password", StringComparison.Ordinal) ? "password" : "general")
-            .ToDictionary(g => g.Key, g => g.Select(e => TranslateError(e)).ToArray());
-
-    private static string TranslateError(IdentityError error) => error.Code switch
-    {
-        "PasswordTooShort" => "Das Passwort muss mindestens 12 Zeichen lang sein.",
-        "PasswordRequiresUniqueChars" => "Das Passwort enthält zu wenige verschiedene Zeichen.",
-        _ => error.Description,
-    };
-
-    private static IResult InvalidLink() =>
+    internal static IResult InvalidLink() =>
         Results.Problem(
             title: "Der Bestätigungslink ist ungültig oder abgelaufen.",
             statusCode: StatusCodes.Status400BadRequest);

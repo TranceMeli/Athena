@@ -1,0 +1,274 @@
+using System.Security.Claims;
+using Athena.Api.Common.Authorization;
+using Athena.Api.Common.Configuration;
+using Athena.Api.Common.Email;
+using Athena.Api.Common.RateLimiting;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
+
+namespace Athena.Api.Features.Identity;
+
+/// <summary>Passwort vergessen/aendern und E-Mail-Adresse aendern. Sensible Aenderungen verlangen das aktuelle Passwort.</summary>
+public static class AccountEndpoints
+{
+    public static IEndpointRouteBuilder MapAccountEndpoints(this IEndpointRouteBuilder app)
+    {
+        var group = app.MapGroup("/api/auth")
+            .WithTags("Auth")
+            .RequireRateLimiting(RateLimitingExtensions.AuthPolicy);
+
+        group.MapPost("/forgot-password", ForgotPassword);
+        group.MapPost("/reset-password", ResetPassword);
+        group.MapPost("/change-password", ChangePassword).RequireAuthorization();
+        group.MapPost("/change-email", ChangeEmail).RequireAuthorization();
+        group.MapPost("/confirm-email-change", ConfirmEmailChange);
+
+        return app;
+    }
+
+    /// <summary>Antwortet immer mit 202, egal ob es ein Konto gibt.</summary>
+    private static async Task<IResult> ForgotPassword(
+        ForgotPasswordRequest request,
+        UserManager<AppUser> users,
+        IEmailSender mail,
+        IOptions<AthenaOptions> options,
+        ILoggerFactory loggerFactory,
+        CancellationToken cancellationToken)
+    {
+        var email = request.Email?.Trim();
+        if (!AuthValidation.IsValidEmail(email))
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["email"] = ["Bitte eine gültige E-Mail-Adresse angeben."],
+            });
+        }
+
+        var user = await users.FindByEmailAsync(email!);
+        if (user is { EmailConfirmed: true })
+        {
+            var token = await users.GeneratePasswordResetTokenAsync(user);
+            var link = AuthLinks.Create(
+                options.Value.PublicOrigin, "passwort-zuruecksetzen",
+                ("userId", user.Id.ToString()), ("token", AuthLinks.EncodeToken(token)));
+
+            await AuthEndpoints.TrySendAsync(
+                mail, AuthEmails.ResetPassword(user.Email!, link), loggerFactory.CreateLogger("Athena.Auth"), cancellationToken);
+        }
+
+        return Results.Accepted();
+    }
+
+    private static async Task<IResult> ResetPassword(
+        ResetPasswordRequest request,
+        UserManager<AppUser> users,
+        SessionService sessions,
+        IEmailSender mail,
+        ILoggerFactory loggerFactory,
+        CancellationToken cancellationToken)
+    {
+        var passwordErrors = AuthValidation.ValidateNewPassword(request.NewPassword);
+        if (passwordErrors.Length > 0)
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["newPassword"] = passwordErrors });
+        }
+
+        if (request.UserId is null || !AuthLinks.TryDecodeToken(request.Token, out var token))
+        {
+            return AuthEndpoints.InvalidLink();
+        }
+
+        var user = await users.FindByIdAsync(request.UserId.Value.ToString());
+        if (user is null)
+        {
+            return AuthEndpoints.InvalidLink();
+        }
+
+        var result = await users.ResetPasswordAsync(user, token, request.NewPassword!);
+        if (!result.Succeeded)
+        {
+            return result.Errors.Any(e => e.Code == "InvalidToken")
+                ? AuthEndpoints.InvalidLink()
+                : Results.ValidationProblem(IdentityErrorMapper.ToErrors(result.Errors, "newPassword"));
+        }
+
+        // Ein zurueckgesetztes Passwort beendet alle Sitzungen und hebt eine Sperre auf.
+        await users.ResetAccessFailedCountAsync(user);
+        await users.SetLockoutEndDateAsync(user, null);
+        await sessions.RevokeAllAsync(user.Id, exceptSessionId: null, cancellationToken);
+
+        await AuthEndpoints.TrySendAsync(
+            mail, AuthEmails.PasswordChanged(user.Email!), loggerFactory.CreateLogger("Athena.Auth"), cancellationToken);
+
+        return Results.NoContent();
+    }
+
+    private static async Task<IResult> ChangePassword(
+        ChangePasswordRequest request,
+        ClaimsPrincipal principal,
+        UserManager<AppUser> users,
+        SessionService sessions,
+        IEmailSender mail,
+        ILoggerFactory loggerFactory,
+        CancellationToken cancellationToken)
+    {
+        var passwordErrors = AuthValidation.ValidateNewPassword(request.NewPassword);
+        if (passwordErrors.Length > 0 || string.IsNullOrEmpty(request.CurrentPassword))
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                [passwordErrors.Length > 0 ? "newPassword" : "currentPassword"] =
+                    passwordErrors.Length > 0 ? passwordErrors : ["Bitte das aktuelle Passwort angeben."],
+            });
+        }
+
+        var user = await users.FindByIdAsync(principal.GetUserId()!.Value.ToString());
+        if (user is null)
+        {
+            return Results.Unauthorized();
+        }
+
+        if (!await VerifyCurrentPasswordAsync(users, user, request.CurrentPassword))
+        {
+            return WrongCurrentPassword();
+        }
+
+        var result = await users.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword!);
+        if (!result.Succeeded)
+        {
+            return Results.ValidationProblem(IdentityErrorMapper.ToErrors(result.Errors, "newPassword"));
+        }
+
+        // Alle anderen Geraete abmelden, die aktuelle Sitzung bleibt bestehen.
+        await sessions.RevokeAllAsync(user.Id, principal.GetSessionId(), cancellationToken);
+
+        await AuthEndpoints.TrySendAsync(
+            mail, AuthEmails.PasswordChanged(user.Email!), loggerFactory.CreateLogger("Athena.Auth"), cancellationToken);
+
+        return Results.NoContent();
+    }
+
+    /// <summary>
+    /// Startet die Aenderung der E-Mail-Adresse. Der Link geht an die NEUE Adresse; erst die Bestaetigung
+    /// aendert das Konto. Antwortet immer mit 202, auch wenn die Adresse schon vergeben ist.
+    /// </summary>
+    private static async Task<IResult> ChangeEmail(
+        ChangeEmailRequest request,
+        ClaimsPrincipal principal,
+        UserManager<AppUser> users,
+        IEmailSender mail,
+        IOptions<AthenaOptions> options,
+        ILoggerFactory loggerFactory,
+        CancellationToken cancellationToken)
+    {
+        var newEmail = request.NewEmail?.Trim();
+        if (!AuthValidation.IsValidEmail(newEmail))
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["newEmail"] = ["Bitte eine gültige E-Mail-Adresse angeben."],
+            });
+        }
+
+        if (string.IsNullOrEmpty(request.CurrentPassword))
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["currentPassword"] = ["Bitte das aktuelle Passwort angeben."],
+            });
+        }
+
+        var user = await users.FindByIdAsync(principal.GetUserId()!.Value.ToString());
+        if (user is null)
+        {
+            return Results.Unauthorized();
+        }
+
+        if (!await VerifyCurrentPasswordAsync(users, user, request.CurrentPassword))
+        {
+            return WrongCurrentPassword();
+        }
+
+        if (string.Equals(user.Email, newEmail, StringComparison.OrdinalIgnoreCase))
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["newEmail"] = ["Das ist bereits deine aktuelle E-Mail-Adresse."],
+            });
+        }
+
+        var logger = loggerFactory.CreateLogger("Athena.Auth");
+        if (await users.FindByEmailAsync(newEmail!) is not null)
+        {
+            await AuthEndpoints.TrySendAsync(mail, AuthEmails.AlreadyRegistered(newEmail!), logger, cancellationToken);
+            return Results.Accepted();
+        }
+
+        var token = await users.GenerateChangeEmailTokenAsync(user, newEmail!);
+        var link = AuthLinks.Create(
+            options.Value.PublicOrigin, "email-aendern",
+            ("userId", user.Id.ToString()), ("newEmail", newEmail!), ("token", AuthLinks.EncodeToken(token)));
+
+        await AuthEndpoints.TrySendAsync(mail, AuthEmails.ConfirmNewEmail(newEmail!, link), logger, cancellationToken);
+        return Results.Accepted();
+    }
+
+    private static async Task<IResult> ConfirmEmailChange(
+        ConfirmEmailChangeRequest request,
+        UserManager<AppUser> users,
+        IEmailSender mail,
+        ILoggerFactory loggerFactory,
+        CancellationToken cancellationToken)
+    {
+        var newEmail = request.NewEmail?.Trim();
+        if (request.UserId is null || !AuthValidation.IsValidEmail(newEmail) || !AuthLinks.TryDecodeToken(request.Token, out var token))
+        {
+            return AuthEndpoints.InvalidLink();
+        }
+
+        var user = await users.FindByIdAsync(request.UserId.Value.ToString());
+        if (user is null)
+        {
+            return AuthEndpoints.InvalidLink();
+        }
+
+        var oldEmail = user.Email!;
+        var result = await users.ChangeEmailAsync(user, newEmail!, token);
+        if (!result.Succeeded)
+        {
+            return AuthEndpoints.InvalidLink();
+        }
+
+        // Anmeldename und E-Mail-Adresse bleiben identisch.
+        await users.SetUserNameAsync(user, newEmail);
+
+        await AuthEndpoints.TrySendAsync(
+            mail, AuthEmails.EmailChanged(oldEmail, newEmail!), loggerFactory.CreateLogger("Athena.Auth"), cancellationToken);
+
+        return Results.NoContent();
+    }
+
+    /// <summary>Prueft das aktuelle Passwort. Falsche Eingaben zaehlen als Fehlversuch (Sperre bei zu vielen).</summary>
+    private static async Task<bool> VerifyCurrentPasswordAsync(UserManager<AppUser> users, AppUser user, string password)
+    {
+        if (await users.IsLockedOutAsync(user))
+        {
+            return false;
+        }
+
+        if (await users.CheckPasswordAsync(user, password))
+        {
+            await users.ResetAccessFailedCountAsync(user);
+            return true;
+        }
+
+        await users.AccessFailedAsync(user);
+        return false;
+    }
+
+    private static IResult WrongCurrentPassword() =>
+        Results.ValidationProblem(new Dictionary<string, string[]>
+        {
+            ["currentPassword"] = ["Das aktuelle Passwort ist falsch."],
+        });
+}

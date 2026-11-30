@@ -1,5 +1,11 @@
+using Athena.Api.Common.Authorization;
+using Athena.Api.Common.Configuration;
 using Athena.Api.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Athena.Api.Features.Identity;
 
@@ -34,6 +40,80 @@ public static class IdentityFeature
         services.Configure<DataProtectionTokenProviderOptions>(options =>
             options.TokenLifespan = TimeSpan.FromHours(24));
 
+        services.AddSingleton<TokenService>();
+        services.AddSingleton<AuthCookies>();
+        services.AddScoped<SessionService>();
+
+        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+        services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+            .Configure<IOptions<AthenaOptions>, AuthCookies, TimeProvider>(ConfigureJwt);
+
+        services.AddAuthorization(options =>
+            options.AddPolicy(AuthPolicies.Admin, policy => policy.RequireRole(Roles.Admin)));
+        services.AddSingleton<IAuthorizationHandler, OwnerAuthorizationHandler>();
+
         return services;
+    }
+
+    private static void ConfigureJwt(
+        JwtBearerOptions options, IOptions<AthenaOptions> athena, AuthCookies cookies, TimeProvider timeProvider)
+    {
+        var auth = athena.Value.Auth;
+
+        // Claim-Namen unveraendert lassen (sub, sid, role) statt sie auf lange Microsoft-URIs abzubilden.
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = auth.Issuer,
+            ValidateAudience = true,
+            ValidAudience = auth.Audience,
+            ValidateLifetime = true,
+            RequireExpirationTime = true,
+            RequireSignedTokens = true,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = TokenService.CreateKey(auth.SigningKey),
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+            ClockSkew = TimeSpan.FromSeconds(30),
+            NameClaimType = "sub",
+            RoleClaimType = "role",
+            // Eigene Zeitquelle (TimeProvider), damit Tests die Zeit vorstellen koennen.
+            LifetimeValidator = (notBefore, expires, _, parameters) =>
+            {
+                var now = timeProvider.GetUtcNow().UtcDateTime;
+                return expires is not null
+                    && expires.Value.Add(parameters.ClockSkew) > now
+                    && (notBefore is null || notBefore.Value.Subtract(parameters.ClockSkew) <= now);
+            },
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            // Das Access Token kommt aus dem HttpOnly-Cookie, nie aus einem Header oder Storage.
+            OnMessageReceived = context =>
+            {
+                context.Token = context.Request.Cookies.TryGetValue(cookies.AccessName, out var token) ? token : null;
+                return Task.CompletedTask;
+            },
+
+            // Sofortiger Widerruf: Das Token gilt nur, solange seine Sitzung nicht widerrufen wurde.
+            OnTokenValidated = async context =>
+            {
+                var userId = context.Principal?.GetUserId();
+                var sessionId = context.Principal?.GetSessionId();
+                if (userId is null || sessionId is null)
+                {
+                    context.Fail("Token ohne Benutzer oder Sitzung.");
+                    return;
+                }
+
+                var sessions = context.HttpContext.RequestServices.GetRequiredService<SessionService>();
+                if (!await sessions.IsSessionActiveAsync(
+                        userId.Value, sessionId.Value, context.HttpContext.RequestAborted))
+                {
+                    context.Fail("Sitzung widerrufen.");
+                }
+            },
+        };
     }
 }

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using AppRoles = Athena.Api.Common.Authorization.Roles;
 
 namespace Athena.Api.Infrastructure.Persistence;
 
@@ -35,6 +36,23 @@ public sealed class AthenaDbContext(DbContextOptions<AthenaDbContext> options)
         builder.Entity<IdentityUserToken<Guid>>().ToTable("user_tokens");
 
         builder.ApplyConfigurationsFromAssembly(typeof(AthenaDbContext).Assembly);
+
+        // Feste Rollen (mit konstanten Ids, damit die Migration stabil bleibt).
+        builder.Entity<IdentityRole<Guid>>().HasData(
+            new IdentityRole<Guid>
+            {
+                Id = new Guid("0194a6f0-0000-7000-8000-000000000001"),
+                Name = AppRoles.Admin,
+                NormalizedName = "ADMIN",
+                ConcurrencyStamp = "role-admin-v1",
+            },
+            new IdentityRole<Guid>
+            {
+                Id = new Guid("0194a6f0-0000-7000-8000-000000000002"),
+                Name = AppRoles.User,
+                NormalizedName = "USER",
+                ConcurrencyStamp = "role-user-v1",
+            });
 
         // Modulübergreifend: ein Benutzer hat genau ein Kuenstlerprofil; Loeschen des Benutzers loescht das Profil.
         builder.Entity<ArtistProfile>()

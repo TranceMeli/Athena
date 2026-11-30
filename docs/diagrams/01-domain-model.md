@@ -44,8 +44,9 @@ erDiagram
     RefreshToken {
         uuid id PK
         uuid user_id FK
-        uuid family_id
+        uuid family_id "Sitzung"
         string token_hash UK
+        datetime session_started_at "begrenzt die Gesamtdauer"
         datetime expires_at
         datetime used_at
         datetime revoked_at

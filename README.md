@@ -79,6 +79,15 @@ dotnet ef database update --project src/Athena.Api --startup-project src/Athena.
 
 Ein Test schlägt fehl, wenn das Modell geändert wurde, ohne eine Migration zu erzeugen.
 
+## Authentifizierung (Überblick)
+
+- Access Token (JWT, 15 min) und Refresh Token (zufällig, nur als Hash gespeichert) liegen in HttpOnly-Cookies, nie im Browser-Speicher.
+- Zustandsändernde Anfragen (`POST`, `PUT`, `PATCH`, `DELETE`) brauchen ein CSRF-Token im Header `X-XSRF-TOKEN`:
+  zuerst `GET /api/auth/csrf`, nach Login und Logout erneut holen (das Token ist an den Anmeldezustand gebunden).
+- Refresh-Tokens rotieren bei jeder Erneuerung. Ein wiederverwendetes Token (nach 10 s Gnadenfrist) widerruft die ganze Sitzung.
+- Sitzungen sind einzeln widerrufbar (`GET/DELETE /api/auth/sessions`), ein Widerruf wirkt sofort.
+- Rollen: `User` (jeder Nutzer) und `Admin`. Einen ersten Admin gibt es noch nicht automatisch; die Verwaltung folgt später.
+
 ## E-Mail in der Entwicklung
 
 Solange kein Mailserver angebunden ist, schreibt die API jede Mail (zum Beispiel den Bestätigungslink) als Textdatei nach

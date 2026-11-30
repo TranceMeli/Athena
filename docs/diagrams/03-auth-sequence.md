@@ -50,5 +50,5 @@ sequenceDiagram
     B->>API: POST /api/auth/logout (CSRF-Header)
     API->>DB: Familie widerrufen
     API-->>B: 204 + Cookies löschen
-    Note right of API: Überall abmelden und Passwortwechsel widerrufen alle Familien und erhöhen den SecurityStamp. Access Tokens laufen spätestens nach ca. 15 min ab.
+    Note right of API: Überall abmelden widerruft alle Sitzungen. Jede authentifizierte Anfrage prüft zusätzlich, ob die Sitzung (sid im Token) noch aktiv ist, ein Widerruf wirkt daher sofort. Passwort ändern beendet alle anderen Sitzungen, Passwort zurücksetzen alle.
 ```

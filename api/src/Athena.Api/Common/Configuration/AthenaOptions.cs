@@ -8,6 +8,9 @@ public sealed class AthenaOptions
 
     public string PublicOrigin { get; set; } = "http://localhost:8080";
 
+    /// <summary>Weitere erlaubte Origins fuer zustandsaendernde Anfragen (z. B. der Nuxt-Dev-Server). PublicOrigin ist immer erlaubt.</summary>
+    public string[] AllowedOrigins { get; set; } = [];
+
     public AuthOptions Auth { get; set; } = new();
 
     public MailOptions Mail { get; set; } = new();
@@ -36,6 +39,13 @@ public sealed class AuthOptions
     public string SigningKey { get; set; } = "";
     public int AccessTokenMinutes { get; set; } = 15;
     public int RefreshTokenDays { get; set; } = 14;
+
+    /// <summary>Hoechstdauer einer Sitzung seit dem Login, auch bei laufender Erneuerung.</summary>
+    public int AbsoluteSessionDays { get; set; } = 90;
+
+    /// <summary>Gnadenfrist, in der ein bereits benutztes Refresh Token (parallele Tabs) nicht als Diebstahl gilt.</summary>
+    public int RefreshGraceSeconds { get; set; } = 10;
+
     public bool CookieSecure { get; set; }
 }
 
@@ -83,6 +93,29 @@ public sealed class AthenaOptionsValidator(string environmentName) : IValidateOp
         if (auth.RefreshTokenDays is < 1 or > 90)
         {
             failures.Add("Athena:Auth:RefreshTokenDays muss zwischen 1 und 90 liegen.");
+        }
+
+        if (auth.AbsoluteSessionDays < auth.RefreshTokenDays || auth.AbsoluteSessionDays > 365)
+        {
+            failures.Add("Athena:Auth:AbsoluteSessionDays muss mindestens RefreshTokenDays und höchstens 365 sein.");
+        }
+
+        if (auth.RefreshGraceSeconds is < 0 or > 60)
+        {
+            failures.Add("Athena:Auth:RefreshGraceSeconds muss zwischen 0 und 60 liegen.");
+        }
+
+        foreach (var allowed in options.AllowedOrigins)
+        {
+            if (!Uri.TryCreate(allowed, UriKind.Absolute, out var uri)
+                || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+            {
+                failures.Add($"Athena:AllowedOrigins enthält keine gültige http(s)-Adresse: {allowed}");
+            }
+            else if (isProduction && uri.Scheme != Uri.UriSchemeHttps)
+            {
+                failures.Add($"In Produktion muss jeder Eintrag in Athena:AllowedOrigins https verwenden: {allowed}");
+            }
         }
 
         if (string.IsNullOrWhiteSpace(auth.Issuer) || string.IsNullOrWhiteSpace(auth.Audience))

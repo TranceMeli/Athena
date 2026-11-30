@@ -20,6 +20,9 @@ public sealed class RefreshToken
 
     public DateTimeOffset CreatedAt { get; set; }
 
+    /// <summary>Beginn der Sitzung (Login). Wird bei jeder Erneuerung uebernommen, begrenzt die Gesamtdauer.</summary>
+    public DateTimeOffset SessionStartedAt { get; set; }
+
     public DateTimeOffset ExpiresAt { get; set; }
 
     public DateTimeOffset? UsedAt { get; set; }

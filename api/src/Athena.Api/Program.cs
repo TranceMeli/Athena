@@ -1,6 +1,7 @@
 using Athena.Api.Common.Configuration;
 using Athena.Api.Common.Email;
 using Athena.Api.Common.RateLimiting;
+using Athena.Api.Common.Security;
 using Athena.Api.Features.Health;
 using Athena.Api.Features.Identity;
 using Athena.Api.Features.Profiles;
@@ -11,7 +12,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Serilog;
 
-Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateBootstrapLogger();
+// Einfacher Logger fuer Fehler beim Start. Bewusst kein Bootstrap-Logger: der laesst sich nur einmal
+// pro Prozess "einfrieren" und liess parallel gestartete Hosts (Integrationstests) gelegentlich scheitern.
+Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateLogger();
 
 try
 {
@@ -24,7 +27,8 @@ try
         .ReadFrom.Configuration(context.Configuration)
         .ReadFrom.Services(services)
         .Enrich.FromLogContext()
-        .WriteTo.Console());
+        .WriteTo.Console(),
+        preserveStaticLogger: true);
 
     // Konfiguration validieren und beim Start abbrechen, wenn sie fehlt oder unsicher ist.
     builder.Services.AddSingleton<IValidateOptions<AthenaOptions>>(sp =>
@@ -55,6 +59,7 @@ try
     builder.Services.AddAthenaRateLimiting(
         builder.Configuration.GetValue("Athena:RateLimits:AuthPerMinute", 10));
 
+    builder.Services.AddAthenaCsrf();
     builder.Services.AddIdentityFeature();
     builder.Services.AddProfilesFeature();
 
@@ -67,6 +72,9 @@ try
     app.UseStatusCodePages();
     app.UseSerilogRequestLogging();
     app.UseRateLimiter();
+    app.UseAuthentication();
+    app.UseAuthorization();
+    app.UseAthenaCsrf();
 
     if (app.Environment.IsDevelopment())
     {
@@ -74,6 +82,7 @@ try
     }
 
     app.MapHealthEndpoints();
+    app.MapCsrfEndpoint();
     app.MapAuthEndpoints();
 
     app.Run();

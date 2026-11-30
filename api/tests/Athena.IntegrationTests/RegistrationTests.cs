@@ -26,7 +26,7 @@ public partial class RegistrationTests(ApiFixture fixture) : IClassFixture<ApiFi
         acceptTerms,
     };
 
-    private Task<HttpResponseMessage> Register(object body) => fixture.Client.PostAsJsonAsync("/api/auth/register", body);
+    private Task<HttpResponseMessage> Register(object body) => fixture.Client.PostAsync("/api/auth/register", body);
 
     private async Task<T> InScope<T>(Func<AthenaDbContext, UserManager<AppUser>, Task<T>> action)
     {
@@ -193,7 +193,7 @@ public partial class RegistrationTests(ApiFixture fixture) : IClassFixture<ApiFi
         await Register(Request(s));
         var (userId, token) = ParseLink(fixture.Emails.Single(s).TextBody);
 
-        var response = await fixture.Client.PostAsJsonAsync("/api/auth/confirm-email", new { userId, token });
+        var response = await fixture.Client.PostAsync("/api/auth/confirm-email", new { userId, token });
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         await InScope(async (_, users) =>
@@ -210,11 +210,11 @@ public partial class RegistrationTests(ApiFixture fixture) : IClassFixture<ApiFi
         await Register(Request(s));
         var (userId, token) = ParseLink(fixture.Emails.Single(s).TextBody);
 
-        var tampered = await fixture.Client.PostAsJsonAsync("/api/auth/confirm-email",
+        var tampered = await fixture.Client.PostAsync("/api/auth/confirm-email",
             new { userId, token = token[..^3] + "abc" });
-        var garbage = await fixture.Client.PostAsJsonAsync("/api/auth/confirm-email",
+        var garbage = await fixture.Client.PostAsync("/api/auth/confirm-email",
             new { userId, token = "***" });
-        var unknownUser = await fixture.Client.PostAsJsonAsync("/api/auth/confirm-email",
+        var unknownUser = await fixture.Client.PostAsync("/api/auth/confirm-email",
             new { userId = Guid.NewGuid(), token });
 
         Assert.Equal(HttpStatusCode.BadRequest, tampered.StatusCode);
@@ -234,9 +234,9 @@ public partial class RegistrationTests(ApiFixture fixture) : IClassFixture<ApiFi
         await Register(Request(s));
         var before = fixture.Emails.Messages.Count(m => m.To == $"user-{s}@example.com");
 
-        var known = await fixture.Client.PostAsJsonAsync("/api/auth/resend-confirmation",
+        var known = await fixture.Client.PostAsync("/api/auth/resend-confirmation",
             new { email = $"user-{s}@example.com" });
-        var unknown = await fixture.Client.PostAsJsonAsync("/api/auth/resend-confirmation",
+        var unknown = await fixture.Client.PostAsync("/api/auth/resend-confirmation",
             new { email = $"nobody-{s}@example.com" });
 
         Assert.Equal(HttpStatusCode.Accepted, known.StatusCode);
