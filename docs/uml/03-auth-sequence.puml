@@ -1,0 +1,55 @@
+@startuml 03-auth-sequence
+title ATHENA – Anmeldung, Refresh-Rotation und Wiederverwendungserkennung
+autonumber
+skinparam responseMessageBelowArrow true
+
+actor Nutzer
+participant "Browser\n(Nuxt Client)" as B
+participant "Reverse Proxy" as P
+participant "ASP.NET Core API" as API
+database "PostgreSQL" as DB
+
+== Login ==
+B -> P : GET /api/auth/csrf
+P -> API
+API --> B : Anti-Forgery-Token (Header + XSRF-Cookie)
+Nutzer -> B : E-Mail + Passwort
+B -> API : POST /api/auth/login\n(X-XSRF-TOKEN, credentials: include)
+API -> DB : Identity prüfen (Hash, Lockout, E-Mail bestätigt)
+API -> DB : RefreshToken(FamilyId neu, TokenHash) speichern
+API --> B : 200 + Set-Cookie __Host-athena_at (JWT, 10-15 min)\n+ Set-Cookie __Secure-athena_rt (Path=/api/auth)
+
+== Normaler Aufruf ==
+B -> API : GET/POST /api/... (Cookie at)
+API -> API : Signatur, Issuer, Audience, Ablauf prüfen\nCSRF-Header bei Schreibzugriffen prüfen
+API --> B : 200
+
+== Access Token abgelaufen ==
+B -> API : GET /api/... (abgelaufener at)
+API --> B : 401
+B -> API : POST /api/auth/refresh (rt-Cookie, CSRF-Header)\n(ein einziger Aufruf, parallele Requests warten)
+API -> DB : Token per Hash suchen
+
+alt Token gültig und noch nicht benutzt
+  API -> DB : altes Token UsedAt setzen,\nneues Token (gleiche FamilyId) speichern
+  API --> B : 200 + neue Cookies at und rt
+else bereits benutzt, innerhalb Gnadenfrist (~10 s)
+  API --> B : 200 + aktuelles Token der Familie\n(Race Condition mehrerer Tabs)
+else bereits benutzt, nach Gnadenfrist (Diebstahlsverdacht)
+  API -> DB : gesamte FamilyId widerrufen
+  API --> B : 401 + Cookies löschen
+  B -> Nutzer : Weiterleitung zum Login
+else abgelaufen oder widerrufen
+  API --> B : 401 + Cookies löschen
+end
+
+== Logout / Sitzung widerrufen ==
+B -> API : POST /api/auth/logout (CSRF-Header)
+API -> DB : Familie widerrufen (RevokedAt)
+API --> B : 204 + Cookies löschen
+note right of API
+  "Überall abmelden" und Passwortwechsel:
+  alle Familien widerrufen und SecurityStamp erhöhen.
+  Access Tokens laufen spätestens nach ~15 min ab.
+end note
+@enduml

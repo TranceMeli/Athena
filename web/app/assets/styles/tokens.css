@@ -1,0 +1,82 @@
+/*
+ * ATHENA Design-Tokens, Palette "Indigo-Tinte".
+ * Einzige Stelle fuer Farbwerte. Komponenten verwenden ausschliesslich var(--...).
+ * Moduswechsel ueber data-theme am <html>-Element.
+ *
+ * Gegenueber der bestaetigten Palette (zur Freigabe):
+ *   --muted2 (hell)  #6A7096 -> #5C6390  (Kontrast auf --surface2 >= 4,5:1)
+ *   --input-line     neu: Rahmen von Eingabefeldern, >= 3:1 (WCAG 1.4.11)
+ */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0c1a;
+  --surface: #12152a;
+  --surface2: #1a1e3a;
+  --line: #262b4a;
+  --line2: #363c63;
+  --input-line: #6b73a6;
+  --accent-line: #3f4488;
+  --text: #e8ebfa;
+  --text2: #c7ccea;
+  --muted: #9aa3c7;
+  --muted2: #8088ae;
+  --accent: #5454e6;
+  --accent-text: #a9b1ff;
+  --accent-hover: #c9ceff;
+  --on-accent: #fff;
+  --overlay: #0a0c1acc;
+  --chip-selected: #1e2260;
+  --danger-text: #f4a9c8;
+  --danger-line: #6e3a55;
+  --ok-bg: #1d3b2e;
+  --ok-text: #8fe3b5;
+  --warn-bg: #3d3217;
+  --warn-text: #f2d27a;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f7fd;
+  --surface: #fff;
+  --surface2: #eceefa;
+  --line: #d9ddf0;
+  --line2: #b9bfdd;
+  --input-line: #7f86b3;
+  --accent-line: #a9b0e8;
+  --text: #14172e;
+  --text2: #2e3354;
+  --muted: #565c82;
+  --muted2: #5c6390;
+  --accent: #4347d1;
+  --accent-text: #3b40c4;
+  --accent-hover: #2b2fa0;
+  --on-accent: #fff;
+  --overlay: #0a0c1acc;
+  --chip-selected: #e3e6fb;
+  --danger-text: #b4234f;
+  --danger-line: #e3a1b8;
+  --ok-bg: #d5f2e3;
+  --ok-text: #17653f;
+  --warn-bg: #fbefc6;
+  --warn-text: #7a5a00;
+}
+
+/* Nicht-farbliche Tokens (modusunabhaengig) */
+:root {
+  --font-head: "Space Grotesk Variable", system-ui, sans-serif;
+  --font-body: "Inter Variable", system-ui, sans-serif;
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --tap-target: 44px;
+  --content-max: 1120px;
+}

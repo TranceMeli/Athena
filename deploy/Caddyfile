@@ -1,0 +1,20 @@
+{
+	auto_https off
+	admin off
+}
+
+# Ein Origin fuer alles: /api an die API, der Rest an Nuxt.
+:8080 {
+	handle /api/* {
+		reverse_proxy {$API_UPSTREAM:host.docker.internal:8081}
+	}
+
+	handle {
+		reverse_proxy {$WEB_UPSTREAM:host.docker.internal:3000}
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}

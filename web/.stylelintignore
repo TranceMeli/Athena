@@ -1,0 +1,5 @@
+.nuxt
+.output
+node_modules
+# Einzige Stelle mit Farbwerten:
+app/assets/styles/tokens.css

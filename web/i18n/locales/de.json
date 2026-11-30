@@ -1,0 +1,33 @@
+{
+  "app": {
+    "name": "ATHENA",
+    "tagline": "Plattform für kreative Portfolios"
+  },
+  "nav": {
+    "discover": "Entdecken",
+    "studio": "Studio",
+    "main": "Hauptnavigation",
+    "skip": "Zum Inhalt springen"
+  },
+  "theme": {
+    "toggle": "Farbmodus wechseln",
+    "dark": "Dunkel",
+    "light": "Hell"
+  },
+  "home": {
+    "title": "Willkommen bei ATHENA",
+    "intro": "Hier entsteht eine Plattform, auf der Kreative ihre Arbeiten zeigen, ordnen und mit Besuchern ins Gespräch kommen.",
+    "phase": "Phase 0: Fundament"
+  },
+  "status": {
+    "title": "Systemstatus",
+    "loading": "Prüfe Verbindung …",
+    "apiDown": "Die API ist nicht erreichbar.",
+    "api": "API",
+    "database": "Datenbank",
+    "version": "Version",
+    "ok": "in Ordnung",
+    "unreachable": "nicht erreichbar",
+    "degraded": "eingeschränkt"
+  }
+}
