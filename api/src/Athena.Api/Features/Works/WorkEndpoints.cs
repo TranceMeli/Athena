@@ -404,6 +404,18 @@ public static class WorkEndpoints
             return AudioRequired();
         }
 
+        // Solange das Werk nie veroeffentlicht war, folgt der Slug dem Titel.
+        if (!work.HasBeenPublic && !string.Equals(value.Title, work.Title, StringComparison.Ordinal))
+        {
+            var baseSlug = SlugGenerator.Create(value.Title);
+            var taken = (await db.CreativeWorks
+                    .Where(w => w.ProfileId == profile.ProfileId && w.Id != work.Id && w.Slug.StartsWith(baseSlug))
+                    .Select(w => w.Slug)
+                    .ToListAsync(cancellationToken))
+                .ToHashSet();
+            work.Slug = SlugGenerator.MakeUnique(baseSlug, taken);
+        }
+
         Apply(work, value);
         work.UpdatedAt = now;
         await db.SaveChangesAsync(cancellationToken);
@@ -807,6 +819,10 @@ public static class WorkEndpoints
         work.Tags = value.Tags.ToList();
         work.Visibility = value.Visibility;
         work.PublishAt = value.PublishAt;
+        if (value.Visibility == WorkVisibility.Public || value.PublishAt is not null)
+        {
+            work.HasBeenPublic = true;
+        }
     }
 
     private static async Task<IResult?> CheckDisciplineAsync(

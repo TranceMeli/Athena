@@ -1,25 +1,22 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { pngBuffer, signedInUser } from './accounts'
+import { apiPost, pngBuffer, signedInUser } from './accounts'
 import { open, waitForHydration } from './helpers'
 
-/** Legt im Studio ein neues Werk an und wartet, bis die Bearbeitungsseite mit Bildern offen ist. */
+/** Legt ein Werk per API an (schnell) und oeffnet seine Bearbeitungsseite im Studio. */
 async function createWork(page: Page, title: string) {
-  await open(page, '/studio/works')
-  await page.getByRole('link', { name: 'New work' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'New work' })).toBeVisible()
-  await waitForHydration(page)
-
-  await page.getByLabel('Title').fill(title)
-  await page.getByLabel('Description', { exact: true }).fill('Night photographs.\nShot on film.')
-  await page.getByLabel('Discipline').selectOption({ label: 'Photography' })
-  await page.getByLabel('Year').fill('2024')
-  await page.getByLabel('Medium or technique').fill('35 mm film')
-  await page.getByLabel('Tags').fill('night, city')
-  await page.getByRole('button', { name: 'Save work' }).click()
-
+  const created = await apiPost<{ work: { id: string } }>(page, '/api/me/works', {
+    title,
+    description: 'Night photographs.' + String.fromCharCode(10) + 'Shot on film.',
+    discipline: 'photography',
+    year: 2024,
+    medium: '35 mm film',
+    tags: ['night', 'city'],
+    visibility: 'draft'
+  })
+  expect(created.status).toBe(201)
+  await open(page, `/studio/works/${created.body.work.id}`)
   await expect(page.getByRole('heading', { level: 1, name: 'Edit work' })).toBeVisible()
-  await expect(page.getByText('Your work has been saved.')).toBeVisible()
 }
 
 async function addImage(page: Page, alt?: string) {
@@ -162,9 +159,8 @@ test('A private link shows a private work and can be revoked', async ({ page, br
 
 test('Invalid input is reported at the field', async ({ page }) => {
   await signedInUser(page)
-  await open(page, '/studio/works/new')
+  await createWork(page, 'Something')
 
-  await page.getByLabel('Title').fill('Something')
   await page.getByLabel('Year').fill('5')
   await page.getByRole('button', { name: 'Save work' }).click()
 

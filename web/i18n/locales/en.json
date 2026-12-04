@@ -157,7 +157,8 @@
   },
   "common": {
     "opensInNewTab": "(opens in a new tab)",
-    "loading": "Loading …"
+    "loading": "Loading …",
+    "cancel": "Cancel"
   },
   "errorPage": {
     "notFoundTitle": "Page not found",
@@ -389,6 +390,154 @@
         "uploaded": "Audio file uploaded.",
         "removed": "Audio file removed.",
         "tooLarge": "This file is larger than {size} MB."
+      },
+      "wizard": {
+        "title": "New work",
+        "intro": "Four short steps. Your work is saved as a draft after the first step, so you can leave and come back any time.",
+        "steps": "Upload steps",
+        "step": {
+          "medium": "Medium",
+          "files": "Files",
+          "details": "Details",
+          "visibility": "Visibility"
+        },
+        "done": "Done",
+        "inProgress": "In progress",
+        "next": "Next",
+        "stepOf": "Step {n} of {total}",
+        "mediumTitle": "What are you adding?",
+        "mediumIntro": "The choice sets up the right fields for your kind of work.",
+        "template": {
+          "photography": "Photography",
+          "photographyHint": "Photographs and series. Technique, format and image descriptions.",
+          "painting": "Painting",
+          "paintingHint": "Traditional art. Technique, materials and dimensions.",
+          "digital": "Digital art",
+          "digitalHint": "Illustration and digital painting. Software and resolution.",
+          "music": "Music or sound",
+          "musicHint": "An audio track with cover art, credits and transcript.",
+          "other": "Other work",
+          "otherHint": "Any other image-based work. You choose the discipline."
+        },
+        "medium": {
+          "photography": "Technique",
+          "photographyHint": "For example: 35 mm film, digital, scanned.",
+          "painting": "Technique and materials",
+          "paintingHint": "For example: Oil on canvas.",
+          "digital": "Software and tools",
+          "digitalHint": "For example: Krita, Blender, graphics tablet.",
+          "other": "Technique",
+          "otherHint": "How the work was made.",
+          "music": "Technique",
+          "musicHint": ""
+        },
+        "kindLocked": "The kind of a work cannot be changed. Choose a template of the same kind.",
+        "continueFiles": "Continue to files",
+        "continueDetails": "Continue to details",
+        "continueVisibility": "Continue to visibility",
+        "back": "Back",
+        "saveDraft": "Save draft and leave",
+        "saveAsDraft": "Save as draft",
+        "needImage": "Add at least one image to continue.",
+        "needAudio": "Add the audio file to continue.",
+        "needTitle": "Give your work a title to continue.",
+        "untitled": "Untitled work",
+        "preview": "Preview",
+        "previewHint": "This is how your work appears in lists. The cover is shown uncropped on the work page.",
+        "altTitle": "Image descriptions",
+        "altIntro": "Describe what is visible, not the file name. People who cannot see the image rely on it.",
+        "altCover": "Description of the cover image",
+        "altN": "Description of image {n}",
+        "altGood": "Good. This is read aloud by screen readers.",
+        "altMissing": "Add a short description of this image.",
+        "files": {
+          "imagesTitle": "Images",
+          "audioTitle": "Audio file",
+          "drop": "Drop files here",
+          "or": "or",
+          "choose": "Choose files",
+          "imageHint": "JPEG, PNG or WebP, up to {size} MB each, {max} images per work. Location data is removed automatically.",
+          "progress": "{done} of {total} files done",
+          "overall": "Overall upload progress",
+          "state": {
+            "queued": "Waiting",
+            "uploading": "Uploading …",
+            "done": "Uploaded",
+            "error": "Failed"
+          },
+          "uploaded": "{count} file uploaded. | {count} files uploaded.",
+          "problem": {
+            "unsupportedType": "This file type is not supported.",
+            "tooLarge": "This file is larger than {size} MB.",
+            "empty": "This file is empty."
+          },
+          "listTitle": "Your images ({count} of {max})",
+          "empty": "No images yet.",
+          "dragHint": "Drag to reorder",
+          "orderHint": "The first image is the cover. Reorder by dragging or with the Move buttons."
+        },
+        "visibility": {
+          "Draft": "Draft",
+          "DraftHint": "Only you can see it. Optionally publish it automatically on a date.",
+          "Public": "Public",
+          "PublicHint": "Everyone can see it on your profile and in Discover.",
+          "LinkOnly": "Link only",
+          "LinkOnlyHint": "Hidden from your profile and from search. Anyone with the private link can view it.",
+          "Private": "Private",
+          "PrivateHint": "Only you."
+        },
+        "licenseTitle": "License and protection",
+        "metadataRemoved": "Location and camera data are always removed from uploaded files.",
+        "checkTitle": "Before you publish",
+        "checkStatus": {
+          "ok": "Done",
+          "warn": "Recommended",
+          "missing": "Required"
+        },
+        "check": {
+          "title": {
+            "ok": "Title set",
+            "missing": "Give your work a title",
+            "warn": ""
+          },
+          "cover": {
+            "ok": "Cover image chosen",
+            "missing": "Add at least one image",
+            "warn": "No cover image yet. A cover makes your work easier to find."
+          },
+          "altText": {
+            "ok": "All images have a description",
+            "warn": "{count} image has no description. People who cannot see it will miss it. | {count} images have no description. People who cannot see them will miss them.",
+            "missing": ""
+          },
+          "audio": {
+            "ok": "Audio file added",
+            "missing": "Add the audio file",
+            "warn": ""
+          },
+          "transcript": {
+            "ok": "Transcript added",
+            "warn": "No transcript. Add one so deaf and hard of hearing visitors can follow.",
+            "missing": ""
+          }
+        },
+        "ready": "Everything required is done.",
+        "notReady": "Some required steps are still open.",
+        "finish": {
+          "Draft": "Save draft",
+          "Public": "Publish",
+          "LinkOnly": "Create private link",
+          "Private": "Save as private"
+        },
+        "doneTitle": "Your work is saved",
+        "doneText": {
+          "Draft": "It is a draft. Only you can see it. You can publish it any time.",
+          "Public": "It is public now.",
+          "LinkOnly": "It is hidden from your profile. Share it with the private link below.",
+          "Private": "It is private. Only you can see it."
+        },
+        "editWork": "Edit this work",
+        "addAnother": "Add another work"
       }
     }
   },

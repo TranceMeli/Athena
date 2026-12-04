@@ -70,6 +70,12 @@ public sealed class CreativeWork
     /// <summary>Nur bei Draft: ab diesem Zeitpunkt oeffentlich. Wird bei jeder Abfrage ausgewertet, es gibt keinen Hintergrundjob.</summary>
     public DateTimeOffset? PublishAt { get; set; }
 
+    /// <summary>
+    /// War das Werk je oeffentlich oder fuer ein Datum geplant? Bis dahin folgt der Slug dem Titel
+    /// (der Upload-Assistent legt den Entwurf vor der Titel-Eingabe an); danach bleibt die Adresse stabil.
+    /// </summary>
+    public bool HasBeenPublic { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }
@@ -141,6 +147,7 @@ public sealed class CreativeWorkConfiguration : IEntityTypeConfiguration<Creativ
         builder.Property(w => w.Genre).HasMaxLength(WorkValidation.GenreMaxLength);
         builder.Property(w => w.Credits).HasColumnType("text[]");
         builder.Property(w => w.Transcript).HasMaxLength(WorkValidation.TranscriptMaxLength);
+        builder.Property(w => w.HasBeenPublic).HasDefaultValue(false);
         builder.Property(w => w.Visibility).HasConversion<string>().HasMaxLength(16).IsRequired();
 
         builder.HasIndex(w => new { w.ProfileId, w.Slug }).IsUnique();

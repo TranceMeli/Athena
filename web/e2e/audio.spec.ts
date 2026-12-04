@@ -1,20 +1,23 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { pngBuffer, signedInUser, wavBuffer } from './accounts'
+import { apiPost, pngBuffer, signedInUser, wavBuffer } from './accounts'
 import { open, waitForHydration } from './helpers'
 
-/** Legt im Studio ein Audio-Werk an (mit Genre, Credits und Transkript) und laedt eine Datei hoch. */
+/** Legt ein Audio-Werk per API an (mit Genre, Credits und Transkript), oeffnet es im Studio und laedt auf Wunsch eine Datei hoch. */
 async function createAudioWork(page: Page, title: string, options: { upload?: boolean } = {}) {
-  await open(page, '/studio/works/new')
-  await page.getByRole('radio', { name: /^Audio/ }).check()
-  await expect(page.getByLabel('Discipline')).toHaveValue('music-audio')
-  await page.getByLabel('Title').fill(title)
-  await page.getByLabel('Genre', { exact: true }).fill('Ambient')
-  await page.getByLabel('Credits', { exact: true }).fill('Written by: Ada Okonkwo\nProduced by: Ada Okonkwo')
-  await page.getByLabel('Transcript', { exact: true }).fill('0:00 Waves on wet sand.\n1:10 Seabirds in the distance.')
-  await page.getByRole('button', { name: 'Save work' }).click()
+  const created = await apiPost<{ work: { id: string } }>(page, '/api/me/works', {
+    title,
+    discipline: 'music-audio',
+    year: 2025,
+    visibility: 'draft',
+    mediaKind: 'audio',
+    genre: 'Ambient',
+    credits: ['Written by: Ada Okonkwo', 'Produced by: Ada Okonkwo'],
+    transcript: '0:00 Waves on wet sand.' + String.fromCharCode(10) + '1:10 Seabirds in the distance.'
+  })
+  expect(created.status).toBe(201)
+  await open(page, `/studio/works/${created.body.work.id}`)
   await expect(page.getByRole('heading', { level: 1, name: 'Edit work' })).toBeVisible()
-  await expect(page.getByText('Your work has been saved.')).toBeVisible()
 
   if (options.upload !== false) {
     await page.getByLabel('Add audio file').setInputFiles({ name: 'track.wav', mimeType: 'audio/wav', buffer: wavBuffer(2) })

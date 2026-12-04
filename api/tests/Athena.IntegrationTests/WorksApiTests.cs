@@ -110,7 +110,7 @@ public class WorksApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
     public async Task Updating_changes_the_fields_but_keeps_the_slug()
     {
         var (client, _) = await fixture.CreateLoggedInUserAsync();
-        var (id, slug) = await CreateWork(client);
+        var (id, slug) = await CreateWork(client, Body(visibility: "public")); // einmal oeffentlich: die Adresse bleibt
 
         var response = await client.PutAsync($"/api/me/works/{id}", Body(title: "Completely New Title", discipline: "digital-art", year: 2023, tags: ["x"]));
 
@@ -431,5 +431,50 @@ public class WorksApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         var response = await client.PostAsync($"/api/me/works/{id}/share-link", new { expiresInDays = 400 });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    // ---------- Slug und Titel ----------
+
+    [DatabaseFact]
+    public async Task The_slug_follows_the_title_until_the_work_has_been_public()
+    {
+        var (client, _) = await fixture.CreateLoggedInUserAsync();
+        var (id, first) = await CreateWork(client, Body(title: "Untitled work"));
+        Assert.Equal("untitled-work", first);
+
+        var renamed = await Json(await client.PutAsync($"/api/me/works/{id}", Body(title: "Blue Hour")));
+        Assert.Equal("blue-hour", renamed.GetProperty("work").GetProperty("slug").GetString());
+
+        await client.PutAsync($"/api/me/works/{id}", Body(title: "Blue Hour", visibility: "public"));
+        var afterPublic = await Json(await client.PutAsync($"/api/me/works/{id}", Body(title: "Renamed later", visibility: "private")));
+
+        Assert.Equal("blue-hour", afterPublic.GetProperty("work").GetProperty("slug").GetString()); // Adresse bleibt stabil
+        Assert.Equal("Renamed later", afterPublic.GetProperty("work").GetProperty("title").GetString());
+    }
+
+    [DatabaseFact]
+    public async Task A_retitled_slug_never_collides_with_another_work()
+    {
+        var (client, _) = await fixture.CreateLoggedInUserAsync();
+        await CreateWork(client, Body(title: "Alpha"));
+        var (id, _) = await CreateWork(client, Body(title: "Untitled work"));
+
+        var renamed = await Json(await client.PutAsync($"/api/me/works/{id}", Body(title: "Alpha")));
+
+        Assert.Equal("alpha-2", renamed.GetProperty("work").GetProperty("slug").GetString());
+    }
+
+    [DatabaseFact]
+    public async Task Saving_without_a_title_change_keeps_the_slug_and_a_scheduled_work_keeps_its_address()
+    {
+        var (client, _) = await fixture.CreateLoggedInUserAsync();
+        var publishAt = fixture.Time.GetUtcNow().AddDays(2);
+        var (id, slug) = await CreateWork(client, Body(title: "Soon", publishAt: publishAt));
+
+        var same = await Json(await client.PutAsync($"/api/me/works/{id}", Body(title: "Soon", publishAt: publishAt)));
+        var retitled = await Json(await client.PutAsync($"/api/me/works/{id}", Body(title: "Much later", publishAt: publishAt)));
+
+        Assert.Equal(slug, same.GetProperty("work").GetProperty("slug").GetString());
+        Assert.Equal(slug, retitled.GetProperty("work").GetProperty("slug").GetString()); // geplant gilt als veroeffentlicht
     }
 }

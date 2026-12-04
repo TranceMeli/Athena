@@ -547,6 +547,12 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(40)")
                         .HasColumnName("genre");
 
+                    b.Property<bool>("HasBeenPublic")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("has_been_public");
+
                     b.Property<string>("License")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
