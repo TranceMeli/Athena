@@ -4,7 +4,7 @@ import { pickVariant, srcSet, type ImageInfo } from '~/utils/profile'
 /**
  * Responsives Profilbild: waehlt eine passende Variante als src und liefert alle Varianten als srcset,
  * damit der Browser je nach Anzeigegroesse und Bildschirm das kleinste ausreichende Bild laedt.
- * Alle Bilder hier sind dekorativ oder werden vom umgebenden Text beschrieben (alt="").
+ * Ohne alt-Text gilt das Bild als dekorativ oder wird vom umgebenden Text beschrieben (alt="").
  */
 const props = defineProps<{
   image: ImageInfo
@@ -12,6 +12,8 @@ const props = defineProps<{
   sizes: string
   /** Bevorzugte Variante fuer das src-Attribut (Fallback ohne srcset). */
   prefer?: string[]
+  /** Beschreibung fuer Screenreader (Werkbilder). */
+  alt?: string | null
 }>()
 
 const fallback = computed(() => pickVariant(props.image, props.prefer ?? ['m', 'l', 's']))
@@ -24,7 +26,7 @@ const fallback = computed(() => pickVariant(props.image, props.prefer ?? ['m', '
     :sizes="sizes"
     :width="fallback?.width"
     :height="fallback?.height"
-    alt=""
+    :alt="alt ?? ''"
     decoding="async"
   >
 </template>

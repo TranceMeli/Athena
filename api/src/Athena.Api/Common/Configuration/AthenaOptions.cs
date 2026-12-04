@@ -31,6 +31,8 @@ public sealed class StorageOptions
     public int MaxAvatarBytes { get; set; } = 5 * 1024 * 1024;
 
     public int MaxBannerBytes { get; set; } = 10 * 1024 * 1024;
+
+    public int MaxWorkImageBytes { get; set; } = 15 * 1024 * 1024;
 }
 
 public sealed class MailOptions
@@ -149,9 +151,10 @@ public sealed class AthenaOptionsValidator(string environmentName) : IValidateOp
         }
 
         if (options.Storage.MaxAvatarBytes is < 100_000 or > 50_000_000
-            || options.Storage.MaxBannerBytes is < 100_000 or > 50_000_000)
+            || options.Storage.MaxBannerBytes is < 100_000 or > 50_000_000
+            || options.Storage.MaxWorkImageBytes is < 100_000 or > 50_000_000)
         {
-            failures.Add("Athena:Storage:MaxAvatarBytes and MaxBannerBytes must be between 100000 and 50000000.");
+            failures.Add("Athena:Storage:MaxAvatarBytes, MaxBannerBytes and MaxWorkImageBytes must be between 100000 and 50000000.");
         }
 
         if (options.RateLimits.AuthPerMinute is < 1 or > 100_000)

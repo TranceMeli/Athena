@@ -21,7 +21,7 @@
   "home": {
     "title": "Welcome to ATHENA",
     "intro": "A platform where creatives present their work, organize it and talk to their visitors.",
-    "phase": "Phase 2: Profiles and disciplines"
+    "phase": "Phase 3: Works and visibility"
   },
   "status": {
     "title": "System status",
@@ -187,7 +187,6 @@
     "description": "{name} on ATHENA"
   },
   "studio": {
-    "nav": "Studio navigation",
     "profile": {
       "title": "Edit profile",
       "intro": "This is what visitors see on your public profile.",
@@ -241,6 +240,117 @@
         "comments": "Allow comments on my profile",
         "commentsHint": "Visitors with an account can then leave comments. You can moderate them in the studio."
       }
+    },
+    "sections": {
+      "label": "Studio sections",
+      "profile": "Profile",
+      "works": "Works"
+    },
+    "works": {
+      "title": "Works",
+      "intro": "Everything you have created. Drafts and private works are only visible to you.",
+      "new": "New work",
+      "empty": "You have not added any works yet.",
+      "loadFailed": "Your works could not be loaded.",
+      "loadOneFailed": "This work could not be loaded.",
+      "status": {
+        "draft": "Draft",
+        "scheduled": "Scheduled",
+        "public": "Public",
+        "private": "Private"
+      },
+      "newTitle": "New work",
+      "editTitle": "Edit work",
+      "editIntro": "Describe your work, choose who can see it and add images.",
+      "back": "All works",
+      "viewPublic": "View public page",
+      "saved": "Your work has been saved.",
+      "save": "Save work",
+      "saving": "Saving …",
+      "details": {
+        "title": "Details",
+        "name": "Title",
+        "description": "Description",
+        "descriptionHint": "Plain text, line breaks are kept. {count} of {max} characters.",
+        "discipline": "Discipline",
+        "year": "Year",
+        "medium": "Medium or technique",
+        "mediumHint": "For example: Oil on canvas, field recording, 35 mm film.",
+        "tags": "Tags",
+        "tagsHint": "Separate with commas. {count} of {max} used."
+      },
+      "visibility": {
+        "title": "Visibility",
+        "Draft": "Draft",
+        "DraftHint": "Only you can see it. Optionally choose a date to publish it automatically.",
+        "Public": "Public",
+        "PublicHint": "Everyone can see it on your profile.",
+        "Private": "Private",
+        "PrivateHint": "Only you, plus people you share a private link with.",
+        "publishAt": "Publish automatically on",
+        "publishAtHint": "Optional. At this time the draft becomes public. Leave empty to publish it yourself.",
+        "publishAtOnlyDraft": "Only available for drafts."
+      },
+      "images": {
+        "title": "Images",
+        "intro": "Add up to {max} images. The first image is the cover.",
+        "add": "Add images",
+        "hint": "JPEG, PNG or WebP, up to {size} MB each. Location data and other metadata are removed.",
+        "saveFirst": "Save the work first, then you can add images and share it.",
+        "cover": "Cover image",
+        "position": "Image {n}",
+        "alt": "Image description",
+        "altHint": "Describes the image for people who cannot see it.",
+        "saveAlt": "Save description",
+        "altSaved": "Description saved.",
+        "moveEarlier": "Move up",
+        "moveLater": "Move down",
+        "moveEarlierLabel": "Move image {n} up",
+        "moveLaterLabel": "Move image {n} down",
+        "moved": "Order saved.",
+        "remove": "Remove",
+        "removeLabel": "Remove image {n}",
+        "removed": "Image removed.",
+        "uploaded": "{count} image uploaded. | {count} images uploaded.",
+        "tooLarge": "{name} is larger than {size} MB.",
+        "limit": "A work can have at most {max} images."
+      },
+      "share": {
+        "title": "Private link",
+        "intro": "Show this work to friends without making it public. Anyone with the link can view it, but not comment.",
+        "active": "Link active",
+        "none": "No link yet.",
+        "noExpiry": "Does not expire.",
+        "expiresOn": "Expires on {date}.",
+        "urlLabel": "Your link",
+        "urlHint": "Copy it now. For your security it cannot be shown again later.",
+        "copy": "Copy link",
+        "copied": "Copied.",
+        "expiry": "Valid for",
+        "never": "Until I revoke it",
+        "days": "1 day | {n} days",
+        "create": "Create link",
+        "replace": "Create new link",
+        "revoke": "Revoke link",
+        "replaceHint": "A new link replaces the old one, which stops working."
+      },
+      "delete": {
+        "title": "Delete work",
+        "intro": "The work disappears immediately, including its private link.",
+        "start": "Delete this work",
+        "confirm": "Yes, delete it",
+        "cancel": "Cancel"
+      }
     }
+  },
+  "works": {
+    "by": "by",
+    "images": "Images",
+    "discipline": "Discipline",
+    "year": "Year",
+    "medium": "Medium",
+    "tags": "Tags",
+    "description": "{title} by {name} on ATHENA",
+    "sharedNotice": "You are viewing a work that {name} shared with you through a private link. Please do not pass the link on without asking."
   }
 }

@@ -101,6 +101,8 @@ async function onSave() {
 
 <template>
   <div class="studio">
+    <StudioNav />
+
     <p
       v-if="loading"
       class="muted"

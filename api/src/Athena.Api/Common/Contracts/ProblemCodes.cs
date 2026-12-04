@@ -20,6 +20,8 @@ public static class ProblemCodes
     public const string ImageDimensionsTooLarge = "image_dimensions_too_large";
     public const string ImageCorrupt = "image_corrupt";
     public const string NoProfile = "no_profile";
+    public const string TooManyImages = "too_many_images";
+    public const string Conflict = "conflict";
 
     /// <summary>ProblemDetails mit Titel, Status und Code.</summary>
     public static IResult Problem(string title, int statusCode, string code) =>
@@ -27,4 +29,21 @@ public static class ProblemCodes
             title: title,
             statusCode: statusCode,
             extensions: new Dictionary<string, object?> { ["code"] = code });
+
+    /// <summary>422-Antwort fuer abgelehnte Bilder: Fehler am Feld "file" plus stabiler Code.</summary>
+    public static IResult ImageProblem(ImageError error, string? message = null)
+    {
+        var (code, text) = error switch
+        {
+            ImageError.Unsupported => (ImageUnsupported, "Only JPEG, PNG and WebP images are supported."),
+            ImageError.TooLarge => (ImageTooLarge, "The image file is too large."),
+            ImageError.TooSmall => (ImageTooSmall, "The image is too small."),
+            ImageError.DimensionsTooLarge => (ImageDimensionsTooLarge, "The image has too many pixels."),
+            _ => (ImageCorrupt, "The image could not be read."),
+        };
+
+        return Results.ValidationProblem(
+            new Dictionary<string, string[]> { ["file"] = [message ?? text] },
+            extensions: new Dictionary<string, object?> { ["code"] = code });
+    }
 }

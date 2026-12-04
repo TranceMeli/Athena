@@ -24,6 +24,9 @@ public enum ProfileImageKind
 {
     Avatar,
     Banner,
+
+    /// <summary>Werkbild: Seitenverhaeltnis bleibt erhalten, Groesse wird auf die laengere Seite begrenzt.</summary>
+    Work,
 }
 
 public sealed record ImageVariantInfo(string Url, int Width, int Height);

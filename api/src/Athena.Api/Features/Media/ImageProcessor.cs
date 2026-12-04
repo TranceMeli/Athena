@@ -30,6 +30,7 @@ internal static class ImageProcessor
 
     private sealed record Spec(string Name, int Width);
 
+    /// <summary>Aspect &gt; 0: mittig auf dieses Seitenverhaeltnis zuschneiden, Spec.Width ist die Breite. Aspect = 0: nicht zuschneiden, Spec.Width ist die laengere Seite.</summary>
     private sealed record Rules(double Aspect, int MinWidth, int MinHeight, Spec[] Variants);
 
     private static readonly Rules AvatarRules = new(1.0, 128, 128, [new("s", 96), new("m", 256), new("l", 512)]);
@@ -37,9 +38,17 @@ internal static class ImageProcessor
     // Banner: Seitenverhaeltnis 16:5, wird per CSS (object-fit: cover) an die Anzeige angepasst.
     private static readonly Rules BannerRules = new(16.0 / 5.0, 640, 200, [new("m", 960), new("l", 1920)]);
 
+    // Werkbilder: ganze Komposition behalten (Hoch- und Querformat), nie hochskalieren.
+    private static readonly Rules WorkRules = new(0, 200, 200, [new("s", 480), new("m", 960), new("l", 1920)]);
+
     public static ProcessResult Process(byte[] data, ProfileImageKind kind)
     {
-        var rules = kind == ProfileImageKind.Avatar ? AvatarRules : BannerRules;
+        var rules = kind switch
+        {
+            ProfileImageKind.Avatar => AvatarRules,
+            ProfileImageKind.Banner => BannerRules,
+            _ => WorkRules,
+        };
 
         try
         {
@@ -100,7 +109,10 @@ internal static class ImageProcessor
 
     private static List<ProcessedVariant> CreateVariants(SKBitmap source, Rules rules)
     {
-        var (cropX, cropY, cropW, cropH) = CropRect(source.Width, source.Height, rules.Aspect);
+        var keepAspect = rules.Aspect <= 0;
+        var (cropX, cropY, cropW, cropH) = keepAspect
+            ? (0, 0, source.Width, source.Height)
+            : CropRect(source.Width, source.Height, rules.Aspect);
         var sourceRect = SKRect.Create(cropX, cropY, cropW, cropH);
         var sampling = new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear);
 
@@ -110,8 +122,19 @@ internal static class ImageProcessor
         foreach (var spec in rules.Variants)
         {
             // Nie hochskalieren: kleinere Quellen liefern kleinere Varianten.
-            var width = Math.Min(spec.Width, cropW);
-            var height = Math.Max(1, (int)Math.Round(width / rules.Aspect));
+            int width;
+            int height;
+            if (keepAspect)
+            {
+                var scale = Math.Min(1.0, (double)spec.Width / Math.Max(cropW, cropH));
+                width = Math.Max(1, (int)Math.Round(cropW * scale));
+                height = Math.Max(1, (int)Math.Round(cropH * scale));
+            }
+            else
+            {
+                width = Math.Min(spec.Width, cropW);
+                height = Math.Max(1, (int)Math.Round(width / rules.Aspect));
+            }
 
             using var target = new SKBitmap(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul));
             using (var canvas = new SKCanvas(target))

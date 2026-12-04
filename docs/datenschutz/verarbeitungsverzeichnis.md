@@ -1,6 +1,6 @@
 # Verzeichnis von Verarbeitungstätigkeiten (Entwurf)
 
-Stand: Phase 2. Lebendes Dokument nach Art. 30 DSGVO, wird mit jeder Phase ergänzt. Es ist eine Arbeitsgrundlage und keine Rechtsberatung. Der Verantwortliche steht noch nicht fest (siehe [../bauphasen.md](../bauphasen.md), Abschnitt 6).
+Stand: Phase 3. Lebendes Dokument nach Art. 30 DSGVO, wird mit jeder Phase ergänzt. Es ist eine Arbeitsgrundlage und keine Rechtsberatung. Der Verantwortliche steht noch nicht fest (siehe [../bauphasen.md](../bauphasen.md), Abschnitt 6).
 
 Regel: Pull Requests, die Daten, Dienste oder Cookies ändern, aktualisieren dieses Dokument.
 
@@ -40,6 +40,19 @@ Regel: Pull Requests, die Daten, Dienste oder Cookies ändern, aktualisieren die
 | Speicherort | lokal in der Entwicklung; später Objektspeicher (Auftragsverarbeiter, offen) |
 | Speicherdauer | bis zum Ersetzen oder Entfernen durch den Nutzer, spätestens mit der Kontolöschung. Die Dateibereinigung bei Kontolöschung folgt in Phase 6. |
 
+## 3a. Werke (Phase 3)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | Präsentation der Werke (Kernfunktion der Plattform) |
+| Rechtsgrundlage | Vertrag (Art. 6 Abs. 1 lit. b) |
+| Datenkategorien | Titel, Beschreibung, Disziplin, Jahr, Material, Tags, Bilder samt Bildbeschreibung, Sichtbarkeit, Veröffentlichungsdatum |
+| Datenminimierung | Bilder werden neu kodiert, EXIF-, GPS- und Kameradaten gehen verloren, das Original wird nicht gespeichert |
+| Sichtbarkeit | Public: alle Besucher und Suchmaschinen. Draft und Private: nur der Besitzer. |
+| Freundes-Link | Zufallstoken, gespeichert nur als Hash, widerrufbar, optional befristet, nicht indexierbar, kein Referrer. Wer den Link kennt, kann das Werk ansehen. |
+| Speicherdauer | bis zum Löschen durch den Nutzer (weiches Löschen, endgültig nach 30 Tagen, Aufräumjob folgt in Phase 6) oder bis zur Kontolöschung |
+| Offen | Bild-URLs privater Werke sind nicht zugriffsgeschützt (siehe bauphasen.md, Abschnitt 8). Tokens erscheinen in Zugriffsprotokollen. |
+
 ## 4. Systemmails
 
 | Feld | Inhalt |
@@ -56,6 +69,6 @@ Siehe [../bauphasen.md](../bauphasen.md), Abschnitt 2.5. Alle aktuellen Einträg
 
 ## 6. Noch nicht erfasst (kommt mit den Phasen)
 
-- Werke, Medien und Sammlungen (Phase 3 und 4)
+- Audio-Uploads (Phase 3b) und Sammlungen (Phase 4)
 - Kommentare und Meldungen (Phase 5)
 - Server-Logs, Backups, Datenexport und Löschung (Phase 6 und 8)

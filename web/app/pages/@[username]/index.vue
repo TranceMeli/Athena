@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { absoluteUrl, excerpt, pickVariant, profilePath, type Profile } from '~/utils/profile'
+import { workPath, type WorkSummary } from '~/utils/works'
 
 const route = useRoute()
 const { t } = useI18n()
@@ -21,16 +22,13 @@ if (error.value || !data.value) {
 }
 
 const profile = computed(() => data.value as Profile)
-const isOwner = computed(() => auth.user.value?.profile?.username === profile.value.username)
 
-const initials = computed(() =>
-  profile.value.displayName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(part => part.charAt(0).toUpperCase())
-    .join('')
+// Veroeffentlichte Werke (serverseitig geladen). Ein Fehler hier laesst das Profil trotzdem erscheinen.
+const { data: worksData } = await useApiFetch<WorkSummary[]>(
+  () => `/api/profiles/${encodeURIComponent(username.value)}/works`
 )
+const works = computed(() => worksData.value ?? [])
+const isOwner = computed(() => auth.user.value?.profile?.username === profile.value.username)
 
 // Titel, Beschreibung und Vorschaubild fuer Suchergebnisse und das Teilen von Links.
 const shareImage = computed(() => {
@@ -73,11 +71,7 @@ useHead({ link: [{ rel: 'canonical', href: () => canonical.value }] })
           :image="profile.avatar"
           sizes="128px"
         />
-        <span
-          v-else
-          class="profile__initials"
-          aria-hidden="true"
-        >{{ initials }}</span>
+        <PersonIcon v-else />
       </div>
 
       <div class="profile__identity">
@@ -143,7 +137,24 @@ useHead({ link: [{ rel: 'canonical', href: () => canonical.value }] })
       <h2 id="works-title">
         {{ $t('profile.works') }}
       </h2>
-      <p class="muted">
+      <ul
+        v-if="works.length"
+        class="profile__grid"
+      >
+        <li
+          v-for="work in works"
+          :key="work.id"
+        >
+          <WorkCard
+            :work="work"
+            :to="workPath(profile.username, work.slug)"
+          />
+        </li>
+      </ul>
+      <p
+        v-else
+        class="muted"
+      >
         {{ $t('profile.noWorks') }}
       </p>
     </section>
@@ -160,7 +171,7 @@ useHead({ link: [{ rel: 'canonical', href: () => canonical.value }] })
     overflow: hidden;
     border: 1px solid var(--line);
     border-radius: var(--radius-l);
-    background: var(--surface2);
+    background: linear-gradient(135deg, var(--surface2), var(--accent-line));
     aspect-ratio: 16 / 5;
     min-height: 120px;
 
@@ -201,17 +212,19 @@ useHead({ link: [{ rel: 'canonical', href: () => canonical.value }] })
     }
   }
 
-  &__initials {
-    color: var(--text);
-    font-family: var(--font-head);
-    font-size: 2.5rem;
-    font-weight: 600;
-  }
-
   &__identity {
     flex: 1;
     min-width: 200px;
     padding-bottom: var(--space-2);
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   &__bio {

@@ -265,19 +265,5 @@ public static class ProfileEndpoints
     private static IResult NoProfile() =>
         ProblemCodes.Problem("No profile found for this account.", StatusCodes.Status404NotFound, ProblemCodes.NoProfile);
 
-    private static IResult ImageProblem(ImageError error, string? message = null)
-    {
-        var (code, text) = error switch
-        {
-            ImageError.Unsupported => (ProblemCodes.ImageUnsupported, "Only JPEG, PNG and WebP images are supported."),
-            ImageError.TooLarge => (ProblemCodes.ImageTooLarge, "The image file is too large."),
-            ImageError.TooSmall => (ProblemCodes.ImageTooSmall, "The image is too small."),
-            ImageError.DimensionsTooLarge => (ProblemCodes.ImageDimensionsTooLarge, "The image has too many pixels."),
-            _ => (ProblemCodes.ImageCorrupt, "The image could not be read."),
-        };
-
-        return Results.ValidationProblem(
-            new Dictionary<string, string[]> { ["file"] = [message ?? text] },
-            extensions: new Dictionary<string, object?> { ["code"] = code });
-    }
+    private static IResult ImageProblem(ImageError error, string? message = null) => ProblemCodes.ImageProblem(error, message);
 }

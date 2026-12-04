@@ -2,6 +2,7 @@ using Athena.Api.Features.Disciplines;
 using Athena.Api.Features.Identity;
 using Athena.Api.Features.Media;
 using Athena.Api.Features.Profiles;
+using Athena.Api.Features.Works;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -31,6 +32,12 @@ public sealed class AthenaDbContext(DbContextOptions<AthenaDbContext> options)
     public DbSet<MediaAsset> MediaAssets => Set<MediaAsset>();
 
     public DbSet<MediaVariant> MediaVariants => Set<MediaVariant>();
+
+    public DbSet<CreativeWork> CreativeWorks => Set<CreativeWork>();
+
+    public DbSet<WorkImage> WorkImages => Set<WorkImage>();
+
+    public DbSet<WorkShareLink> WorkShareLinks => Set<WorkShareLink>();
 
     /// <summary>Schluessel fuer Token (E-Mail-Bestaetigung, Passwort-Reset), damit sie Neustarts ueberleben.</summary>
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
@@ -98,5 +105,18 @@ public sealed class AthenaDbContext(DbContextOptions<AthenaDbContext> options)
             .WithMany()
             .HasForeignKey(p => p.BannerAssetId)
             .OnDelete(DeleteBehavior.SetNull);
+
+        // Werke gehoeren zu einem Profil und verschwinden mit ihm; Werkbilder verweisen auf Bilder im Media-Modul.
+        builder.Entity<CreativeWork>()
+            .HasOne<ArtistProfile>()
+            .WithMany()
+            .HasForeignKey(w => w.ProfileId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<WorkImage>()
+            .HasOne<MediaAsset>()
+            .WithMany()
+            .HasForeignKey(i => i.AssetId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

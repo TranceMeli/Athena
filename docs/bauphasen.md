@@ -14,7 +14,7 @@ Datenschutzaufgaben sind **fett** markiert und in Abschnitt 2 erklärt.
 | 1 Identity | Registrierung, E-Mail-Bestätigung, Login (JWT-Cookies), CSRF, Refresh-Rotation, Sitzungen, Passwort und E-Mail ändern, Rollen, Frontend | erledigt |
 | 1.8 Nur Englisch | Oberfläche, API-Meldungen und Systemmails auf Englisch, englische Adressen (`/login`, `/account`, `/forgot-password` …), stabile Fehlercodes statt Texten, kein Sprach-Cookie. Weitere Sprachen später (Abschnitt 7) | erledigt |
 | 2 Profil | Profil bearbeiten (Banner, Bild, Bio, Links), Disziplinen, öffentliche Profilseite per SSR. **Footer mit Pflichtlinks und Imprint-Platzhalter (`/imprint`), Verarbeitungsverzeichnis beginnen, Passwort-Hash-Iterationen prüfen** | erledigt |
-| 3 Werke und Medien | Werke, Upload (erst Bild, dann Audio), Metadaten, Sichtbarkeit, Veröffentlichungsdatum, Freundes-Link. **EXIF- und GPS-Daten aus Uploads entfernen, Medienspeicher als Auftragsverarbeiter erfassen** | nächste |
+| 3 Werke und Medien | Werke mit Bildern (bis 10, Titelbild, Reihenfolge, Bildbeschreibung), Metadaten (Disziplin, Jahr, Material, Tags), Sichtbarkeit Draft/Public/Private, Veröffentlichungsdatum, Freundes-Link mit Ablauf und Widerruf, Studio und öffentliche Werkseite. **EXIF- und GPS-Daten aus Uploads entfernen, Medienspeicher als Auftragsverarbeiter erfassen** | Bilder erledigt, Audio offen (3b) |
 | 4 Sammlungen | Sammlungen, Reihenfolge, Featured Works, Freundes-Link für Sammlungen. **Standard-Ablauf für Freundes-Links festlegen** | geplant |
 | 5 Kommentare | Profil- und Werkkommentare, Antworten, Moderation, Melden. **Keine IP-Speicherung, Anonymisierung bei Kontolöschung, Meldeverfahren** | geplant |
 | 6 Studio-Abschluss | Dashboard, Konto löschen, Datenexport. **Löschkonzept mit automatischen Aufräumjobs, Auskunft und Export, MFA für Admin-Konten, Protokoll sicherheitsrelevanter Ereignisse** | geplant |
@@ -46,7 +46,7 @@ Status: **erfüllt**, **teilweise**, **offen** (bezogen auf den heutigen Code).
 | Löschfristen je Datenkategorie, automatisiert | offen | Vorschlag in Abschnitt 5. Aufräumjobs in Phase 6. |
 | Pseudonymisierung, Verschlüsselung | teilweise | Passwörter und Refresh-Tokens liegen nur als Hash vor, Freundes-Links ebenso. Verschlüsselung ruhender Daten über den Hoster (Phase 8). |
 | Need-to-know-Zugriff | erfüllt | Besitzer-Prüfung und Rollen sind umgesetzt, Sichtbarkeit wird zentral durchgesetzt (Phase 3). |
-| EXIF/GPS aus hochgeladenen Bildern entfernen | erfüllt | Umgesetzt für Profilbilder (Phase 2): Bilder werden neu kodiert, Original wird nicht gespeichert. Gilt künftig für alle Uploads. |
+| EXIF/GPS aus hochgeladenen Bildern entfernen | erfüllt | Umgesetzt für Profilbilder (Phase 2): Bilder werden neu kodiert, Original wird nicht gespeichert. Gilt auch für Werkbilder (Phase 3). |
 
 ### 2.3 Rechtsgrundlagen (Checkliste 3)
 
@@ -106,7 +106,7 @@ Weitere Punkte:
 | Recht | Status | Plan |
 |---|---|---|
 | Auskunft und Datenübertragbarkeit | offen | JSON-Export aller eigenen Daten im Konto (Profil, Werke, Sammlungen, Kommentare, Sitzungen) mit Download der Medien. Phase 6. |
-| Berichtigung | teilweise | E-Mail und Passwort änderbar. Profil in Phase 2, Werke in Phase 3. |
+| Berichtigung | teilweise | E-Mail und Passwort änderbar. Profil in Phase 2, Werke in Phase 3 (bearbeiten, löschen). |
 | Löschung | offen | „Konto löschen" mit Neu-Eingabe des Passworts: Konto, Profil, Werke, Sammlungen, Medien (inklusive Objektspeicher) werden gelöscht, Kommentare auf fremden Seiten anonymisiert („Gelöschter Nutzer"). Backups laufen nach der festgelegten Frist aus. Phase 6. |
 | Widerspruch und Widerruf | erfüllt (derzeit gegenstandslos) | Es gibt keine einwilligungsbasierte Verarbeitung. Kontaktweg in der Datenschutzerklärung. |
 | Beschwerderecht | offen | Hinweis in der Datenschutzerklärung. |
@@ -191,3 +191,19 @@ Seit Phase 1.8 sind Oberfläche, API-Meldungen und Systemmails ausschließlich E
 3. Neue Spalte `users.preferred_locale`, Systemmails in der Sprache des Empfängers (Vorlagen pro Sprache), Spracheinstellung im Konto.
 4. Gleichheitsprüfung der Übersetzungsdateien (gleiche Schlüssel und Platzhalter), ESLint-Regel gegen fest eingebauten Text, E2E-Durchläufe in beiden Sprachen.
 5. Rechtstexte in beiden Sprachen (siehe offene Entscheidung 9).
+
+## 8. Phase 3: Stand und Entscheidungen
+
+Umgesetzt (Bilder-Werke): Modul `Features/Works`, Tabellen `creative_works`, `work_images`, `work_share_links`; Endpunkte unter `/api/me/works`, `/api/profiles/{name}/works`, `/api/shared/{token}`; Studio `/studio/works`, öffentliche Seiten `/@name/slug` und `/s/{token}`.
+
+- **Sichtbarkeit** wird bei jeder Abfrage ausgewertet (kein Hintergrundjob): öffentlich ist ein Werk bei `Public` oder bei `Draft` mit erreichtem `publish_at`. Ein Veröffentlichungsdatum gibt es nur bei Entwürfen (CHECK-Constraint) und muss in der Zukunft liegen.
+- **Freundes-Link:** 32 Zufallsbytes, in der Datenbank nur der SHA-256-Hash. Das Token wird einmal beim Erzeugen angezeigt, ein neuer Link widerruft den alten, optional läuft er nach 1 bis 365 Tagen ab. Antwort mit `no-store`, `X-Robots-Tag: noindex` und `Referrer-Policy: no-referrer`. Nur ansehen, keine Kommentare.
+- **Löschen** ist weich (`deleted_at`), Freundes-Links werden dabei widerrufen. Die endgültige Entfernung nach 30 Tagen samt Bilddateien folgt mit den Aufräumjobs (Phase 6).
+- **Metadaten vereinfacht:** statt je Medientyp definierter Felder (Entscheidung E8 offen) gibt es Disziplin, Jahr, Material oder Technik (Freitext) und Tags. Medientypen mit eigenen Feldern folgen mit Audio (3b).
+
+Bewusste Lücken, später zu schließen:
+
+1. **Bild-URLs sind unauffindbar, aber nicht zugriffsgeschützt.** Bilder privater Werke sind über ihre URL (eindeutige Id) abrufbar, wer die URL kennt, sieht das Bild. Strenger wird es mit signierten URLs beim Wechsel auf den Objektspeicher (Phase 8).
+2. **Tokens in Logs:** `/api/shared/{token}` und `/s/{token}` stehen in Request-Logs und Proxy-Zugriffsprotokollen. Vor dem Betrieb Pfad im Log maskieren oder Token per Header übergeben.
+3. Keine Rate Limits auf Werk- und Upload-Endpunkte (Phase 8).
+4. Audio-Uploads und Medientypen mit eigenen Metadatenfeldern (Phase 3b).

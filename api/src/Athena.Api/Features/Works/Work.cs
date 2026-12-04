@@ -1,0 +1,146 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Athena.Api.Features.Works;
+
+public enum WorkVisibility
+{
+    /// <summary>Nur der Besitzer. Mit gesetztem PublishAt wird das Werk ab diesem Zeitpunkt oeffentlich.</summary>
+    Draft,
+
+    Public,
+
+    /// <summary>Nur der Besitzer und Personen mit einem Freundes-Link.</summary>
+    Private,
+}
+
+/// <summary>Ein Werk eines Kuenstlers. Die Beziehung zum Profil wird in AthenaDbContext konfiguriert (modulübergreifend).</summary>
+public sealed class CreativeWork
+{
+    public Guid Id { get; set; }
+
+    public Guid ProfileId { get; set; }
+
+    public string Title { get; set; } = "";
+
+    /// <summary>Aus dem Titel erzeugt, je Profil eindeutig und danach stabil (aendert sich beim Umbenennen nicht).</summary>
+    public string Slug { get; set; } = "";
+
+    public string? Description { get; set; }
+
+    /// <summary>Slug einer Disziplin (Disziplinen sind Daten im Disciplines-Modul; hier nur der Verweis ueber den Slug).</summary>
+    public string DisciplineSlug { get; set; } = "";
+
+    public int? Year { get; set; }
+
+    /// <summary>Freitext zu Material oder Technik, z. B. "Oil on canvas".</summary>
+    public string? Medium { get; set; }
+
+    public List<string> Tags { get; set; } = [];
+
+    public WorkVisibility Visibility { get; set; } = WorkVisibility.Draft;
+
+    /// <summary>Nur bei Draft: ab diesem Zeitpunkt oeffentlich. Wird bei jeder Abfrage ausgewertet, es gibt keinen Hintergrundjob.</summary>
+    public DateTimeOffset? PublishAt { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public DateTimeOffset UpdatedAt { get; set; }
+
+    /// <summary>Weiches Loeschen. Endgueltig entfernt wird nach der Aufbewahrungsfrist (Phase 6).</summary>
+    public DateTimeOffset? DeletedAt { get; set; }
+
+    public List<WorkImage> Images { get; set; } = [];
+
+    public bool IsLive(DateTimeOffset now) =>
+        DeletedAt is null
+        && (Visibility == WorkVisibility.Public
+            || (Visibility == WorkVisibility.Draft && PublishAt is { } at && at <= now));
+}
+
+public sealed class WorkImage
+{
+    public Guid Id { get; set; }
+
+    public Guid WorkId { get; set; }
+
+    /// <summary>Verweis auf das Bild im Media-Modul.</summary>
+    public Guid AssetId { get; set; }
+
+    /// <summary>Das erste Bild (kleinste Position) ist das Titelbild.</summary>
+    public int Position { get; set; }
+
+    public string? AltText { get; set; }
+}
+
+/// <summary>Freundes-Link: Wer den Link kennt, sieht das Werk (nur ansehen). Gespeichert wird nur der Hash des Tokens.</summary>
+public sealed class WorkShareLink
+{
+    public Guid Id { get; set; }
+
+    public Guid WorkId { get; set; }
+
+    public string TokenHash { get; set; } = "";
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public DateTimeOffset? ExpiresAt { get; set; }
+
+    public DateTimeOffset? RevokedAt { get; set; }
+
+    public bool IsActive(DateTimeOffset now) => RevokedAt is null && (ExpiresAt is null || ExpiresAt > now);
+}
+
+public sealed class CreativeWorkConfiguration : IEntityTypeConfiguration<CreativeWork>
+{
+    public void Configure(EntityTypeBuilder<CreativeWork> builder)
+    {
+        builder.ToTable("creative_works", t =>
+        {
+            t.HasCheckConstraint("ck_creative_works_slug_lowercase", "slug = lower(slug)");
+            t.HasCheckConstraint("ck_creative_works_publish_at_draft_only", "publish_at IS NULL OR visibility = 'Draft'");
+        });
+        builder.HasKey(w => w.Id);
+        builder.Property(w => w.Id).ValueGeneratedNever();
+        builder.Property(w => w.Title).HasMaxLength(WorkValidation.TitleMaxLength).IsRequired();
+        builder.Property(w => w.Slug).HasMaxLength(SlugGenerator.MaxLength + 8).IsRequired();
+        builder.Property(w => w.Description).HasMaxLength(WorkValidation.DescriptionMaxLength);
+        builder.Property(w => w.DisciplineSlug).HasMaxLength(40).IsRequired();
+        builder.Property(w => w.Medium).HasMaxLength(WorkValidation.MediumMaxLength);
+        builder.Property(w => w.Tags).HasColumnType("text[]");
+        builder.Property(w => w.Visibility).HasConversion<string>().HasMaxLength(16).IsRequired();
+
+        builder.HasIndex(w => new { w.ProfileId, w.Slug }).IsUnique();
+        builder.HasIndex(w => new { w.ProfileId, w.Visibility });
+
+        builder.HasMany(w => w.Images).WithOne().HasForeignKey(i => i.WorkId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public sealed class WorkImageConfiguration : IEntityTypeConfiguration<WorkImage>
+{
+    public void Configure(EntityTypeBuilder<WorkImage> builder)
+    {
+        builder.ToTable("work_images");
+        builder.HasKey(i => i.Id);
+        builder.Property(i => i.Id).ValueGeneratedNever();
+        builder.Property(i => i.AltText).HasMaxLength(WorkValidation.AltTextMaxLength);
+        builder.HasIndex(i => new { i.WorkId, i.Position });
+        builder.HasIndex(i => i.AssetId).IsUnique();
+    }
+}
+
+public sealed class WorkShareLinkConfiguration : IEntityTypeConfiguration<WorkShareLink>
+{
+    public void Configure(EntityTypeBuilder<WorkShareLink> builder)
+    {
+        builder.ToTable("work_share_links");
+        builder.HasKey(l => l.Id);
+        builder.Property(l => l.Id).ValueGeneratedNever();
+        builder.Property(l => l.TokenHash).HasMaxLength(64).IsRequired();
+        builder.HasIndex(l => l.TokenHash).IsUnique();
+        builder.HasIndex(l => l.WorkId);
+
+        builder.HasOne<CreativeWork>().WithMany().HasForeignKey(l => l.WorkId).OnDelete(DeleteBehavior.Cascade);
+    }
+}

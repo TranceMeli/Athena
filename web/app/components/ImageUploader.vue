@@ -90,6 +90,7 @@ function resetInput() {
         :sizes="kind === 'banner' ? '(min-width: 800px) 640px, 100vw' : '128px'"
         :prefer="kind === 'banner' ? ['m', 'l'] : ['m', 'l', 's']"
       />
+      <PersonIcon v-else-if="kind === 'avatar'" />
     </div>
 
     <input
@@ -176,9 +177,13 @@ function resetInput() {
       width: 100%;
       aspect-ratio: 16 / 5;
       border-radius: var(--radius-m);
+      background: linear-gradient(135deg, var(--surface2), var(--accent-line));
     }
 
     &--avatar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 128px;
       height: 128px;
       border-radius: 50%;

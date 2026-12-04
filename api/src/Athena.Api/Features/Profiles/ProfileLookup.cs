@@ -12,4 +12,28 @@ public sealed class ProfileLookup(AthenaDbContext db) : IProfileLookup
             .Where(p => p.UserId == userId)
             .Select(p => new ProfileSummary(p.Username, p.DisplayName))
             .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<ProfileRef?> FindRefByUserIdAsync(Guid userId, CancellationToken cancellationToken) =>
+        db.ArtistProfiles
+            .AsNoTracking()
+            .Where(p => p.UserId == userId)
+            .Select(p => new ProfileRef(p.Id, p.UserId, p.Username, p.DisplayName))
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<ProfileRef?> FindRefByUsernameAsync(string username, CancellationToken cancellationToken)
+    {
+        var normalized = UsernamePolicy.Normalize(username);
+        return db.ArtistProfiles
+            .AsNoTracking()
+            .Where(p => p.Username == normalized)
+            .Select(p => new ProfileRef(p.Id, p.UserId, p.Username, p.DisplayName))
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public Task<ProfileRef?> FindRefByProfileIdAsync(Guid profileId, CancellationToken cancellationToken) =>
+        db.ArtistProfiles
+            .AsNoTracking()
+            .Where(p => p.Id == profileId)
+            .Select(p => new ProfileRef(p.Id, p.UserId, p.Username, p.DisplayName))
+            .FirstOrDefaultAsync(cancellationToken);
 }

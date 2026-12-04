@@ -18,7 +18,12 @@ public sealed class ProfileImages(
     public async Task<ImageSaveResult> SaveAsync(
         Guid ownerProfileId, ProfileImageKind kind, Stream content, CancellationToken cancellationToken)
     {
-        var maxBytes = kind == ProfileImageKind.Avatar ? Storage.MaxAvatarBytes : Storage.MaxBannerBytes;
+        var maxBytes = kind switch
+        {
+            ProfileImageKind.Avatar => Storage.MaxAvatarBytes,
+            ProfileImageKind.Banner => Storage.MaxBannerBytes,
+            _ => Storage.MaxWorkImageBytes,
+        };
         var data = await ReadLimitedAsync(content, maxBytes, cancellationToken);
         if (data is null)
         {

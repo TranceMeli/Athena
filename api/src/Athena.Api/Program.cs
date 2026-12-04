@@ -7,6 +7,7 @@ using Athena.Api.Features.Health;
 using Athena.Api.Features.Identity;
 using Athena.Api.Features.Media;
 using Athena.Api.Features.Profiles;
+using Athena.Api.Features.Works;
 using Athena.Api.Infrastructure.Email;
 using Athena.Api.Infrastructure.Persistence;
 using Microsoft.AspNetCore.DataProtection;
@@ -66,6 +67,7 @@ try
     builder.Services.AddProfilesFeature();
     builder.Services.AddDisciplinesFeature();
     builder.Services.AddMediaFeature();
+    builder.Services.AddWorksFeature();
 
     builder.Services.AddProblemDetails();
     builder.Services.AddOpenApi();
@@ -91,6 +93,7 @@ try
     app.MapProfileEndpoints();
     app.MapDisciplineEndpoints();
     app.MapMediaEndpoints();
+    app.MapWorkEndpoints();
 
     app.Run();
 }
