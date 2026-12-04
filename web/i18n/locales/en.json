@@ -201,14 +201,25 @@
         "banner": "Banner",
         "bannerHint": "Wide image at the top of your profile. JPEG, PNG or WebP, up to {size} MB.",
         "avatar": "Profile picture",
-        "avatarHint": "Shown as a square. JPEG, PNG or WebP, up to {size} MB.",
-        "choose": "Choose an image",
-        "remove": "Remove image",
+        "avatarHint": "Shown as a circle. JPEG, PNG or WebP, up to {size} MB.",
+        "remove": {
+          "banner": "Remove banner",
+          "avatar": "Remove profile picture"
+        },
         "uploading": "Uploading …",
         "uploaded": "Image uploaded.",
         "removed": "Image removed.",
         "tooLarge": "This file is larger than {size} MB.",
-        "metadata": "Location data and other metadata are removed from uploaded images."
+        "metadata": "Location data and other metadata are removed from uploaded images.",
+        "choose": {
+          "banner": "Choose banner",
+          "avatar": "Choose profile picture"
+        },
+        "replace": {
+          "banner": "Replace banner",
+          "avatar": "Replace profile picture"
+        },
+        "previewHint": "This is how the top of your profile looks to visitors."
       },
       "identity": {
         "title": "Identity",

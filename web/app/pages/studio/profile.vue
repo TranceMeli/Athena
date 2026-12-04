@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import {
-  AVATAR_MAX_BYTES,
-  BANNER_MAX_BYTES,
   BIO_MAX_LENGTH,
   DISPLAY_NAME_MAX_LENGTH,
   LINK_LABEL_MAX_LENGTH,
   LINK_URL_MAX_LENGTH,
   MAX_DISCIPLINES,
   MAX_LINKS,
-  megabytes,
   profilePath,
   type DisciplineInfo,
   type ImageInfo,
@@ -141,27 +138,10 @@ async function onSave() {
         <h2 id="images-title">
           {{ $t('studio.profile.images.title') }}
         </h2>
-        <ImageUploader
-          id="banner-upload"
-          kind="banner"
-          :label="$t('studio.profile.images.banner')"
-          :hint="$t('studio.profile.images.bannerHint', { size: megabytes(BANNER_MAX_BYTES) })"
-          :image="profile.banner"
-          :max-bytes="BANNER_MAX_BYTES"
-          @updated="onImageUpdated('banner', $event)"
+        <ProfileImagesEditor
+          :profile="profile"
+          @updated="onImageUpdated"
         />
-        <ImageUploader
-          id="avatar-upload"
-          kind="avatar"
-          :label="$t('studio.profile.images.avatar')"
-          :hint="$t('studio.profile.images.avatarHint', { size: megabytes(AVATAR_MAX_BYTES) })"
-          :image="profile.avatar"
-          :max-bytes="AVATAR_MAX_BYTES"
-          @updated="onImageUpdated('avatar', $event)"
-        />
-        <p class="hint">
-          {{ $t('studio.profile.images.metadata') }}
-        </p>
       </section>
 
       <form

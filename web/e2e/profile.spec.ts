@@ -19,9 +19,10 @@ async function fillProfile(page: Page) {
   await page.getByLabel('Web address').fill('https://example.com')
 
   await page.getByLabel('Profile picture').setInputFiles({ name: 'avatar.png', mimeType: 'image/png', buffer: pngBuffer(400, 400) })
-  await expect(page.getByText('Image uploaded.').first()).toBeVisible()
-  await page.getByLabel('Banner', { exact: true }).setInputFiles({ name: 'banner.png', mimeType: 'image/png', buffer: pngBuffer(1600, 800) })
-  await expect(page.getByText('Image uploaded.')).toHaveCount(2)
+  await expect(page.getByText('Image uploaded.')).toBeVisible()
+  await expect(page.locator('.images__avatar img')).toBeVisible()
+  await page.getByLabel('banner').setInputFiles({ name: 'banner.png', mimeType: 'image/png', buffer: pngBuffer(1600, 800) })
+  await expect(page.locator('.images__banner img')).toBeVisible()
 
   await page.getByRole('button', { name: 'Save profile' }).click()
   await expect(page.getByText('Your profile has been saved.')).toBeVisible()
@@ -112,10 +113,11 @@ test('An image can be removed again', async ({ page }) => {
 
   await page.getByLabel('Profile picture').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: pngBuffer(300, 300) })
   await expect(page.getByText('Image uploaded.')).toBeVisible()
-  await page.getByRole('button', { name: 'Remove image' }).click()
+  await page.getByRole('button', { name: 'Remove profile picture' }).click()
 
   await expect(page.getByText('Image removed.')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Remove image' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Remove profile picture' })).toHaveCount(0)
+  await expect(page.getByText('Choose profile picture')).toBeVisible()
 })
 
 test('An unknown profile shows the not-found page with status 404', async ({ page }) => {
