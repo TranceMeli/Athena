@@ -26,10 +26,22 @@ export interface Work {
   discipline: DisciplineInfo
   year: number | null
   medium: string | null
+  dimensions: string | null
+  license: string
   tags: string[]
   images: WorkImage[]
   author: { username: string, displayName: string }
   publishedAt: string
+}
+
+/** Ein Werk in der Entdecken-Liste (mit Autor). */
+export interface DiscoverWork extends WorkSummary {
+  author: { username: string, displayName: string }
+}
+
+export interface DiscoverPage {
+  items: DiscoverWork[]
+  hasMore: boolean
 }
 
 export interface ShareLinkInfo {
@@ -68,6 +80,7 @@ export const WORK_MAX_TAGS = 10
 export const WORK_TAG_MAX_LENGTH = 30
 export const WORK_ALT_MAX_LENGTH = 300
 export const WORK_MAX_IMAGES = 10
+export const WORK_DIMENSIONS_MAX_LENGTH = 60
 export const WORK_IMAGE_MAX_BYTES = 15 * 1024 * 1024
 
 export function workPath(username: string, slug: string): string {
@@ -128,4 +141,69 @@ export function fromLocalInput(value: string): string | null {
   }
   const d = new Date(value)
   return Number.isNaN(d.getTime()) ? null : d.toISOString()
+}
+
+/** Lizenzen (Kennungen wie in der API, WorkLicenses). Ohne Link: alle Rechte vorbehalten. */
+export const LICENSES: Array<{ id: string, url: string | null }> = [
+  { id: 'all-rights-reserved', url: null },
+  { id: 'cc-by', url: 'https://creativecommons.org/licenses/by/4.0/' },
+  { id: 'cc-by-sa', url: 'https://creativecommons.org/licenses/by-sa/4.0/' },
+  { id: 'cc-by-nc', url: 'https://creativecommons.org/licenses/by-nc/4.0/' },
+  { id: 'cc-by-nc-sa', url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/' },
+  { id: 'cc-by-nd', url: 'https://creativecommons.org/licenses/by-nd/4.0/' },
+  { id: 'cc-by-nc-nd', url: 'https://creativecommons.org/licenses/by-nc-nd/4.0/' },
+  { id: 'cc0', url: 'https://creativecommons.org/publicdomain/zero/1.0/' }
+]
+
+export function licenseUrl(id: string): string | null {
+  return LICENSES.find(l => l.id === id)?.url ?? null
+}
+
+/** Seitenverhaeltnis des Titelbilds (Breite / Hoehe) fuer ein Raster ohne Zuschnitt; ohne Bild 4:3. */
+export function coverRatio(cover: WorkImage | null | undefined): number {
+  const variants = cover ? Object.values(cover.image.variants) : []
+  const first = variants.find(v => v.width > 0 && v.height > 0)
+  return first ? first.width / first.height : 4 / 3
+}
+
+export type DiscoverSort = 'newest' | 'oldest'
+
+export interface DiscoverFilters {
+  discipline: string
+  year: string
+  q: string
+  sort: DiscoverSort
+}
+
+/** Filter aus der Adresse (route.query) lesen; Unbekanntes wird ignoriert. */
+export function filtersFromQuery(query: Record<string, unknown>): DiscoverFilters {
+  const pick = (key: string): string => {
+    const value = query[key]
+    return typeof value === 'string' ? value.trim() : ''
+  }
+  const year = /^\d{4}$/.test(pick('year')) ? pick('year') : ''
+  return {
+    discipline: /^[a-z0-9-]{1,40}$/.test(pick('discipline')) ? pick('discipline') : '',
+    year,
+    q: pick('q').slice(0, 100),
+    sort: pick('sort') === 'oldest' ? 'oldest' : 'newest'
+  }
+}
+
+/** Filter als Adress-Parameter (nur gesetzte; "newest" ist der Standard und bleibt weg). */
+export function filtersToQuery(filters: DiscoverFilters): Record<string, string> {
+  const query: Record<string, string> = {}
+  if (filters.discipline) query.discipline = filters.discipline
+  if (filters.year) query.year = filters.year
+  if (filters.q) query.q = filters.q
+  if (filters.sort === 'oldest') query.sort = 'oldest'
+  return query
+}
+
+/** Abfrage-String fuer die API (/api/works) inklusive Blaetterung. */
+export function discoverApiQuery(filters: DiscoverFilters, offset = 0, limit = 24): string {
+  const params = new URLSearchParams(filtersToQuery(filters))
+  params.set('limit', String(limit))
+  if (offset > 0) params.set('offset', String(offset))
+  return params.toString()
 }

@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import type { WorkSummary } from '~/utils/works'
+import { coverRatio, type DiscoverWork, type WorkSummary } from '~/utils/works'
 
 /** Kachel fuer ein Werk: Titelbild, Titel, Disziplin. Die ganze Kachel ist ein Link. */
 defineProps<{
-  work: WorkSummary
+  work: WorkSummary | DiscoverWork
   to: string
+  /** Bild in seinem eigenen Seitenverhaeltnis zeigen (kein Zuschnitt), z. B. im Raster ohne feste Hoehe. */
+  natural?: boolean
 }>()
 </script>
 
@@ -13,7 +15,10 @@ defineProps<{
     :to="to"
     class="work-card card"
   >
-    <span class="work-card__media">
+    <span
+      class="work-card__media"
+      :style="natural ? { aspectRatio: String(coverRatio(work.cover)) } : undefined"
+    >
       <ProfileImage
         v-if="work.cover"
         :image="work.cover.image"
@@ -24,7 +29,7 @@ defineProps<{
     <span class="work-card__body">
       <span class="work-card__title">{{ work.title }}</span>
       <span class="work-card__meta muted">
-        {{ $t(work.discipline.nameKey) }}<template v-if="work.year"> · {{ work.year }}</template>
+        <template v-if="'author' in work">{{ work.author.displayName }} · </template>{{ $t(work.discipline.nameKey) }}<template v-if="work.year"> · {{ work.year }}</template>
       </span>
     </span>
     <slot />

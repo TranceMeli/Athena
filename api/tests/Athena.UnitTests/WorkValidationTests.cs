@@ -197,3 +197,52 @@ public class WorkImageProcessingTests
         Assert.Equal(ImageError.TooSmall, result.Error);
     }
 }
+
+public class WorkLicenseValidationTests
+{
+    private static readonly DateTimeOffset Now = new(2026, 12, 4, 12, 0, 0, TimeSpan.Zero);
+
+    private static WorkRequest Request(string? license = null, string? dimensions = null) =>
+        new("Title", null, "photography", null, null, null, null, null, dimensions, license);
+
+    [Fact]
+    public void License_defaults_to_all_rights_reserved()
+    {
+        var (value, errors) = WorkValidation.Validate(Request(), Now);
+
+        Assert.Empty(errors);
+        Assert.Equal(WorkLicenses.AllRightsReserved, value!.License);
+    }
+
+    [Theory]
+    [InlineData("cc-by-nc")]
+    [InlineData("cc0")]
+    [InlineData("all-rights-reserved")]
+    public void Known_licenses_are_accepted(string license)
+    {
+        var (value, errors) = WorkValidation.Validate(Request(license), Now);
+
+        Assert.Empty(errors);
+        Assert.Equal(license, value!.License);
+    }
+
+    [Fact]
+    public void License_identifiers_are_case_sensitive()
+    {
+        Assert.Contains("license", WorkValidation.Validate(Request("CC0"), Now).Errors.Keys);
+    }
+
+    [Fact]
+    public void Unknown_licenses_are_rejected()
+    {
+        Assert.Contains("license", WorkValidation.Validate(Request("public-domain-ish"), Now).Errors.Keys);
+    }
+
+    [Fact]
+    public void Dimensions_are_trimmed_and_limited()
+    {
+        Assert.Equal("80 × 60 cm", WorkValidation.Validate(Request(dimensions: "  80 × 60 cm "), Now).Value!.Dimensions);
+        Assert.Contains("dimensions", WorkValidation.Validate(Request(dimensions: new string('x', 61)), Now).Errors.Keys);
+        Assert.Contains("dimensions", WorkValidation.Validate(Request(dimensions: "bad\u0007"), Now).Errors.Keys);
+    }
+}

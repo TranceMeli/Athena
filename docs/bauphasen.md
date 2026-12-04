@@ -14,11 +14,14 @@ Datenschutzaufgaben sind **fett** markiert und in Abschnitt 2 erklärt.
 | 1 Identity | Registrierung, E-Mail-Bestätigung, Login (JWT-Cookies), CSRF, Refresh-Rotation, Sitzungen, Passwort und E-Mail ändern, Rollen, Frontend | erledigt |
 | 1.8 Nur Englisch | Oberfläche, API-Meldungen und Systemmails auf Englisch, englische Adressen (`/login`, `/account`, `/forgot-password` …), stabile Fehlercodes statt Texten, kein Sprach-Cookie. Weitere Sprachen später (Abschnitt 7) | erledigt |
 | 2 Profil | Profil bearbeiten (Banner, Bild, Bio, Links), Disziplinen, öffentliche Profilseite per SSR. **Footer mit Pflichtlinks und Imprint-Platzhalter (`/imprint`), Verarbeitungsverzeichnis beginnen, Passwort-Hash-Iterationen prüfen** | erledigt |
-| 3 Werke und Medien | Werke mit Bildern (bis 10, Titelbild, Reihenfolge, Bildbeschreibung), Metadaten (Disziplin, Jahr, Material, Tags), Sichtbarkeit Draft/Public/Private, Veröffentlichungsdatum, Freundes-Link mit Ablauf und Widerruf, Studio und öffentliche Werkseite. **EXIF- und GPS-Daten aus Uploads entfernen, Medienspeicher als Auftragsverarbeiter erfassen** | Bilder erledigt, Audio offen (3b) |
-| 4 Sammlungen | Sammlungen, Reihenfolge, Featured Works, Freundes-Link für Sammlungen. **Standard-Ablauf für Freundes-Links festlegen** | geplant |
-| 5 Kommentare | Profil- und Werkkommentare, Antworten, Moderation, Melden. **Keine IP-Speicherung, Anonymisierung bei Kontolöschung, Meldeverfahren** | geplant |
-| 6 Studio-Abschluss | Dashboard, Konto löschen, Datenexport. **Löschkonzept mit automatischen Aufräumjobs, Auskunft und Export, MFA für Admin-Konten, Protokoll sicherheitsrelevanter Ereignisse** | geplant |
-| 7 Entdecken | Suche, Filter, neue Werke. **Keine Tracker, keine personalisierte Auswertung** | geplant |
+| 3 Werke und Medien | Werke mit Bildern (bis 10, Titelbild, Reihenfolge, Bildbeschreibung), Metadaten (Disziplin, Jahr, Material, Tags), Sichtbarkeit Draft/Public/Private, Veröffentlichungsdatum, Freundes-Link mit Ablauf und Widerruf, Studio und öffentliche Werkseite. **EXIF- und GPS-Daten aus Uploads entfernen, Medienspeicher als Auftragsverarbeiter erfassen** | erledigt |
+| 3b Galerie und Werkseiten nach Mockup | Discover als Startseite (Raster ohne Zuschnitt, Filter nach Disziplin, Suche, Jahr, Sortierung, „Mehr laden“), Werkseite mit Zoom-Betrachter (Tasten, Doppelklick, Zwei-Finger-Zoom, Vollbild), Lizenz und Maße, Bildbeschreibungen mit Hinweis auf fehlende Texte, Anzeige-Einstellungen (Farbmodus, weniger Bewegung, Textgröße, Kontrast). Mockups: Discover (ohne Sammlungen, Themen und erweiterte Filter), Werk Bild, Mobile-Image (der Betrachter ist responsiv), Preferences | erledigt |
+| 3c Audio | Audio-Upload, barrierefreier Player (Tastatur, Suchregler, Tempo, Lautstärke), Transkript, Credits, Mini-Player beim Stöbern. Mockups: Werk Musik, Mobil mit Mini-Player. **Medienspeicher und Rechte für Audio klären** | **nächste** |
+| 3d Upload-Assistent | Vier Schritte (Medium, Dateien, Details, Sichtbarkeit), Mehrfach-Upload mit Fortschritt, Vorlagen je Medium, Lizenz und optionales Wasserzeichen, Checkliste vor der Veröffentlichung. Mockups: Upload, Upload-Files, Upload-Publish | geplant |
+| 4 Sammlungen und Projekte | Sammlungen, Serien und Projekte (gemischte Medien), Reihenfolge, Featured Works, Freundes-Link für Sammlungen, Favoriten, Folgen. **Standard-Ablauf für Freundes-Links festlegen.** Mockups: Collection, Project, Profil (Highlights, Serien) | geplant |
+| 5 Kommentare und Kontakt | Profil- und Werkkommentare, Antworten, Moderation, Melden, Anfrageformular, Teilen und Einbetten. **Keine IP-Speicherung, Anonymisierung bei Kontolöschung, Meldeverfahren.** Mockup: Werk (Bild) unterer Teil, Studio Kommentare und Anfragen | geplant |
+| 6 Studio-Abschluss | Dashboard mit Statistiken ohne Tracking, Konto löschen, Datenexport. **Löschkonzept mit automatischen Aufräumjobs, Auskunft und Export, MFA für Admin-Konten, Protokoll sicherheitsrelevanter Ereignisse.** Mockup: Studio-Stats | geplant |
+| 7 Entdecken (erweitert) | Erweiterte Filter (Stil, Thema, Farbe, Stimmung, Verfügbarkeit), kuratierte Sammlungen, Themenseiten, neue Werke. **Keine Tracker, keine personalisierte Auswertung.** Mockup: Discover (More filters, Curated collections) | geplant |
 | 8 Deployment-Bereitschaft | Produktionskonfiguration, Backups, Monitoring, Audits. **TLS, AVV, finale Rechtstexte, Consent-Entscheidung, Wiederherstellungstest, Incident-Prozess, Sicherheitsprüfung, Datenschutz-Folgenabschätzung prüfen** | geplant |
 | später: weitere Sprachen | Deutsche Fassung (Umschalter, `/de/...`, Mailvorlagen pro Sprache, Rechtstexte), siehe Abschnitt 7 | offen |
 
@@ -76,6 +79,7 @@ Heutige Zugriffe auf das Endgerät (alle technisch notwendig oder vom Nutzer gew
 | `athena_rt` (bzw. `__Secure-athena_rt`) | Cookie, HttpOnly | Sitzung erneuern | notwendig |
 | `athena_csrf` | Cookie, HttpOnly | Schutz vor CSRF | notwendig |
 | `athena-theme` | localStorage | gewählter Farbmodus | vom Nutzer gewünschte Funktion |
+| `athena-prefs` | localStorage | Anzeige-Einstellungen (weniger Bewegung, Textgröße, mehr Kontrast) | vom Nutzer gewünschte Funktion, bleibt im Browser |
 | `athena-session-hint` | localStorage | „war angemeldet" (spart Anfragen) | notwendig, enthält kein Geheimnis |
 | `i18n_redirected` | Cookie | Sprachwahl des i18n-Moduls | **entfernt** (Phase 1.8): keine Spracherkennung per Cookie, die Sprache soll künftig in der Adresse stehen |
 
@@ -199,11 +203,34 @@ Umgesetzt (Bilder-Werke): Modul `Features/Works`, Tabellen `creative_works`, `wo
 - **Sichtbarkeit** wird bei jeder Abfrage ausgewertet (kein Hintergrundjob): öffentlich ist ein Werk bei `Public` oder bei `Draft` mit erreichtem `publish_at`. Ein Veröffentlichungsdatum gibt es nur bei Entwürfen (CHECK-Constraint) und muss in der Zukunft liegen.
 - **Freundes-Link:** 32 Zufallsbytes, in der Datenbank nur der SHA-256-Hash. Das Token wird einmal beim Erzeugen angezeigt, ein neuer Link widerruft den alten, optional läuft er nach 1 bis 365 Tagen ab. Antwort mit `no-store`, `X-Robots-Tag: noindex` und `Referrer-Policy: no-referrer`. Nur ansehen, keine Kommentare.
 - **Löschen** ist weich (`deleted_at`), Freundes-Links werden dabei widerrufen. Die endgültige Entfernung nach 30 Tagen samt Bilddateien folgt mit den Aufräumjobs (Phase 6).
-- **Metadaten vereinfacht:** statt je Medientyp definierter Felder (Entscheidung E8 offen) gibt es Disziplin, Jahr, Material oder Technik (Freitext) und Tags. Medientypen mit eigenen Feldern folgen mit Audio (3b).
+- **Metadaten vereinfacht:** statt je Medientyp definierter Felder (Entscheidung E8 offen) gibt es Disziplin, Jahr, Material oder Technik (Freitext) und Tags. Medientypen mit eigenen Feldern folgen mit Audio (3c).
 
 Bewusste Lücken, später zu schließen:
 
 1. **Bild-URLs sind unauffindbar, aber nicht zugriffsgeschützt.** Bilder privater Werke sind über ihre URL (eindeutige Id) abrufbar, wer die URL kennt, sieht das Bild. Strenger wird es mit signierten URLs beim Wechsel auf den Objektspeicher (Phase 8).
 2. **Tokens in Logs:** `/api/shared/{token}` und `/s/{token}` stehen in Request-Logs und Proxy-Zugriffsprotokollen. Vor dem Betrieb Pfad im Log maskieren oder Token per Header übergeben.
 3. Keine Rate Limits auf Werk- und Upload-Endpunkte (Phase 8).
-4. Audio-Uploads und Medientypen mit eigenen Metadatenfeldern (Phase 3b).
+4. Audio-Uploads (Phase 3c) und Medientypen mit eigenen Metadatenfeldern.
+
+## 9. Mockups umsetzen
+
+Die Mockups (15 Artboards, Leinwand „ATHENA Mockups Kunstplattform") sind die Vorlage für die Oberfläche. Jede Phase setzt die zugehörigen Artboards um und prüft sie wie bisher (Playwright, axe in Dark und Light, Stylelint ohne Hex-Werte außerhalb der Tokens).
+
+| Artboard | Phase |
+|---|---|
+| Discover (Raster, Filter) | 3b, erweiterte Filter und Sammlungen in 7 |
+| Werk: Bild, Malerei, Digital | 3b (Betrachter, Metadaten), Prozess und Timelapse später |
+| Preferences, Mobile-Image | 3b |
+| Werk: Musik, Mobile mit Mini-Player | 3c |
+| Upload, Upload-Files, Upload-Publish | 3d |
+| Collection, Project, Profil (Highlights, Serien, Folgen) | 4 |
+| Werk unten (Teilen, Einbetten, Anfrage, Kommentare) | 5 |
+| Studio-Stats | 6 |
+
+Regeln für die Umsetzung: Farben nur über Tokens, Bilder nie beschneiden (Raster ohne feste Seitenverhältnisse), Text auf Bildern nur mit Scrim, alle Bedienelemente per Tastatur, mindestens 44 px Zielgröße, nichts startet automatisch, Bewegung folgt der Systemeinstellung. Wo ein Mockup Beispieldaten zeigt (Statistiken, Preise), bleiben sie Platzhalter, bis die Daten echt sind.
+
+## 10. Phase 3b: Stand
+
+Umgesetzt: `GET /api/works` (öffentliche Werke aller Künstler, Filter `discipline`, `year`, `q`, `sort`, Blättern mit `offset` und `limit`, nur aktive Konten, die Suchzeichen `%` und `_` sind keine Platzhalter), Lizenz (acht feste Kennungen) und Maße am Werk, Discover als Startseite (Filter stehen in der Adresse und funktionieren auch serverseitig), Raster ohne Zuschnitt, Zoom-Betrachter, Seite `/preferences`, Systemstatus unter `/status`.
+
+Bewusst offen (kommt mit den genannten Phasen): kuratierte Sammlungen und Themen (4, 7), Filter nach Stil, Farbe, Stimmung und Verfügbarkeit (7), Suche in Tags und Künstlernamen (7), Serien-Navigation und Prozessansichten (4), Audio (3c).

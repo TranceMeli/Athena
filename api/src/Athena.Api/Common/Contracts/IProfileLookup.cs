@@ -16,4 +16,7 @@ public interface IProfileLookup
     Task<ProfileRef?> FindRefByUsernameAsync(string username, CancellationToken cancellationToken);
 
     Task<ProfileRef?> FindRefByProfileIdAsync(Guid profileId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyDictionary<Guid, ProfileRef>> FindRefsByProfileIdsAsync(
+        IReadOnlyCollection<Guid> profileIds, CancellationToken cancellationToken);
 }

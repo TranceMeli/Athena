@@ -148,6 +148,7 @@ useHead({ link: [{ rel: 'canonical', href: () => canonical.value }] })
           <WorkCard
             :work="work"
             :to="workPath(profile.username, work.slug)"
+            natural
           />
         </li>
       </ul>
@@ -219,12 +220,17 @@ useHead({ link: [{ rel: 'canonical', href: () => canonical.value }] })
   }
 
   &__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: var(--space-4);
+    column-gap: var(--space-4);
+    column-width: 240px;
     margin: 0;
     padding: 0;
     list-style: none;
+
+    li {
+      display: block;
+      margin: 0 0 var(--space-4);
+      break-inside: avoid;
+    }
   }
 
   &__bio {

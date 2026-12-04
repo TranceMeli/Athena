@@ -8,7 +8,9 @@ public sealed record WorkRequest(
     string? Medium,
     string[]? Tags,
     string? Visibility,
-    DateTimeOffset? PublishAt);
+    DateTimeOffset? PublishAt,
+    string? Dimensions = null,
+    string? License = null);
 
 public sealed record ValidatedWork(
     string Title,
@@ -18,13 +20,27 @@ public sealed record ValidatedWork(
     string? Medium,
     IReadOnlyList<string> Tags,
     WorkVisibility Visibility,
-    DateTimeOffset? PublishAt);
+    DateTimeOffset? PublishAt,
+    string? Dimensions,
+    string License);
+
+public static class WorkLicenses
+{
+    public const string AllRightsReserved = "all-rights-reserved";
+
+    /// <summary>Erlaubte Kennungen. Die Anzeigenamen und Links liegen im Frontend.</summary>
+    public static readonly IReadOnlyList<string> All =
+    [
+        AllRightsReserved, "cc-by", "cc-by-sa", "cc-by-nc", "cc-by-nc-sa", "cc-by-nd", "cc-by-nc-nd", "cc0",
+    ];
+}
 
 public static class WorkValidation
 {
     public const int TitleMaxLength = 120;
     public const int DescriptionMaxLength = 5000;
     public const int MediumMaxLength = 120;
+    public const int DimensionsMaxLength = 60;
     public const int MaxTags = 10;
     public const int TagMaxLength = 30;
     public const int AltTextMaxLength = 300;
@@ -32,7 +48,7 @@ public static class WorkValidation
     public const int MinYear = 1000;
 
     /// <summary>
-    /// Prueft die Eingaben. Feldnamen: title, description, discipline, year, medium, tags, visibility, publishAt.
+    /// Prueft die Eingaben. Feldnamen: title, description, discipline, year, medium, dimensions, license, tags, visibility, publishAt.
     /// <paramref name="existingPublishAt"/>: der bisherige Wert beim Bearbeiten; ein unveraenderter Zeitpunkt darf in der Vergangenheit liegen.
     /// </summary>
     public static (ValidatedWork? Value, Dictionary<string, string[]> Errors) Validate(
@@ -52,6 +68,13 @@ public static class WorkValidation
 
         var description = NormalizeText(request.Description, DescriptionMaxLength, "description", "description", errors, allowNewlines: true);
         var medium = NormalizeText(request.Medium, MediumMaxLength, "medium", "medium", errors, allowNewlines: false);
+        var dimensions = NormalizeText(request.Dimensions, DimensionsMaxLength, "dimensions", "dimensions", errors, allowNewlines: false);
+
+        var license = string.IsNullOrWhiteSpace(request.License) ? WorkLicenses.AllRightsReserved : request.License.Trim();
+        if (!WorkLicenses.All.Contains(license))
+        {
+            errors["license"] = ["Choose a license from the list."];
+        }
 
         var discipline = request.Discipline?.Trim();
         if (string.IsNullOrEmpty(discipline) || discipline.Length > 40
@@ -92,7 +115,7 @@ public static class WorkValidation
             return (null, errors);
         }
 
-        return (new ValidatedWork(title!, description, discipline!, request.Year, medium, tags, visibility, publishAt), errors);
+        return (new ValidatedWork(title!, description, discipline!, request.Year, medium, tags, visibility, publishAt, dimensions, license), errors);
     }
 
     public static string? NormalizeAltText(string? text, out string? error)

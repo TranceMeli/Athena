@@ -21,10 +21,13 @@ public static class WorkEndpoints
 {
     private const long UploadRequestLimit = 50 * 1024 * 1024;
     private const int MaxListed = 60;
+    private const int DiscoverDefaultPage = 24;
+    private const int DiscoverMaxPage = 48;
     private const int TokenLength = 43; // 32 Zufallsbytes, base64url ohne Auffuellung
 
     public static IEndpointRouteBuilder MapWorkEndpoints(this IEndpointRouteBuilder app)
     {
+        app.MapGet("/api/works", Discover).WithTags("Works");
         app.MapGet("/api/profiles/{username}/works", ListPublic).WithTags("Works");
         app.MapGet("/api/profiles/{username}/works/{slug}", GetPublic).WithTags("Works");
         app.MapGet("/api/shared/{token}", GetShared).WithTags("Works");
@@ -55,6 +58,76 @@ public static class WorkEndpoints
     }
 
     // ---------- Oeffentlich ----------
+
+    /// <summary>
+    /// Entdecken: oeffentliche Werke aller Kuenstler, filterbar nach Disziplin, Jahr und Text, sortierbar.
+    /// Nur wirklich oeffentliche Werke aktiver Konten, keine personalisierte Auswertung.
+    /// </summary>
+    private static async Task<IResult> Discover(
+        string? discipline,
+        int? year,
+        string? q,
+        string? sort,
+        int? offset,
+        int? limit,
+        AthenaDbContext db,
+        IProfileLookup profiles,
+        IAccountStatus accounts,
+        WorkPresenter presenter,
+        TimeProvider time,
+        CancellationToken cancellationToken)
+    {
+        var take = Math.Clamp(limit ?? DiscoverDefaultPage, 1, DiscoverMaxPage);
+        var skip = Math.Max(offset ?? 0, 0);
+        var now = time.GetUtcNow();
+
+        var query = db.CreativeWorks
+            .AsNoTracking()
+            .Include(w => w.Images)
+            .Where(w => w.DeletedAt == null
+                && (w.Visibility == WorkVisibility.Public
+                    || (w.Visibility == WorkVisibility.Draft && w.PublishAt != null && w.PublishAt <= now)));
+
+        if (!string.IsNullOrWhiteSpace(discipline))
+        {
+            var slug = discipline.Trim().ToLowerInvariant();
+            query = query.Where(w => w.DisciplineSlug == slug);
+        }
+
+        if (year is { } y)
+        {
+            query = query.Where(w => w.Year == y);
+        }
+
+        var text = q?.Trim();
+        if (!string.IsNullOrEmpty(text))
+        {
+            var pattern = $"%{EscapeLike(text.Length > 100 ? text[..100] : text)}%";
+            query = query.Where(w =>
+                EF.Functions.ILike(w.Title, pattern, "\\")
+                || (w.Medium != null && EF.Functions.ILike(w.Medium, pattern, "\\"))
+                || (w.Description != null && EF.Functions.ILike(w.Description, pattern, "\\")));
+        }
+
+        query = string.Equals(sort, "oldest", StringComparison.OrdinalIgnoreCase)
+            ? query.OrderBy(w => w.PublishAt ?? w.CreatedAt).ThenBy(w => w.Id)
+            : query.OrderByDescending(w => w.PublishAt ?? w.CreatedAt).ThenByDescending(w => w.Id);
+
+        var works = await query.Skip(skip).Take(take + 1).ToListAsync(cancellationToken);
+        var hasMore = works.Count > take;
+        works = works.Take(take).ToList();
+
+        var authors = await profiles.FindRefsByProfileIdsAsync(works.Select(w => w.ProfileId).Distinct().ToList(), cancellationToken);
+        var active = await accounts.FilterActiveAsync(authors.Values.Select(a => a.UserId).Distinct().ToList(), cancellationToken);
+        var visibleAuthors = authors.Where(a => active.Contains(a.Value.UserId)).ToDictionary(a => a.Key, a => a.Value);
+
+        var items = await presenter.DiscoverAsync(works, visibleAuthors, cancellationToken);
+        return Results.Ok(new DiscoverPage(items, hasMore));
+    }
+
+    /// <summary>Macht aus Benutzereingaben ein LIKE-Muster ohne Platzhalter (% _ und der Escape-Backslash selbst).</summary>
+    internal static string EscapeLike(string text) =>
+        text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
 
     private static async Task<IResult> ListPublic(
         string username,
@@ -601,6 +674,8 @@ public static class WorkEndpoints
         work.DisciplineSlug = value.Discipline;
         work.Year = value.Year;
         work.Medium = value.Medium;
+        work.Dimensions = value.Dimensions;
+        work.License = value.License;
         work.Tags = value.Tags.ToList();
         work.Visibility = value.Visibility;
         work.PublishAt = value.PublishAt;

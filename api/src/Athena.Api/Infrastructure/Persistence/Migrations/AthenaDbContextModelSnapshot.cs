@@ -518,11 +518,24 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(5000)")
                         .HasColumnName("description");
 
+                    b.Property<string>("Dimensions")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("dimensions");
+
                     b.Property<string>("DisciplineSlug")
                         .IsRequired()
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)")
                         .HasColumnName("discipline_slug");
+
+                    b.Property<string>("License")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("all-rights-reserved")
+                        .HasColumnName("license");
 
                     b.Property<string>("Medium")
                         .HasMaxLength(120)

@@ -1,5 +1,6 @@
 using Athena.Api.Common.Contracts;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athena.Api.Features.Identity;
 
@@ -10,5 +11,20 @@ public sealed class AccountStatus(UserManager<AppUser> users) : IAccountStatus
     {
         var user = await users.FindByIdAsync(userId.ToString());
         return user is { EmailConfirmed: true };
+    }
+
+    public async Task<IReadOnlySet<Guid>> FilterActiveAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken)
+    {
+        if (userIds.Count == 0)
+        {
+            return new HashSet<Guid>();
+        }
+
+        var active = await users.Users
+            .AsNoTracking()
+            .Where(u => userIds.Contains(u.Id) && u.EmailConfirmed)
+            .Select(u => u.Id)
+            .ToListAsync(cancellationToken);
+        return active.ToHashSet();
     }
 }

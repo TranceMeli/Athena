@@ -36,6 +36,12 @@ public sealed class CreativeWork
     /// <summary>Freitext zu Material oder Technik, z. B. "Oil on canvas".</summary>
     public string? Medium { get; set; }
 
+    /// <summary>Freitext zu den Massen, z. B. "80 x 60 cm" oder "6000 x 4000 px".</summary>
+    public string? Dimensions { get; set; }
+
+    /// <summary>Lizenz als Kennung (siehe WorkLicenses), Standard: alle Rechte vorbehalten.</summary>
+    public string License { get; set; } = WorkLicenses.AllRightsReserved;
+
     public List<string> Tags { get; set; } = [];
 
     public WorkVisibility Visibility { get; set; } = WorkVisibility.Draft;
@@ -107,6 +113,8 @@ public sealed class CreativeWorkConfiguration : IEntityTypeConfiguration<Creativ
         builder.Property(w => w.Description).HasMaxLength(WorkValidation.DescriptionMaxLength);
         builder.Property(w => w.DisciplineSlug).HasMaxLength(40).IsRequired();
         builder.Property(w => w.Medium).HasMaxLength(WorkValidation.MediumMaxLength);
+        builder.Property(w => w.Dimensions).HasMaxLength(WorkValidation.DimensionsMaxLength);
+        builder.Property(w => w.License).HasMaxLength(32).IsRequired().HasDefaultValue(WorkLicenses.AllRightsReserved);
         builder.Property(w => w.Tags).HasColumnType("text[]");
         builder.Property(w => w.Visibility).HasConversion<string>().HasMaxLength(16).IsRequired();
 

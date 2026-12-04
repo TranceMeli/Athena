@@ -2,11 +2,19 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { open, waitForHydration } from './helpers'
 
-test('The home page shows the title and system status', async ({ page }) => {
+test('The home page is the Discover page', async ({ page }) => {
   await open(page, '/')
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Welcome to ATHENA' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'System status' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Discover' })).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Filter by medium' })).toBeVisible()
+})
+
+test('The system status has its own page, linked from the footer', async ({ page }) => {
+  await open(page, '/')
+  await page.getByRole('navigation', { name: 'Legal' }).getByRole('link', { name: 'System status' }).click()
+
+  await expect(page.getByRole('heading', { level: 1, name: 'System status' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2, name: 'System status' })).toBeVisible()
 })
 
 test('The color mode can be toggled and survives a reload', async ({ page }) => {
@@ -24,7 +32,7 @@ test('The color mode can be toggled and survives a reload', async ({ page }) => 
 })
 
 for (const theme of ['dark', 'light'] as const) {
-  test(`The home page passes the axe test in ${theme} mode`, async ({ page }) => {
+  test(`The Discover page passes the axe test in ${theme} mode`, async ({ page }) => {
     await page.addInitScript(value => localStorage.setItem('athena-theme', value), theme)
     await open(page, '/')
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme)

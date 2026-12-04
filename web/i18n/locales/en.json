@@ -20,8 +20,7 @@
   },
   "home": {
     "title": "Welcome to ATHENA",
-    "intro": "A platform where creatives present their work, organize it and talk to their visitors.",
-    "phase": "Phase 3: Works and visibility"
+    "intro": "A platform where creatives present their work, organize it and talk to their visitors."
   },
   "status": {
     "title": "System status",
@@ -152,7 +151,9 @@
     "rights": "© ATHENA",
     "imprint": "Imprint",
     "privacy": "Privacy policy",
-    "terms": "Terms of use"
+    "terms": "Terms of use",
+    "preferences": "Display settings",
+    "status": "System status"
   },
   "common": {
     "opensInNewTab": "(opens in a new tab)",
@@ -277,7 +278,11 @@
         "medium": "Medium or technique",
         "mediumHint": "For example: Oil on canvas, field recording, 35 mm film.",
         "tags": "Tags",
-        "tagsHint": "Separate with commas. {count} of {max} used."
+        "tagsHint": "Separate with commas. {count} of {max} used.",
+        "dimensions": "Dimensions",
+        "dimensionsHint": "For example: 80 × 60 cm or 6000 × 4000 px.",
+        "license": "License",
+        "licenseHint": "Shown on the work page."
       },
       "visibility": {
         "title": "Visibility",
@@ -313,7 +318,8 @@
         "removed": "Image removed.",
         "uploaded": "{count} image uploaded. | {count} images uploaded.",
         "tooLarge": "{name} is larger than {size} MB.",
-        "limit": "A work can have at most {max} images."
+        "limit": "A work can have at most {max} images.",
+        "missingAlt": "{count} image has no description. People who cannot see it will miss it. | {count} images have no description. People who cannot see them will miss them."
       },
       "share": {
         "title": "Private link",
@@ -348,9 +354,91 @@
     "images": "Images",
     "discipline": "Discipline",
     "year": "Year",
-    "medium": "Medium",
+    "medium": "Technique",
     "tags": "Tags",
     "description": "{title} by {name} on ATHENA",
-    "sharedNotice": "You are viewing a work that {name} shared with you through a private link. Please do not pass the link on without asking."
+    "sharedNotice": "You are viewing a work that {name} shared with you through a private link. Please do not pass the link on without asking.",
+    "dimensions": "Dimensions",
+    "license": "License",
+    "breadcrumb": "Breadcrumb",
+    "viewer": {
+      "label": "Image viewer",
+      "stage": "Image {n} of {total}. Use plus and minus to zoom, arrow keys to move.",
+      "noImages": "This work has no images.",
+      "imageOf": "Image {n} of {total}",
+      "tools": "Image tools",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fit": "Fit to screen",
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Exit full screen",
+      "level": "Zoom {percent}%",
+      "hint": "Pinch or use + and − to zoom, 0 to fit. When not zoomed, the arrow keys show the previous or next image.",
+      "description": "Image description",
+      "noDescription": "The artist has not added a description for this image.",
+      "show": "Show image {n} of {total}"
+    },
+    "licenses": {
+      "all-rights-reserved": "All rights reserved",
+      "cc-by": "CC BY 4.0",
+      "cc-by-sa": "CC BY-SA 4.0",
+      "cc-by-nc": "CC BY-NC 4.0",
+      "cc-by-nc-sa": "CC BY-NC-SA 4.0",
+      "cc-by-nd": "CC BY-ND 4.0",
+      "cc-by-nc-nd": "CC BY-NC-ND 4.0",
+      "cc0": "CC0 (public domain)"
+    }
+  },
+  "discover": {
+    "title": "Discover",
+    "intro": "Photography, painting, digital art, music and more. Browse new work and filter by medium.",
+    "filters": "Filter works",
+    "byMedium": "Filter by medium",
+    "all": "All",
+    "search": "Search",
+    "searchPlaceholder": "Title, technique or description",
+    "searchButton": "Search",
+    "year": "Year",
+    "anyYear": "Any year",
+    "sort": "Sort by",
+    "newest": "Newest first",
+    "oldest": "Oldest first",
+    "reset": "Reset filters",
+    "results": "Works",
+    "count": "Showing {count} work. | Showing {count} works.",
+    "noMatch": "No works match these filters. Try fewer filters or a different search.",
+    "empty": "No works have been published yet.",
+    "showMore": "Show more work",
+    "loadFailed": "Works could not be loaded. Please try again."
+  },
+  "prefs": {
+    "title": "Display settings",
+    "intro": "Saved on this device only. No account needed.",
+    "theme": {
+      "title": "Color mode",
+      "system": "Match my device",
+      "systemHint": "Follows your system setting.",
+      "light": "Light",
+      "lightHint": "Bright surfaces, good for painting and drawing.",
+      "dark": "Dark",
+      "darkHint": "Lets saturated colors in photographs and digital art stand out."
+    },
+    "motion": {
+      "title": "Motion",
+      "reduce": "Reduce motion",
+      "reduceHint": "Turns off transitions and animations. This is also on if your device asks for it.",
+      "noAutoplay": "Audio and video never start by themselves."
+    },
+    "text": {
+      "title": "Text and contrast",
+      "size": "Text size",
+      "default": "Default",
+      "large": "Large",
+      "xlarge": "Extra large",
+      "contrast": "Higher contrast",
+      "contrastHint": "Stronger borders and darker secondary text."
+    },
+    "reset": "Reset to defaults",
+    "saved": "Changes are saved automatically."
   }
 }

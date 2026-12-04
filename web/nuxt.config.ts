@@ -1,8 +1,8 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 
 // Setzt data-theme am <html>, bevor etwas gerendert wird (kein Flackern).
-// Gleiche Logik wie resolveTheme() in app/utils/theme.ts.
-const themeBootScript = `(function(){try{var s=localStorage.getItem('athena-theme');var t=(s==='light'||s==='dark')?s:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`
+// Gleiche Logik wie resolveTheme() in app/utils/theme.ts und preferenceAttributes() in app/utils/preferences.ts.
+const themeBootScript = `(function(){var d=document.documentElement;try{var s=localStorage.getItem('athena-theme');var t=(s==='light'||s==='dark')?s:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}try{var p=JSON.parse(localStorage.getItem('athena-prefs')||'{}');if(p.reduceMotion===true){d.setAttribute('data-motion','reduce');}if(p.textSize==='large'||p.textSize==='xlarge'){d.setAttribute('data-text-size',p.textSize);}if(p.highContrast===true){d.setAttribute('data-contrast','high');}}catch(e){}})();`
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',

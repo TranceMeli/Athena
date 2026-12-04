@@ -2,7 +2,9 @@
 import { parseApiError } from '~/utils/api'
 import { IMAGE_ACCEPT, megabytes, type DisciplineInfo } from '~/utils/profile'
 import {
+  LICENSES,
   WORK_ALT_MAX_LENGTH,
+  WORK_DIMENSIONS_MAX_LENGTH,
   WORK_DESCRIPTION_MAX_LENGTH,
   WORK_IMAGE_MAX_BYTES,
   WORK_MAX_IMAGES,
@@ -42,6 +44,8 @@ const form = reactive({
   discipline: '',
   year: '' as string | number, // v-model auf type=number liefert eine Zahl, ein leeres Feld ''
   medium: '',
+  dimensions: '',
+  license: 'all-rights-reserved',
   tags: '',
   visibility: 'Draft' as Visibility,
   publishAt: ''
@@ -58,6 +62,8 @@ function applyOwner(value: OwnerWork) {
   form.discipline = work.discipline.slug
   form.year = work.year ? String(work.year) : ''
   form.medium = work.medium ?? ''
+  form.dimensions = work.dimensions ?? ''
+  form.license = work.license
   form.tags = work.tags.join(', ')
   form.visibility = value.visibility
   form.publishAt = toLocalInput(value.publishAt)
@@ -93,6 +99,8 @@ async function onSave() {
     discipline: form.discipline,
     year: String(form.year ?? '').trim() ? Number(form.year) : null,
     medium: form.medium,
+    dimensions: form.dimensions,
+    license: form.license,
     tags: parseTags(form.tags),
     visibility: form.visibility,
     publishAt: form.visibility === 'Draft' ? fromLocalInput(form.publishAt) : null
@@ -120,6 +128,7 @@ const images = computed<WorkImage[]>(() => owner.value?.work.images ?? [])
 const imageBusy = ref(false)
 const imageError = ref<string | null>(null)
 const imageNotice = ref<string | null>(null)
+const missingAlt = computed(() => images.value.filter(i => !i.altText).length)
 const imageLimitReached = computed(() => images.value.length >= WORK_MAX_IMAGES)
 
 function imageMessage(e: unknown): string {
@@ -470,6 +479,54 @@ const publicPath = computed(() => {
             </FormField>
           </div>
 
+          <div class="studio__row">
+            <FormField
+              id="work-dimensions"
+              :label="$t('studio.works.details.dimensions')"
+              :hint="$t('studio.works.details.dimensionsHint')"
+              :error="saveForm.fieldError('dimensions')"
+            >
+              <template #default="{ describedBy, invalid }">
+                <input
+                  id="work-dimensions"
+                  v-model="form.dimensions"
+                  class="input"
+                  type="text"
+                  name="dimensions"
+                  :maxlength="WORK_DIMENSIONS_MAX_LENGTH"
+                  :aria-describedby="describedBy"
+                  :aria-invalid="invalid"
+                >
+              </template>
+            </FormField>
+
+            <FormField
+              id="work-license"
+              :label="$t('studio.works.details.license')"
+              :hint="$t('studio.works.details.licenseHint')"
+              :error="saveForm.fieldError('license')"
+            >
+              <template #default="{ describedBy, invalid }">
+                <select
+                  id="work-license"
+                  v-model="form.license"
+                  class="input"
+                  name="license"
+                  :aria-describedby="describedBy"
+                  :aria-invalid="invalid"
+                >
+                  <option
+                    v-for="license in LICENSES"
+                    :key="license.id"
+                    :value="license.id"
+                  >
+                    {{ $t(`works.licenses.${license.id}`) }}
+                  </option>
+                </select>
+              </template>
+            </FormField>
+          </div>
+
           <FormField
             id="work-tags"
             :label="$t('studio.works.details.tags')"
@@ -577,6 +634,13 @@ const publicPath = computed(() => {
           <p class="muted">
             {{ $t('studio.works.images.intro', { max: WORK_MAX_IMAGES }) }}
           </p>
+
+          <AlertMessage
+            v-if="missingAlt > 0"
+            variant="info"
+          >
+            {{ $t('studio.works.images.missingAlt', missingAlt) }}
+          </AlertMessage>
 
           <ul
             v-if="images.length"

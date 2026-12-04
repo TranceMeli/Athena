@@ -27,6 +27,12 @@
           <NuxtLink to="/terms">
             {{ $t('footer.terms') }}
           </NuxtLink>
+          <NuxtLink to="/preferences">
+            {{ $t('footer.preferences') }}
+          </NuxtLink>
+          <NuxtLink to="/status">
+            {{ $t('footer.status') }}
+          </NuxtLink>
         </nav>
       </div>
     </footer>

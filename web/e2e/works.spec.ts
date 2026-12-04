@@ -75,6 +75,59 @@ test('Create a work with an image, publish it and see it on the public pages', a
   await visitor.close()
 })
 
+test('The viewer zooms, switches images and shows license and dimensions', async ({ page }) => {
+  const user = await signedInUser(page)
+  await createWork(page, 'Zoom Test')
+  await page.getByLabel('Add images').setInputFiles([
+    { name: 'a.png', mimeType: 'image/png', buffer: pngBuffer(1200, 800) },
+    { name: 'b.png', mimeType: 'image/png', buffer: pngBuffer(800, 1200, [160, 60, 90]) }
+  ])
+  await expect(page.getByText('2 images uploaded.')).toBeVisible()
+  await expect(page.getByText('2 images have no description.')).toBeVisible()
+  await page.getByLabel('Image description').first().fill('First picture')
+  await page.getByRole('button', { name: 'Save description' }).first().click()
+  await expect(page.getByText('1 image has no description.')).toBeVisible()
+
+  await page.getByLabel('Dimensions').fill('80 × 60 cm')
+  await page.getByLabel('License').selectOption({ label: 'CC BY-NC 4.0' })
+  await page.getByRole('radio', { name: /^Public/ }).check()
+  await save(page)
+
+  await open(page, `/@${user.username}/zoom-test`)
+  await expect(page.getByText('Image 1 of 2', { exact: true }).first()).toBeVisible()
+  await expect(page.getByText('80 × 60 cm')).toBeVisible()
+  const license = page.getByRole('link', { name: /CC BY-NC 4\.0/ })
+  await expect(license).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-nc/4.0/')
+  await expect(license).toHaveAttribute('rel', /noopener/)
+
+  // Zoom per Schaltflaeche und Tastatur.
+  const level = page.getByRole('status').filter({ hasText: /Zoom \d+%/ })
+  await expect(level).toHaveText('Zoom 100%')
+  await page.getByRole('button', { name: 'Zoom in' }).click()
+  await expect(level).toHaveText('Zoom 125%')
+  const stage = page.getByRole('group', { name: /Image 1 of 2/ })
+  await stage.focus()
+  await page.keyboard.press('+')
+  await expect(level).toHaveText('Zoom 156%')
+  await page.keyboard.press('0')
+  await expect(level).toHaveText('Zoom 100%')
+  await stage.dblclick()
+  await expect(level).toHaveText('Zoom 200%')
+  await page.getByRole('button', { name: 'Fit to screen' }).click()
+  await expect(level).toHaveText('Zoom 100%')
+
+  // Die Beschreibung steht auch als Text da.
+  await page.getByText('Image description', { exact: true }).click()
+  await expect(page.getByText('First picture', { exact: true }).last()).toBeVisible()
+
+  // Wechsel per Vorschaubild und per Pfeiltaste.
+  await page.getByRole('button', { name: 'Show image 2 of 2' }).click()
+  await expect(page.getByText('Image 2 of 2', { exact: true }).first()).toBeVisible()
+  await page.getByRole('group', { name: /Image 2 of 2/ }).focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.getByText('Image 1 of 2', { exact: true }).first()).toBeVisible()
+})
+
 test('A private link shows a private work and can be revoked', async ({ page, browser }) => {
   const user = await signedInUser(page)
   await createWork(page, 'Secret Sketch')

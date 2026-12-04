@@ -18,6 +18,8 @@ public sealed record WorkResponse(
     DisciplineInfo Discipline,
     int? Year,
     string? Medium,
+    string? Dimensions,
+    string License,
     IReadOnlyList<string> Tags,
     IReadOnlyList<WorkImageDto> Images,
     AuthorDto Author,
@@ -29,6 +31,12 @@ public sealed record OwnerWorkResponse(
     WorkResponse Work, string Visibility, DateTimeOffset? PublishAt, bool IsLive, ShareLinkInfo? ShareLink, DateTimeOffset UpdatedAt);
 
 public sealed record OwnerWorkListItem(WorkSummary Work, string Visibility, DateTimeOffset? PublishAt, bool IsLive, DateTimeOffset UpdatedAt);
+
+/// <summary>Ein Werk in der Entdecken-Liste: Kurzangaben mit Titelbild und Autor.</summary>
+public sealed record DiscoverWork(
+    Guid Id, string Slug, string Title, DisciplineInfo Discipline, int? Year, WorkImageDto? Cover, AuthorDto Author);
+
+public sealed record DiscoverPage(IReadOnlyList<DiscoverWork> Items, bool HasMore);
 
 public sealed record CreatedShareLink(string Token, DateTimeOffset CreatedAt, DateTimeOffset? ExpiresAt);
 
@@ -49,6 +57,24 @@ public sealed class WorkPresenter(AthenaDbContext db, IProfileImages images, IDi
         var catalog = await LoadCatalogAsync(cancellationToken);
         return works
             .Select(w => new OwnerWorkListItem(ToSummary(w, imageMap, catalog), w.Visibility.ToString(), w.PublishAt, w.IsLive(now), w.UpdatedAt))
+            .ToList();
+    }
+
+    public async Task<IReadOnlyList<DiscoverWork>> DiscoverAsync(
+        IReadOnlyList<CreativeWork> works, IReadOnlyDictionary<Guid, ProfileRef> authors, CancellationToken cancellationToken)
+    {
+        var imageMap = await LoadImagesAsync(works, cancellationToken);
+        var catalog = await LoadCatalogAsync(cancellationToken);
+        return works
+            .Where(w => authors.ContainsKey(w.ProfileId))
+            .Select(w =>
+            {
+                var summary = ToSummary(w, imageMap, catalog);
+                var author = authors[w.ProfileId];
+                return new DiscoverWork(
+                    summary.Id, summary.Slug, summary.Title, summary.Discipline, summary.Year, summary.Cover,
+                    new AuthorDto(author.Username, author.DisplayName));
+            })
             .ToList();
     }
 
@@ -111,6 +137,8 @@ public sealed class WorkPresenter(AthenaDbContext db, IProfileImages images, IDi
             DisciplineOf(work, catalog),
             work.Year,
             work.Medium,
+            work.Dimensions,
+            work.License,
             work.Tags,
             ImagesOf(work, imageMap),
             new AuthorDto(author.Username, author.DisplayName),

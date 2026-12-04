@@ -50,6 +50,7 @@ Regel: Pull Requests, die Daten, Dienste oder Cookies ändern, aktualisieren die
 | Datenminimierung | Bilder werden neu kodiert, EXIF-, GPS- und Kameradaten gehen verloren, das Original wird nicht gespeichert |
 | Sichtbarkeit | Public: alle Besucher und Suchmaschinen. Draft und Private: nur der Besitzer. |
 | Freundes-Link | Zufallstoken, gespeichert nur als Hash, widerrufbar, optional befristet, nicht indexierbar, kein Referrer. Wer den Link kennt, kann das Werk ansehen. |
+| Lizenz und Maße | Angaben des Künstlers zum Werk, öffentlich sichtbar mit dem Werk |
 | Speicherdauer | bis zum Löschen durch den Nutzer (weiches Löschen, endgültig nach 30 Tagen, Aufräumjob folgt in Phase 6) oder bis zur Kontolöschung |
 | Offen | Bild-URLs privater Werke sind nicht zugriffsgeschützt (siehe bauphasen.md, Abschnitt 8). Tokens erscheinen in Zugriffsprotokollen. |
 
@@ -65,10 +66,10 @@ Regel: Pull Requests, die Daten, Dienste oder Cookies ändern, aktualisieren die
 
 ## 5. Zugriffe auf das Endgerät (Cookies, lokaler Speicher)
 
-Siehe [../bauphasen.md](../bauphasen.md), Abschnitt 2.5. Alle aktuellen Einträge sind technisch notwendig oder vom Nutzer gewünscht (kein Einwilligungsbanner nötig).
+Siehe [../bauphasen.md](../bauphasen.md), Abschnitt 2.5. Alle aktuellen Einträge sind technisch notwendig oder vom Nutzer gewünscht (kein Einwilligungsbanner nötig). Neu in Phase 3b: `athena-prefs` (Anzeige-Einstellungen), nur im Browser, wird nie an den Server gesendet. Die Suche auf Discover speichert keine Suchbegriffe und wertet nichts personalisiert aus.
 
 ## 6. Noch nicht erfasst (kommt mit den Phasen)
 
-- Audio-Uploads (Phase 3b) und Sammlungen (Phase 4)
+- Audio-Uploads (Phase 3c) und Sammlungen (Phase 4)
 - Kommentare und Meldungen (Phase 5)
 - Server-Logs, Backups, Datenexport und Löschung (Phase 6 und 8)

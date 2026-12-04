@@ -132,3 +132,31 @@ export function pngBuffer(width: number, height: number, [r, g, b]: [number, num
     chunk('IEND', Buffer.alloc(0))
   ])
 }
+
+// ---------- API-Aufrufe aus der angemeldeten Seite (schnelles Anlegen von Testdaten) ----------
+
+/** POST mit JSON an die API, mit CSRF-Token und den Cookies der angemeldeten Seite. */
+export async function apiPost<T = Record<string, unknown>>(page: Page, path: string, body: unknown): Promise<{ status: number, body: T }> {
+  return page.evaluate(async ([url, payload]) => {
+    const csrf = await (await fetch('/api/auth/csrf')).json() as { token: string }
+    const response = await fetch(url as string, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': csrf.token },
+      body: JSON.stringify(payload)
+    })
+    return { status: response.status, body: await response.json() }
+  }, [path, body]) as Promise<{ status: number, body: T }>
+}
+
+/** Laedt ein PNG als Werkbild hoch (Datei-Upload mit CSRF-Token). */
+export async function apiUploadImage(page: Page, workId: string, width: number, height: number): Promise<number> {
+  const base64 = pngBuffer(width, height).toString('base64')
+  return page.evaluate(async ([id, data]) => {
+    const csrf = await (await fetch('/api/auth/csrf')).json() as { token: string }
+    const bytes = Uint8Array.from(atob(data as string), c => c.charCodeAt(0))
+    const form = new FormData()
+    form.append('file', new Blob([bytes], { type: 'image/png' }), 'work.png')
+    const response = await fetch(`/api/me/works/${id}/images`, { method: 'POST', headers: { 'X-XSRF-TOKEN': csrf.token }, body: form })
+    return response.status
+  }, [workId, base64])
+}

@@ -8,6 +8,42 @@ html {
   text-size-adjust: 100%;
 }
 
+// Anzeige-Einstellungen (Seite /preferences). Die Schriftgroessen sind rem-basiert und skalieren mit.
+html[data-text-size='large'] {
+  font-size: 112.5%;
+}
+
+html[data-text-size='xlarge'] {
+  font-size: 125%;
+}
+
+// Staerkere Linien und kraeftigerer Nebentext.
+html[data-contrast='high'] {
+  --line: var(--line2);
+  --accent-line: var(--accent-text);
+  --muted: var(--text2);
+  --muted2: var(--text2);
+}
+
+// Bewegung: auf Wunsch der Nutzer oder des Geraets keine Uebergaenge und Animationen.
+html[data-motion='reduce'] *,
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+  scroll-behavior: auto !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
 body {
   margin: 0;
   background: var(--bg);

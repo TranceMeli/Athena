@@ -68,4 +68,7 @@ public interface IProfileImages
 public interface IAccountStatus
 {
     Task<bool> IsActiveAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>Gibt aus den uebergebenen Benutzern die aktiven zurueck (eine Abfrage statt einer je Benutzer).</summary>
+    Task<IReadOnlySet<Guid>> FilterActiveAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken);
 }
