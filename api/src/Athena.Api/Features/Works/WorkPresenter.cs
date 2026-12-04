@@ -16,7 +16,8 @@ public sealed record WorkSummary(
     int? Year,
     WorkImageDto? Cover,
     string MediaKind,
-    AudioInfo? Audio);
+    AudioInfo? Audio,
+    int? FeaturedOrder = null);
 
 public sealed record WorkResponse(
     Guid Id,
@@ -36,12 +37,19 @@ public sealed record WorkResponse(
     IReadOnlyList<string> Tags,
     IReadOnlyList<WorkImageDto> Images,
     AuthorDto Author,
-    DateTimeOffset PublishedAt);
+    DateTimeOffset PublishedAt,
+    SeriesRef? Series = null);
 
 public sealed record ShareLinkInfo(DateTimeOffset CreatedAt, DateTimeOffset? ExpiresAt);
 
 public sealed record OwnerWorkResponse(
-    WorkResponse Work, string Visibility, DateTimeOffset? PublishAt, bool IsLive, ShareLinkInfo? ShareLink, DateTimeOffset UpdatedAt);
+    WorkResponse Work,
+    string Visibility,
+    DateTimeOffset? PublishAt,
+    bool IsLive,
+    ShareLinkInfo? ShareLink,
+    DateTimeOffset UpdatedAt,
+    int? FeaturedOrder = null);
 
 public sealed record OwnerWorkListItem(WorkSummary Work, string Visibility, DateTimeOffset? PublishAt, bool IsLive, DateTimeOffset UpdatedAt);
 
@@ -101,10 +109,11 @@ public sealed class WorkPresenter(AthenaDbContext db, IProfileImages images, IPr
             .ToList();
     }
 
-    public async Task<WorkResponse> DetailAsync(CreativeWork work, ProfileRef author, CancellationToken cancellationToken)
+    public async Task<WorkResponse> DetailAsync(
+        CreativeWork work, ProfileRef author, CancellationToken cancellationToken, SeriesRef? series = null)
     {
         var lookups = await LoadAsync([work], cancellationToken);
-        return ToDetail(work, author, lookups);
+        return ToDetail(work, author, lookups) with { Series = series };
     }
 
     public async Task<OwnerWorkResponse> OwnerDetailAsync(
@@ -118,7 +127,7 @@ public sealed class WorkPresenter(AthenaDbContext db, IProfileImages images, IPr
             .Select(l => new ShareLinkInfo(l.CreatedAt, l.ExpiresAt))
             .FirstOrDefaultAsync(cancellationToken);
 
-        return new OwnerWorkResponse(detail, work.Visibility.ToString(), work.PublishAt, work.IsLive(now), link, work.UpdatedAt);
+        return new OwnerWorkResponse(detail, work.Visibility.ToString(), work.PublishAt, work.IsLive(now), link, work.UpdatedAt, work.FeaturedOrder);
     }
 
     private async Task<Lookups> LoadAsync(IReadOnlyCollection<CreativeWork> works, CancellationToken cancellationToken)
@@ -154,7 +163,8 @@ public sealed class WorkPresenter(AthenaDbContext db, IProfileImages images, IPr
             work.Year,
             ImagesOf(work, lookups.Images).FirstOrDefault(),
             work.MediaKind.ToString(),
-            AudioOf(work, lookups.Audio));
+            AudioOf(work, lookups.Audio),
+            work.FeaturedOrder);
 
     private static WorkResponse ToDetail(CreativeWork work, ProfileRef author, Lookups lookups) =>
         new(

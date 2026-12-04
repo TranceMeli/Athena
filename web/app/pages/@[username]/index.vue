@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { absoluteUrl, excerpt, pickVariant, profilePath, type Profile } from '~/utils/profile'
+import { collectionPath, highlightsOf, type CollectionSummary } from '~/utils/collections'
 import { workPath, type WorkSummary } from '~/utils/works'
 
 const route = useRoute()
@@ -28,6 +29,14 @@ const { data: worksData } = await useApiFetch<WorkSummary[]>(
   () => `/api/profiles/${encodeURIComponent(username.value)}/works`
 )
 const works = computed(() => worksData.value ?? [])
+const highlights = computed(() => highlightsOf(works.value))
+
+// Sammlungen und Serien (leere sind oeffentlich nicht sichtbar).
+const { data: collectionsData } = await useApiFetch<CollectionSummary[]>(
+  () => `/api/profiles/${encodeURIComponent(username.value)}/collections`
+)
+const seriesList = computed(() => (collectionsData.value ?? []).filter(c => c.kind === 'Series'))
+const collectionList = computed(() => (collectionsData.value ?? []).filter(c => c.kind === 'Collection'))
 const isOwner = computed(() => auth.user.value?.profile?.username === profile.value.username)
 
 // Titel, Beschreibung und Vorschaubild fuer Suchergebnisse und das Teilen von Links.
@@ -81,6 +90,11 @@ useHead({ link: [{ rel: 'canonical', href: () => canonical.value }] })
         </p>
       </div>
 
+      <FollowButton
+        :username="profile.username"
+        :display-name="profile.displayName"
+      />
+
       <ClientOnly>
         <NuxtLink
           v-if="isOwner"
@@ -129,6 +143,78 @@ useHead({ link: [{ rel: 'canonical', href: () => canonical.value }] })
         >{{ link.label }}<span class="visually-hidden"> {{ $t('common.opensInNewTab') }}</span></a>
       </li>
     </ul>
+
+    <section
+      v-if="highlights.length"
+      class="profile__section"
+      aria-labelledby="highlights-title"
+    >
+      <h2 id="highlights-title">
+        {{ $t('profile.highlights') }}
+      </h2>
+      <ul class="profile__highlights">
+        <li
+          v-for="work in highlights"
+          :key="work.id"
+          class="profile__highlight"
+        >
+          <WorkCard
+            :work="work"
+            :to="workPath(profile.username, work.slug)"
+            natural
+          />
+          <WorkPlayButton
+            v-if="work.audio"
+            class="profile__play"
+            :work="work"
+            :artist="profile.displayName"
+            :path="workPath(profile.username, work.slug)"
+          />
+        </li>
+      </ul>
+    </section>
+
+    <section
+      v-if="seriesList.length"
+      class="profile__section"
+      aria-labelledby="series-title"
+    >
+      <h2 id="series-title">
+        {{ $t('profile.series') }}
+      </h2>
+      <ul class="profile__cards">
+        <li
+          v-for="series in seriesList"
+          :key="series.id"
+        >
+          <CollectionCard
+            :collection="series"
+            :to="collectionPath(profile.username, series.slug)"
+          />
+        </li>
+      </ul>
+    </section>
+
+    <section
+      v-if="collectionList.length"
+      class="profile__section"
+      aria-labelledby="collections-title"
+    >
+      <h2 id="collections-title">
+        {{ $t('profile.collections') }}
+      </h2>
+      <ul class="profile__cards">
+        <li
+          v-for="collection in collectionList"
+          :key="collection.id"
+        >
+          <CollectionCard
+            :collection="collection"
+            :to="collectionPath(profile.username, collection.slug)"
+          />
+        </li>
+      </ul>
+    </section>
 
     <section
       class="profile__works"
@@ -224,6 +310,27 @@ useHead({ link: [{ rel: 'canonical', href: () => canonical.value }] })
     flex: 1;
     min-width: 200px;
     padding-bottom: var(--space-2);
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  &__highlights,
+  &__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    align-items: start;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__highlight {
+    position: relative;
   }
 
   &__grid {

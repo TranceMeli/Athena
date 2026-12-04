@@ -11,7 +11,8 @@
     "logout": "Sign out",
     "main": "Main navigation",
     "skip": "Skip to content",
-    "studio": "Studio"
+    "studio": "Studio",
+    "favorites": "Favorites"
   },
   "theme": {
     "toggle": "Toggle color mode",
@@ -186,7 +187,10 @@
     "works": "Works",
     "noWorks": "No works published yet.",
     "edit": "Edit profile",
-    "description": "{name} on ATHENA"
+    "description": "{name} on ATHENA",
+    "highlights": "Highlights",
+    "series": "Projects and series",
+    "collections": "Collections"
   },
   "studio": {
     "profile": {
@@ -257,7 +261,8 @@
     "sections": {
       "label": "Studio sections",
       "profile": "Profile",
-      "works": "Works"
+      "works": "Works",
+      "collections": "Collections"
     },
     "works": {
       "title": "Works",
@@ -538,6 +543,74 @@
         },
         "editWork": "Edit this work",
         "addAnother": "Add another work"
+      },
+      "featured": {
+        "title": "Highlight",
+        "label": "Show as a highlight on my profile",
+        "hint": "Highlights appear first on your profile, up to {max}. Visitors only see public works.",
+        "full": "You already have {max} highlights. Remove one first."
+      }
+    },
+    "collections": {
+      "title": "Collections and series",
+      "intro": "Group your work into collections or series and share them with a private link.",
+      "new": "New collection or series",
+      "newTitle": "New collection or series",
+      "editTitle": "Edit collection or series",
+      "editIntro": "Name it, choose who can see it and add your works in the order you like.",
+      "loadFailed": "Your collections could not be loaded.",
+      "loadOneFailed": "This collection could not be loaded.",
+      "empty": "You have not created any collections or series yet.",
+      "view": "View",
+      "viewPublic": "View public page",
+      "back": "All collections",
+      "details": "Details",
+      "kindLegend": "What are you creating?",
+      "kindHint": {
+        "Collection": "A free selection of works, for example for an exhibition or a theme. A work can be in many collections.",
+        "Series": "Works that belong together in a fixed order. Visitors can step through it with Previous and Next. A work can be in one series only."
+      },
+      "kindFixed": {
+        "Collection": "This is a collection.",
+        "Series": "This is a series."
+      },
+      "kindWord": {
+        "Collection": "collection",
+        "Series": "series"
+      },
+      "descriptionHint": "Plain text. {count} of {max} characters.",
+      "saved": "Saved.",
+      "save": "Save",
+      "visibility": {
+        "DraftHint": "Only you can see it. Optionally publish it automatically on a date.",
+        "PublicHint": "Everyone can see it on your profile. It shows the public works inside.",
+        "PrivateHint": "Only you, plus people you share a private link with. The link also shows your private works inside."
+      },
+      "works": {
+        "title": "Works",
+        "intro": "Choose the works of this {kind} (up to {max}) and put them in order.",
+        "inside": "In this {kind}",
+        "none": "No works added yet.",
+        "add": "Add works",
+        "noneLeft": "All your works are already in this list.",
+        "moveUp": "Move {title} up",
+        "moveDown": "Move {title} down",
+        "remove": "Remove {title}",
+        "addLabel": "Add {title}",
+        "addButton": "Add",
+        "hiddenHint": "Visitors only see the public works. Drafts and private works stay hidden, except through a private link.",
+        "save": "Save works",
+        "saved": "Works saved.",
+        "saveFirst": "Save first, then you can add works and share it."
+      },
+      "share": {
+        "title": "Private link",
+        "intro": "Show this to friends without making it public. Anyone with the link can view it, including your private works inside, but not comment."
+      },
+      "delete": {
+        "title": "Delete",
+        "intro": "It disappears immediately, including its private link. Your works stay.",
+        "start": "Delete this {kind}"
       }
     }
   },
@@ -585,7 +658,14 @@
     "transcript": "Transcript",
     "credits": "Credits",
     "genre": "Genre",
-    "duration": "Duration"
+    "duration": "Duration",
+    "series": {
+      "label": "Series navigation",
+      "part": "Part of the series",
+      "position": "{n} of {total}",
+      "previous": "Previous in series",
+      "next": "Next in series"
+    }
   },
   "discover": {
     "title": "Discover",
@@ -657,5 +737,38 @@
     "close": "Close player",
     "failed": "This audio could not be played. Please try again later.",
     "hint": "Space plays and pauses. On the slider, the arrow keys jump 1 second."
+  },
+  "social": {
+    "favorite": "Favorite",
+    "signInToSave": "Sign in to save",
+    "follow": "Follow",
+    "following": "Following",
+    "signInToFollow": "Sign in to follow"
+  },
+  "collections": {
+    "kind": {
+      "Collection": "Collection",
+      "Series": "Series"
+    },
+    "workCount": "{count} work | {count} works",
+    "part": "Part {n}",
+    "works": "Works",
+    "empty": "There are no works to show yet.",
+    "sharedNotice": "You are viewing something that {name} shared with you through a private link. Please do not pass the link on without asking.",
+    "backToCollection": "Collection",
+    "description": "{title}, a collection by {name} on ATHENA"
+  },
+  "favorites": {
+    "title": "Favorites",
+    "intro": "Only you can see this page. Artists never learn who saved their work.",
+    "works": "Favorite works",
+    "collections": "Favorite collections and series",
+    "following": "Artists you follow",
+    "latest": "New from artists you follow",
+    "noWorks": "No favorite works yet. Use the Favorite button on a work.",
+    "noCollections": "No favorite collections yet.",
+    "noFollowing": "You do not follow anyone yet. Use Follow on an artist's profile.",
+    "noLatest": "No new work from the artists you follow.",
+    "loadFailed": "Your favorites could not be loaded."
   }
 }

@@ -7,6 +7,7 @@ using Athena.Api.Features.Health;
 using Athena.Api.Features.Identity;
 using Athena.Api.Features.Media;
 using Athena.Api.Features.Profiles;
+using Athena.Api.Features.Social;
 using Athena.Api.Features.Works;
 using Athena.Api.Infrastructure.Email;
 using Athena.Api.Infrastructure.Persistence;
@@ -94,6 +95,8 @@ try
     app.MapDisciplineEndpoints();
     app.MapMediaEndpoints();
     app.MapWorkEndpoints();
+    app.MapCollectionEndpoints();
+    app.MapSocialEndpoints();
 
     app.Run();
 }

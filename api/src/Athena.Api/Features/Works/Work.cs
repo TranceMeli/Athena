@@ -76,6 +76,9 @@ public sealed class CreativeWork
     /// </summary>
     public bool HasBeenPublic { get; set; }
 
+    /// <summary>Highlight auf dem Profil: 1 bis 3 (je Profil eindeutig), sonst null.</summary>
+    public int? FeaturedOrder { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }
@@ -132,6 +135,7 @@ public sealed class CreativeWorkConfiguration : IEntityTypeConfiguration<Creativ
         {
             t.HasCheckConstraint("ck_creative_works_slug_lowercase", "slug = lower(slug)");
             t.HasCheckConstraint("ck_creative_works_publish_at_draft_only", "publish_at IS NULL OR visibility = 'Draft'");
+            t.HasCheckConstraint("ck_creative_works_featured_order_range", "featured_order IS NULL OR featured_order BETWEEN 1 AND 3");
         });
         builder.HasKey(w => w.Id);
         builder.Property(w => w.Id).ValueGeneratedNever();
@@ -152,6 +156,7 @@ public sealed class CreativeWorkConfiguration : IEntityTypeConfiguration<Creativ
 
         builder.HasIndex(w => new { w.ProfileId, w.Slug }).IsUnique();
         builder.HasIndex(w => new { w.ProfileId, w.Visibility });
+        builder.HasIndex(w => new { w.ProfileId, w.FeaturedOrder }).IsUnique().HasFilter("featured_order IS NOT NULL");
 
         builder.HasMany(w => w.Images).WithOne().HasForeignKey(i => i.WorkId).OnDelete(DeleteBehavior.Cascade);
     }

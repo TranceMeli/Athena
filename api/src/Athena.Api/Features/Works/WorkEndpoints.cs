@@ -75,6 +75,8 @@ public static class WorkEndpoints
         string? sort,
         int? offset,
         int? limit,
+        string? ids,
+        [FromQuery(Name = "authors")] string? authorNames,
         AthenaDbContext db,
         IProfileLookup profiles,
         IAccountStatus accounts,
@@ -92,6 +94,26 @@ public static class WorkEndpoints
             .Where(w => w.DeletedAt == null
                 && (w.Visibility == WorkVisibility.Public
                     || (w.Visibility == WorkVisibility.Draft && w.PublishAt != null && w.PublishAt <= now)));
+
+        // Auswahl nach Ids (Favoriten) oder Kuenstlern (Neues von Gefolgten); bleibt auf oeffentliche Werke beschraenkt.
+        var idList = (ids ?? "")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(s => Guid.TryParse(s, out var g) ? g : (Guid?)null)
+            .OfType<Guid>()
+            .Distinct()
+            .Take(50)
+            .ToList();
+        if (ids is not null)
+        {
+            query = query.Where(w => idList.Contains(w.Id));
+        }
+
+        if (authorNames is not null)
+        {
+            var names = authorNames.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(50).ToList();
+            var wanted = (await profiles.FindRefsByUsernamesAsync(names, cancellationToken)).Select(p => p.ProfileId).ToList();
+            query = query.Where(w => wanted.Contains(w.ProfileId));
+        }
 
         if (!string.IsNullOrWhiteSpace(discipline))
         {
@@ -190,7 +212,13 @@ public static class WorkEndpoints
                         || (w.Visibility == WorkVisibility.Draft && w.PublishAt != null && w.PublishAt <= now)),
                 cancellationToken);
 
-        return work is null ? Results.NotFound() : Results.Ok(await presenter.DetailAsync(work, profile, cancellationToken));
+        if (work is null)
+        {
+            return Results.NotFound();
+        }
+
+        var series = await CollectionEndpoints.SeriesOfAsync(db, work, now, cancellationToken);
+        return Results.Ok(await presenter.DetailAsync(work, profile, cancellationToken, series));
     }
 
     /// <summary>Freundes-Link: nur ansehen. Antwort ist nicht cachebar und nicht indexierbar, das Token geht nicht in Referrer.</summary>
@@ -239,7 +267,7 @@ public static class WorkEndpoints
         return Results.Ok(await presenter.DetailAsync(work, author, cancellationToken));
     }
 
-    private static async Task<ProfileRef?> FindPublicProfileAsync(
+    internal static async Task<ProfileRef?> FindPublicProfileAsync(
         string username, IProfileLookup profiles, IAccountStatus accounts, CancellationToken cancellationToken)
     {
         var profile = await profiles.FindRefByUsernameAsync(username, cancellationToken);
@@ -447,6 +475,7 @@ public static class WorkEndpoints
         var now = time.GetUtcNow();
         work.DeletedAt = now;
         work.UpdatedAt = now;
+        work.FeaturedOrder = null;
         await RevokeLinksAsync(db, work.Id, now, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         return Results.NoContent();
@@ -834,7 +863,7 @@ public static class WorkEndpoints
             : Results.ValidationProblem(new Dictionary<string, string[]> { ["discipline"] = ["Choose a discipline from the list."] });
     }
 
-    private static async Task<ProfileRef?> OwnProfileAsync(ClaimsPrincipal user, IProfileLookup profiles, CancellationToken cancellationToken)
+    internal static async Task<ProfileRef?> OwnProfileAsync(ClaimsPrincipal user, IProfileLookup profiles, CancellationToken cancellationToken)
     {
         var userId = user.GetUserId();
         return userId is null ? null : await profiles.FindRefByUserIdAsync(userId.Value, cancellationToken);
@@ -853,10 +882,10 @@ public static class WorkEndpoints
     public static string HashToken(string token) =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 
-    private static string Base64Url(byte[] bytes) =>
+    internal static string Base64Url(byte[] bytes) =>
         Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
 
-    private static IResult NoProfile() =>
+    internal static IResult NoProfile() =>
         ProblemCodes.Problem("No profile found for this account.", StatusCodes.Status404NotFound, ProblemCodes.NoProfile);
 }
 
@@ -865,6 +894,7 @@ public static class WorksFeature
     public static IServiceCollection AddWorksFeature(this IServiceCollection services)
     {
         services.AddScoped<WorkPresenter>();
+        services.AddScoped<IPortfolio, Portfolio>();
         return services;
     }
 }

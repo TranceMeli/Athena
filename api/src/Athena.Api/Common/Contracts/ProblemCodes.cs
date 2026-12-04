@@ -27,6 +27,8 @@ public static class ProblemCodes
     public const string AudioCorrupt = "audio_corrupt";
     public const string AudioTooShort = "audio_too_short";
     public const string WrongMediaKind = "wrong_media_kind";
+    public const string LimitReached = "limit_reached";
+    public const string CannotFollowSelf = "cannot_follow_self";
 
     /// <summary>ProblemDetails mit Titel, Status und Code.</summary>
     public static IResult Problem(string title, int statusCode, string code) =>

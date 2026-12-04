@@ -35,6 +35,12 @@ async function onLogout() {
         <template v-if="user">
           <NuxtLink
             class="header__link"
+            to="/favorites"
+          >
+            {{ $t('nav.favorites') }}
+          </NuxtLink>
+          <NuxtLink
+            class="header__link"
             to="/studio/profile"
           >
             {{ $t('nav.studio') }}

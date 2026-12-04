@@ -179,3 +179,16 @@ export function wavBuffer(seconds: number, sampleRate = 8000): Buffer {
   header.writeUInt32LE(data.length, 40)
   return Buffer.concat([header, data])
 }
+
+/** PUT mit JSON an die API (wie apiPost, mit CSRF-Token und Cookies der angemeldeten Seite). */
+export async function apiPut(page: Page, path: string, body: unknown): Promise<number> {
+  return page.evaluate(async ([url, payload]) => {
+    const csrf = await (await fetch('/api/auth/csrf')).json() as { token: string }
+    const response = await fetch(url as string, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': csrf.token },
+      body: JSON.stringify(payload)
+    })
+    return response.status
+  }, [path, body])
+}

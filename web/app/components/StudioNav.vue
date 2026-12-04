@@ -9,6 +9,9 @@
     <NuxtLink to="/studio/works">
       {{ $t('studio.sections.works') }}
     </NuxtLink>
+    <NuxtLink to="/studio/collections">
+      {{ $t('studio.sections.collections') }}
+    </NuxtLink>
   </nav>
 </template>
 

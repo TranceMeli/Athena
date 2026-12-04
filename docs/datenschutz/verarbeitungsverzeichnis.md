@@ -66,6 +66,17 @@ Regel: Pull Requests, die Daten, Dienste oder Cookies ändern, aktualisieren die
 | Speicherdauer | wie Werke; beim Entfernen oder Ersetzen wird die Datei sofort gelöscht |
 | Hinweis | Der Player speichert nichts auf dem Gerät und sendet keine Wiedergabedaten. Statistiken zu Plays kommen erst in Phase 6, ohne Tracking. |
 
+## 3c. Sammlungen, Serien, Favoriten und Folgen (Phase 4)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | Werke ordnen und präsentieren (Sammlungen, Serien, Highlights); Nutzern erlauben, Werke und Künstler für sich zu merken |
+| Rechtsgrundlage | Sammlungen, Serien, Highlights: Vertrag (Art. 6 Abs. 1 lit. b). Favoriten und Folgen: Vertrag (Funktion für den Nutzer) |
+| Datenkategorien | Titel und Beschreibung der Sammlung, Zuordnung und Reihenfolge der Werke; je Favorit und Folge: Konto, Ziel und Zeitpunkt |
+| Sichtbarkeit | Sammlungen wie Werke (öffentlich, privat, per Freundes-Link). Favoriten und Folgen sieht nur der Nutzer selbst; sie werden nie an Künstler oder Dritte ausgegeben, es gibt keine Zähler und keine Auswertung. |
+| Freundes-Link | Token nur als Hash, widerrufbar, optional befristet. Zeigt auch private Werke der Sammlung. |
+| Speicherdauer | bis zum Löschen durch den Nutzer; Favoriten und Folgen verschwinden mit dem Konto; Sammlungen mit dem Profil (weiches Löschen, Aufräumen in Phase 6) |
+
 ## 4. Systemmails
 
 | Feld | Inhalt |

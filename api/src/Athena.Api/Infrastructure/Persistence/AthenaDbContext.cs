@@ -2,6 +2,7 @@ using Athena.Api.Features.Disciplines;
 using Athena.Api.Features.Identity;
 using Athena.Api.Features.Media;
 using Athena.Api.Features.Profiles;
+using Athena.Api.Features.Social;
 using Athena.Api.Features.Works;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
@@ -38,6 +39,16 @@ public sealed class AthenaDbContext(DbContextOptions<AthenaDbContext> options)
     public DbSet<WorkImage> WorkImages => Set<WorkImage>();
 
     public DbSet<WorkShareLink> WorkShareLinks => Set<WorkShareLink>();
+
+    public DbSet<Favorite> Favorites => Set<Favorite>();
+
+    public DbSet<Follow> Follows => Set<Follow>();
+
+    public DbSet<WorkCollection> WorkCollections => Set<WorkCollection>();
+
+    public DbSet<CollectionItem> CollectionItems => Set<CollectionItem>();
+
+    public DbSet<CollectionShareLink> CollectionShareLinks => Set<CollectionShareLink>();
 
     /// <summary>Schluessel fuer Token (E-Mail-Bestaetigung, Passwort-Reset), damit sie Neustarts ueberleben.</summary>
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
@@ -119,6 +130,32 @@ public sealed class AthenaDbContext(DbContextOptions<AthenaDbContext> options)
             .WithMany()
             .HasForeignKey(w => w.AudioAssetId)
             .OnDelete(DeleteBehavior.SetNull);
+
+        // Favoriten und Folgen gehoeren dem Nutzer und verschwinden mit seinem Konto; ein gefolgtes Profil kann verschwinden.
+        builder.Entity<Favorite>()
+            .HasOne<AppUser>()
+            .WithMany()
+            .HasForeignKey(f => f.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<Follow>()
+            .HasOne<AppUser>()
+            .WithMany()
+            .HasForeignKey(f => f.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<Follow>()
+            .HasOne<ArtistProfile>()
+            .WithMany()
+            .HasForeignKey(f => f.ProfileId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Sammlungen und Serien gehoeren zu einem Profil und verschwinden mit ihm.
+        builder.Entity<WorkCollection>()
+            .HasOne<ArtistProfile>()
+            .WithMany()
+            .HasForeignKey(c => c.ProfileId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         builder.Entity<WorkImage>()
             .HasOne<MediaAsset>()

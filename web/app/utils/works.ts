@@ -28,6 +28,8 @@ export interface WorkSummary {
   cover: WorkImage | null
   mediaKind: MediaKind
   audio: AudioInfo | null
+  /** 1 bis 3, wenn das Werk ein Highlight auf dem Profil ist. */
+  featuredOrder: number | null
 }
 
 export interface Work {
@@ -49,6 +51,22 @@ export interface Work {
   images: WorkImage[]
   author: { username: string, displayName: string }
   publishedAt: string
+  /** Stellung in der Serie, zu der das Werk gehoert (nur oeffentliche Serien). */
+  series: SeriesRef | null
+}
+
+export interface WorkRef {
+  slug: string
+  title: string
+}
+
+export interface SeriesRef {
+  title: string
+  slug: string
+  position: number
+  total: number
+  previous: WorkRef | null
+  next: WorkRef | null
 }
 
 /** Ein Werk in der Entdecken-Liste (mit Autor). */
@@ -67,6 +85,7 @@ export interface ShareLinkInfo {
 }
 
 export interface OwnerWork {
+  featuredOrder: number | null
   work: Work
   visibility: Visibility
   publishAt: string | null

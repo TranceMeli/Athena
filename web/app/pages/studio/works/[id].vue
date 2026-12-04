@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { parseApiError } from '~/utils/api'
 import { IMAGE_ACCEPT, megabytes, type DisciplineInfo } from '~/utils/profile'
+import { MAX_HIGHLIGHTS, toggleHighlight } from '~/utils/collections'
 import { trackFromWork } from '~/utils/player'
 import {
   AUDIO_ACCEPT,
@@ -30,6 +31,7 @@ import {
   workPath,
   type CreatedShareLink,
   type OwnerWork,
+  type OwnerWorkListItem,
   type Visibility,
   type WorkImage
 } from '~/utils/works'
@@ -101,6 +103,7 @@ onMounted(async () => {
       form.discipline = catalog.value[0]?.slug ?? ''
     } else {
       applyOwner(await nuxtApp.$api.get<OwnerWork>(`/api/me/works/${workId.value}`))
+      void loadFeatured()
     }
   } catch {
     loadError.value = true
@@ -390,6 +393,46 @@ async function deleteWork() {
 
 function formatDate(iso: string): string {
   return new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
+}
+
+// ---------- Highlight ----------
+
+const featuredIds = ref<string[]>([])
+const featuredBusy = ref(false)
+const featuredError = ref<string | null>(null)
+const isFeatured = computed(() => featuredIds.value.includes(workId.value))
+
+async function loadFeatured() {
+  try {
+    const list = await nuxtApp.$api.get<OwnerWorkListItem[]>('/api/me/works')
+    featuredIds.value = list
+      .filter(w => w.work.featuredOrder !== null)
+      .sort((a, b) => (a.work.featuredOrder ?? 0) - (b.work.featuredOrder ?? 0))
+      .map(w => w.work.id)
+  } catch {
+    // Ohne die Liste fehlt nur der Schalter; das Werk selbst bleibt bearbeitbar.
+  }
+}
+
+async function onFeaturedChange(event: Event) {
+  const on = (event.target as HTMLInputElement).checked
+  const next = toggleHighlight(featuredIds.value, workId.value, on)
+  if (next === null) {
+    featuredError.value = t('studio.works.featured.full', { max: MAX_HIGHLIGHTS })
+    ;(event.target as HTMLInputElement).checked = false
+    return
+  }
+  featuredError.value = null
+  featuredBusy.value = true
+  try {
+    await nuxtApp.$api.put('/api/me/featured', { workIds: next })
+    featuredIds.value = next
+  } catch (e) {
+    featuredError.value = parseApiError(e).title ?? t('errors.generic')
+    ;(event.target as HTMLInputElement).checked = !on
+  } finally {
+    featuredBusy.value = false
+  }
 }
 
 const publicPath = computed(() => {
@@ -1045,6 +1088,38 @@ const publicPath = computed(() => {
               {{ imageNotice }}
             </AlertMessage>
           </div>
+        </section>
+
+        <section
+          class="card studio__card"
+          aria-labelledby="featured-title"
+        >
+          <h2 id="featured-title">
+            {{ $t('studio.works.featured.title') }}
+          </h2>
+          <label class="checkbox">
+            <input
+              type="checkbox"
+              name="featured"
+              :checked="isFeatured"
+              :disabled="featuredBusy"
+              aria-describedby="featured-hint"
+              @change="onFeaturedChange"
+            >
+            <span>{{ $t('studio.works.featured.label') }}</span>
+          </label>
+          <p
+            id="featured-hint"
+            class="hint"
+          >
+            {{ $t('studio.works.featured.hint', { max: MAX_HIGHLIGHTS }) }}
+          </p>
+          <AlertMessage
+            v-if="featuredError"
+            variant="error"
+          >
+            {{ featuredError }}
+          </AlertMessage>
         </section>
 
         <section

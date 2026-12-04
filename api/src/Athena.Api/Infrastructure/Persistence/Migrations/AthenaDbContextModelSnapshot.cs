@@ -503,6 +503,127 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("external_links", (string)null);
                 });
 
+            modelBuilder.Entity("Athena.Api.Features.Social.Favorite", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Kind")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.HasKey("UserId", "Kind", "TargetId")
+                        .HasName("pk_favorites");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_favorites_user_id_created_at");
+
+                    b.ToTable("favorites", (string)null);
+                });
+
+            modelBuilder.Entity("Athena.Api.Features.Social.Follow", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("profile_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.HasKey("UserId", "ProfileId")
+                        .HasName("pk_follows");
+
+                    b.HasIndex("ProfileId")
+                        .HasDatabaseName("ix_follows_profile_id");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_follows_user_id_created_at");
+
+                    b.ToTable("follows", (string)null);
+                });
+
+            modelBuilder.Entity("Athena.Api.Features.Works.CollectionItem", b =>
+                {
+                    b.Property<Guid>("CollectionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("collection_id");
+
+                    b.Property<Guid>("WorkId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_id");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.HasKey("CollectionId", "WorkId")
+                        .HasName("pk_collection_items");
+
+                    b.HasIndex("WorkId")
+                        .HasDatabaseName("ix_collection_items_work_id");
+
+                    b.HasIndex("CollectionId", "Position")
+                        .HasDatabaseName("ix_collection_items_collection_id_position");
+
+                    b.ToTable("collection_items", (string)null);
+                });
+
+            modelBuilder.Entity("Athena.Api.Features.Works.CollectionShareLink", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CollectionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("collection_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("token_hash");
+
+                    b.HasKey("Id")
+                        .HasName("pk_collection_share_links");
+
+                    b.HasIndex("CollectionId")
+                        .HasDatabaseName("ix_collection_share_links_collection_id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_collection_share_links_token_hash");
+
+                    b.ToTable("collection_share_links", (string)null);
+                });
+
             modelBuilder.Entity("Athena.Api.Features.Works.CreativeWork", b =>
                 {
                     b.Property<Guid>("Id")
@@ -541,6 +662,10 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)")
                         .HasColumnName("discipline_slug");
+
+                    b.Property<int?>("FeaturedOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("featured_order");
 
                     b.Property<string>("Genre")
                         .HasMaxLength(40)
@@ -624,6 +749,11 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
                     b.HasIndex("AudioAssetId")
                         .HasDatabaseName("ix_creative_works_audio_asset_id");
 
+                    b.HasIndex("ProfileId", "FeaturedOrder")
+                        .IsUnique()
+                        .HasDatabaseName("ix_creative_works_profile_id_featured_order")
+                        .HasFilter("featured_order IS NOT NULL");
+
                     b.HasIndex("ProfileId", "Slug")
                         .IsUnique()
                         .HasDatabaseName("ix_creative_works_profile_id_slug");
@@ -633,9 +763,84 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
 
                     b.ToTable("creative_works", null, t =>
                         {
+                            t.HasCheckConstraint("ck_creative_works_featured_order_range", "featured_order IS NULL OR featured_order BETWEEN 1 AND 3");
+
                             t.HasCheckConstraint("ck_creative_works_publish_at_draft_only", "publish_at IS NULL OR visibility = 'Draft'");
 
                             t.HasCheckConstraint("ck_creative_works_slug_lowercase", "slug = lower(slug)");
+                        });
+                });
+
+            modelBuilder.Entity("Athena.Api.Features.Works.WorkCollection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("profile_id");
+
+                    b.Property<DateTimeOffset?>("PublishAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("publish_at");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(68)
+                        .HasColumnType("character varying(68)")
+                        .HasColumnName("slug");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("Visibility")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("visibility");
+
+                    b.HasKey("Id")
+                        .HasName("pk_work_collections");
+
+                    b.HasIndex("ProfileId", "Kind")
+                        .HasDatabaseName("ix_work_collections_profile_id_kind");
+
+                    b.HasIndex("ProfileId", "Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ix_work_collections_profile_id_slug");
+
+                    b.ToTable("work_collections", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_work_collections_publish_at_draft_only", "publish_at IS NULL OR visibility = 'Draft'");
+
+                            t.HasCheckConstraint("ck_work_collections_slug_lowercase", "slug = lower(slug)");
                         });
                 });
 
@@ -996,6 +1201,62 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_external_links_artist_profiles_profile_id");
                 });
 
+            modelBuilder.Entity("Athena.Api.Features.Social.Favorite", b =>
+                {
+                    b.HasOne("Athena.Api.Features.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_favorites_users_user_id");
+                });
+
+            modelBuilder.Entity("Athena.Api.Features.Social.Follow", b =>
+                {
+                    b.HasOne("Athena.Api.Features.Profiles.ArtistProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_follows_artist_profiles_profile_id");
+
+                    b.HasOne("Athena.Api.Features.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_follows_users_user_id");
+                });
+
+            modelBuilder.Entity("Athena.Api.Features.Works.CollectionItem", b =>
+                {
+                    b.HasOne("Athena.Api.Features.Works.WorkCollection", null)
+                        .WithMany("Items")
+                        .HasForeignKey("CollectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_collection_items_work_collections_collection_id");
+
+                    b.HasOne("Athena.Api.Features.Works.CreativeWork", "Work")
+                        .WithMany()
+                        .HasForeignKey("WorkId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_collection_items_creative_works_work_id");
+
+                    b.Navigation("Work");
+                });
+
+            modelBuilder.Entity("Athena.Api.Features.Works.CollectionShareLink", b =>
+                {
+                    b.HasOne("Athena.Api.Features.Works.WorkCollection", null)
+                        .WithMany()
+                        .HasForeignKey("CollectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_collection_share_links_work_collections_collection_id");
+                });
+
             modelBuilder.Entity("Athena.Api.Features.Works.CreativeWork", b =>
                 {
                     b.HasOne("Athena.Api.Features.Media.MediaAsset", null)
@@ -1010,6 +1271,16 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_creative_works_artist_profiles_profile_id");
+                });
+
+            modelBuilder.Entity("Athena.Api.Features.Works.WorkCollection", b =>
+                {
+                    b.HasOne("Athena.Api.Features.Profiles.ArtistProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_collections_artist_profiles_profile_id");
                 });
 
             modelBuilder.Entity("Athena.Api.Features.Works.WorkImage", b =>
@@ -1104,6 +1375,11 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Athena.Api.Features.Works.CreativeWork", b =>
                 {
                     b.Navigation("Images");
+                });
+
+            modelBuilder.Entity("Athena.Api.Features.Works.WorkCollection", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }

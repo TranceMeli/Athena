@@ -44,4 +44,15 @@ public sealed class ProfileLookup(AthenaDbContext db) : IProfileLookup
             .Where(p => profileIds.Contains(p.Id))
             .Select(p => new ProfileRef(p.Id, p.UserId, p.Username, p.DisplayName))
             .ToDictionaryAsync(p => p.ProfileId, cancellationToken);
+
+    public async Task<IReadOnlyList<ProfileRef>> FindRefsByUsernamesAsync(
+        IReadOnlyCollection<string> usernames, CancellationToken cancellationToken)
+    {
+        var normalized = usernames.Select(UsernamePolicy.Normalize).Distinct().ToList();
+        return await db.ArtistProfiles
+            .AsNoTracking()
+            .Where(p => normalized.Contains(p.Username))
+            .Select(p => new ProfileRef(p.Id, p.UserId, p.Username, p.DisplayName))
+            .ToListAsync(cancellationToken);
+    }
 }

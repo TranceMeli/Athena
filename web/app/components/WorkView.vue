@@ -1,13 +1,16 @@
 <script setup lang="ts">
+import { collectionPath } from '~/utils/collections'
 import { profilePath } from '~/utils/profile'
 import { trackFromWork } from '~/utils/player'
-import { creditParts, formatDuration, licenseUrl, type Work } from '~/utils/works'
+import { creditParts, formatDuration, licenseUrl, workPath, type Work } from '~/utils/works'
 
 /** Darstellung eines Werks (oeffentliche Werkseite und Freundes-Link): Betrachter links, Angaben rechts. */
 const props = defineProps<{
   work: Work
   /** Ansicht ueber einen Freundes-Link: Hinweis anzeigen. */
   shared?: boolean
+  /** Zurueck zur Sammlung, ueber deren Freundes-Link das Werk geoeffnet wurde. */
+  backTo?: { to: string, label: string }
 }>()
 
 const route = useRoute()
@@ -31,8 +34,8 @@ const showViewer = computed(() => props.work.images.length > 0 || props.work.med
       class="work__crumbs muted"
       :aria-label="$t('works.breadcrumb')"
     >
-      <NuxtLink :to="profilePath(work.author.username)">
-        {{ work.author.displayName }}
+      <NuxtLink :to="backTo?.to ?? profilePath(work.author.username)">
+        {{ backTo?.label ?? work.author.displayName }}
       </NuxtLink>
       <span aria-hidden="true">/</span>
       <span aria-current="page">{{ work.title }}</span>
@@ -114,8 +117,51 @@ const showViewer = computed(() => props.work.images.length > 0 || props.work.med
             {{ tag }}
           </li>
         </ul>
+
+        <div
+          v-if="!shared"
+          class="work__actions"
+        >
+          <FavoriteButton
+            :id="work.id"
+            kind="works"
+            :title="work.title"
+          />
+        </div>
       </div>
     </div>
+
+    <nav
+      v-if="work.series"
+      class="work__series card"
+      :aria-label="$t('works.series.label')"
+    >
+      <p class="work__series-title">
+        {{ $t('works.series.part') }}
+        <NuxtLink :to="collectionPath(work.author.username, work.series.slug)">
+          {{ work.series.title }}
+        </NuxtLink>
+        <span class="muted"> · {{ $t('works.series.position', { n: work.series.position, total: work.series.total }) }}</span>
+      </p>
+      <div class="work__series-links">
+        <NuxtLink
+          v-if="work.series.previous"
+          class="work__series-link"
+          :to="workPath(work.author.username, work.series.previous.slug)"
+        >
+          <span class="muted">{{ $t('works.series.previous') }}</span>
+          <strong>{{ work.series.previous.title }}</strong>
+        </NuxtLink>
+        <NuxtLink
+          v-if="work.series.next"
+          class="work__series-link work__series-link--next"
+          :to="workPath(work.author.username, work.series.next.slug)"
+        >
+          <span class="muted">{{ $t('works.series.next') }}</span>
+          <strong>{{ work.series.next.title }}</strong>
+        </NuxtLink>
+      </div>
+    </nav>
 
     <section
       v-if="track"
@@ -226,6 +272,50 @@ const showViewer = computed(() => props.work.images.length > 0 || props.work.med
     max-width: 66ch;
     font-size: 1.0625rem;
     white-space: pre-line;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  &__series {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+  }
+
+  &__series-title {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  &__series-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-3);
+  }
+
+  &__series-link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+
+    &:hover {
+      border-color: var(--accent-text);
+    }
+
+    &--next {
+      text-align: right;
+    }
   }
 
   &__listen {

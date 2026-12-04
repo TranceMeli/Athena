@@ -44,10 +44,16 @@ public static class SlugGenerator
         return slug.Length == 0 ? "work" : slug;
     }
 
+    /// <summary>
+    /// Adressteile, die unter /@name/ eine eigene Bedeutung haben (Sammlungen und Serien liegen unter /@name/c/...).
+    /// Ein Werk bekommt nie diesen Slug.
+    /// </summary>
+    public static readonly IReadOnlySet<string> Reserved = new HashSet<string> { "c" };
+
     /// <summary>Haengt bei Kollisionen -2, -3, ... an, bis der Slug frei ist.</summary>
     public static string MakeUnique(string baseSlug, ISet<string> taken)
     {
-        if (!taken.Contains(baseSlug))
+        if (!taken.Contains(baseSlug) && !Reserved.Contains(baseSlug))
         {
             return baseSlug;
         }
