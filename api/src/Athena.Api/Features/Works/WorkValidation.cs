@@ -10,7 +10,11 @@ public sealed record WorkRequest(
     string? Visibility,
     DateTimeOffset? PublishAt,
     string? Dimensions = null,
-    string? License = null);
+    string? License = null,
+    string? MediaKind = null,
+    string? Genre = null,
+    string[]? Credits = null,
+    string? Transcript = null);
 
 public sealed record ValidatedWork(
     string Title,
@@ -22,7 +26,11 @@ public sealed record ValidatedWork(
     WorkVisibility Visibility,
     DateTimeOffset? PublishAt,
     string? Dimensions,
-    string License);
+    string License,
+    WorkMediaKind MediaKind,
+    string? Genre,
+    IReadOnlyList<string> Credits,
+    string? Transcript);
 
 public static class WorkLicenses
 {
@@ -41,6 +49,10 @@ public static class WorkValidation
     public const int DescriptionMaxLength = 5000;
     public const int MediumMaxLength = 120;
     public const int DimensionsMaxLength = 60;
+    public const int GenreMaxLength = 40;
+    public const int TranscriptMaxLength = 20000;
+    public const int MaxCredits = 12;
+    public const int CreditMaxLength = 120;
     public const int MaxTags = 10;
     public const int TagMaxLength = 30;
     public const int AltTextMaxLength = 300;
@@ -69,6 +81,17 @@ public static class WorkValidation
         var description = NormalizeText(request.Description, DescriptionMaxLength, "description", "description", errors, allowNewlines: true);
         var medium = NormalizeText(request.Medium, MediumMaxLength, "medium", "medium", errors, allowNewlines: false);
         var dimensions = NormalizeText(request.Dimensions, DimensionsMaxLength, "dimensions", "dimensions", errors, allowNewlines: false);
+
+        var genre = NormalizeText(request.Genre, GenreMaxLength, "genre", "genre", errors, allowNewlines: false);
+        var transcript = NormalizeText(request.Transcript, TranscriptMaxLength, "transcript", "transcript", errors, allowNewlines: true);
+        var credits = ValidateCredits(request.Credits, errors);
+
+        var mediaKind = WorkMediaKind.Image;
+        if (!string.IsNullOrWhiteSpace(request.MediaKind)
+            && !Enum.TryParse(request.MediaKind.Trim(), ignoreCase: true, out mediaKind))
+        {
+            errors["mediaKind"] = ["Choose image or audio."];
+        }
 
         var license = string.IsNullOrWhiteSpace(request.License) ? WorkLicenses.AllRightsReserved : request.License.Trim();
         if (!WorkLicenses.All.Contains(license))
@@ -115,7 +138,7 @@ public static class WorkValidation
             return (null, errors);
         }
 
-        return (new ValidatedWork(title!, description, discipline!, request.Year, medium, tags, visibility, publishAt, dimensions, license), errors);
+        return (new ValidatedWork(title!, description, discipline!, request.Year, medium, tags, visibility, publishAt, dimensions, license, mediaKind, genre, credits, transcript), errors);
     }
 
     public static string? NormalizeAltText(string? text, out string? error)
@@ -158,6 +181,40 @@ public static class WorkValidation
         }
 
         return normalized;
+    }
+
+    private static List<string> ValidateCredits(string[]? credits, Dictionary<string, string[]> errors)
+    {
+        var result = new List<string>();
+        if (credits is null || credits.Length == 0)
+        {
+            return result;
+        }
+
+        if (credits.Length > MaxCredits)
+        {
+            errors["credits"] = [$"Add at most {MaxCredits} credits."];
+            return result;
+        }
+
+        foreach (var raw in credits)
+        {
+            var line = raw?.Trim();
+            if (string.IsNullOrEmpty(line))
+            {
+                continue; // leere Zeilen werden ignoriert
+            }
+
+            if (line.Length > CreditMaxLength || line.Any(char.IsControl))
+            {
+                errors["credits"] = [$"Each credit must be at most {CreditMaxLength} characters long."];
+                return result;
+            }
+
+            result.Add(line);
+        }
+
+        return result;
     }
 
     private static List<string> ValidateTags(string[]? tags, Dictionary<string, string[]> errors)

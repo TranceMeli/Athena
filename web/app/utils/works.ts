@@ -9,6 +9,16 @@ export interface WorkImage {
   image: ImageInfo
 }
 
+export type MediaKind = 'Image' | 'Audio'
+
+export interface AudioInfo {
+  id: string
+  url: string
+  contentType: string
+  durationSeconds: number
+  sizeBytes: number
+}
+
 export interface WorkSummary {
   id: string
   slug: string
@@ -16,6 +26,8 @@ export interface WorkSummary {
   discipline: DisciplineInfo
   year: number | null
   cover: WorkImage | null
+  mediaKind: MediaKind
+  audio: AudioInfo | null
 }
 
 export interface Work {
@@ -28,6 +40,11 @@ export interface Work {
   medium: string | null
   dimensions: string | null
   license: string
+  mediaKind: MediaKind
+  genre: string | null
+  credits: string[]
+  transcript: string | null
+  audio: AudioInfo | null
   tags: string[]
   images: WorkImage[]
   author: { username: string, displayName: string }
@@ -82,6 +99,12 @@ export const WORK_ALT_MAX_LENGTH = 300
 export const WORK_MAX_IMAGES = 10
 export const WORK_DIMENSIONS_MAX_LENGTH = 60
 export const WORK_IMAGE_MAX_BYTES = 15 * 1024 * 1024
+export const WORK_GENRE_MAX_LENGTH = 40
+export const WORK_TRANSCRIPT_MAX_LENGTH = 20000
+export const WORK_MAX_CREDITS = 12
+export const WORK_CREDIT_MAX_LENGTH = 120
+export const AUDIO_MAX_BYTES = 100 * 1024 * 1024
+export const AUDIO_ACCEPT = 'audio/mpeg,audio/wav,audio/x-wav,.mp3,.wav'
 
 export function workPath(username: string, slug: string): string {
   return `/@${username}/${slug}`
@@ -206,4 +229,49 @@ export function discoverApiQuery(filters: DiscoverFilters, offset = 0, limit = 2
   params.set('limit', String(limit))
   if (offset > 0) params.set('offset', String(offset))
   return params.toString()
+}
+
+/** "4:12" oder "1:03:07" aus Sekunden. */
+export function formatDuration(totalSeconds: number): string {
+  const seconds = Math.max(0, Math.round(Number.isFinite(totalSeconds) ? totalSeconds : 0))
+  const h = Math.floor(seconds / 3600)
+  const m = Math.floor((seconds % 3600) / 60)
+  const sec = String(seconds % 60).padStart(2, '0')
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`
+}
+
+/** Fuer Screenreader (aria-valuetext): "1 minute 46 seconds". */
+export function spokenDuration(totalSeconds: number): string {
+  const seconds = Math.max(0, Math.round(Number.isFinite(totalSeconds) ? totalSeconds : 0))
+  const parts: string[] = []
+  const h = Math.floor(seconds / 3600)
+  const m = Math.floor((seconds % 3600) / 60)
+  const sec = seconds % 60
+  const unit = (n: number, name: string) => `${n} ${name}${n === 1 ? '' : 's'}`
+  if (h > 0) parts.push(unit(h, 'hour'))
+  if (m > 0) parts.push(unit(m, 'minute'))
+  if (sec > 0 || parts.length === 0) parts.push(unit(sec, 'second'))
+  return parts.join(' ')
+}
+
+/** Eingabefeld (eine Zeile je Eintrag) in eine saubere Liste. */
+export function parseCredits(input: string): string[] {
+  return input.split(/\r?\n/).map(line => line.trim()).filter(Boolean)
+}
+
+/** "Produced by: Ada" in Rolle und Name; ohne Doppelpunkt gibt es nur einen Namen. */
+export function creditParts(line: string): { role: string | null, name: string } {
+  const index = line.indexOf(':')
+  if (index <= 0 || index === line.length - 1) {
+    return { role: null, name: line.replace(/:$/, '').trim() }
+  }
+  return { role: line.slice(0, index).trim(), name: line.slice(index + 1).trim() }
+}
+
+/** "2,4 MB" aus Bytes (eine Nachkommastelle, fuer Anzeigen). */
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024 * 1024) {
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`
+  }
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }

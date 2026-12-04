@@ -8,6 +8,9 @@ public interface IMediaStorage
 {
     Task SaveAsync(string key, byte[] content, CancellationToken cancellationToken);
 
+    /// <summary>Speichert einen Datenstrom (grosse Dateien wie Audio), ohne ihn komplett in den Speicher zu laden.</summary>
+    Task SaveAsync(string key, Stream content, CancellationToken cancellationToken);
+
     /// <summary>Oeffnet die Datei zum Lesen oder gibt null zurueck, wenn es sie nicht gibt.</summary>
     Task<Stream?> OpenReadAsync(string key, CancellationToken cancellationToken);
 
@@ -35,6 +38,20 @@ public sealed class LocalDiskMediaStorage : IMediaStorage
         // Erst in eine Temp-Datei schreiben, dann umbenennen: nie halb geschriebene Dateien ausliefern.
         var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         await File.WriteAllBytesAsync(temp, content, cancellationToken);
+        File.Move(temp, path, overwrite: true);
+    }
+
+    public async Task SaveAsync(string key, Stream content, CancellationToken cancellationToken)
+    {
+        var path = ResolvePath(key);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+
+        var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        await using (var file = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true))
+        {
+            await content.CopyToAsync(file, cancellationToken);
+        }
+
         File.Move(temp, path, overwrite: true);
     }
 

@@ -327,6 +327,10 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<int?>("DurationSeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_seconds");
+
                     b.Property<Guid>("OwnerProfileId")
                         .HasColumnType("uuid")
                         .HasColumnName("owner_profile_id");
@@ -505,9 +509,18 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<Guid?>("AudioAssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("audio_asset_id");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.PrimitiveCollection<List<string>>("Credits")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("credits");
 
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("timestamp with time zone")
@@ -529,6 +542,11 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(40)")
                         .HasColumnName("discipline_slug");
 
+                    b.Property<string>("Genre")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("genre");
+
                     b.Property<string>("License")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -536,6 +554,14 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(32)")
                         .HasDefaultValue("all-rights-reserved")
                         .HasColumnName("license");
+
+                    b.Property<string>("MediaKind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasDefaultValue("Image")
+                        .HasColumnName("media_kind");
 
                     b.Property<string>("Medium")
                         .HasMaxLength(120)
@@ -567,6 +593,11 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(120)")
                         .HasColumnName("title");
 
+                    b.Property<string>("Transcript")
+                        .HasMaxLength(20000)
+                        .HasColumnType("character varying(20000)")
+                        .HasColumnName("transcript");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -583,6 +614,9 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_creative_works");
+
+                    b.HasIndex("AudioAssetId")
+                        .HasDatabaseName("ix_creative_works_audio_asset_id");
 
                     b.HasIndex("ProfileId", "Slug")
                         .IsUnique()
@@ -958,6 +992,12 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Athena.Api.Features.Works.CreativeWork", b =>
                 {
+                    b.HasOne("Athena.Api.Features.Media.MediaAsset", null)
+                        .WithMany()
+                        .HasForeignKey("AudioAssetId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_creative_works_media_assets_audio_asset_id");
+
                     b.HasOne("Athena.Api.Features.Profiles.ArtistProfile", null)
                         .WithMany()
                         .HasForeignKey("ProfileId")

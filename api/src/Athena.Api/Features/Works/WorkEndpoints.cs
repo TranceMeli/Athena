@@ -20,6 +20,7 @@ public sealed record ShareLinkRequest(int? ExpiresInDays);
 public static class WorkEndpoints
 {
     private const long UploadRequestLimit = 50 * 1024 * 1024;
+    private const long AudioRequestLimit = 110 * 1024 * 1024;
     private const int MaxListed = 60;
     private const int DiscoverDefaultPage = 24;
     private const int DiscoverMaxPage = 48;
@@ -42,6 +43,10 @@ public static class WorkEndpoints
         own.MapPost("/{id:guid}/images", UploadImage)
             .DisableAntiforgery()
             .WithMetadata(new RequestSizeLimitMetadata(UploadRequestLimit));
+        own.MapPost("/{id:guid}/audio", UploadAudio)
+            .DisableAntiforgery()
+            .WithMetadata(new RequestSizeLimitMetadata(AudioRequestLimit));
+        own.MapDelete("/{id:guid}/audio", DeleteAudio);
         own.MapPut("/{id:guid}/images/order", ReorderImages);
         own.MapPut("/{id:guid}/images/{imageId:guid}", UpdateImage);
         own.MapDelete("/{id:guid}/images/{imageId:guid}", DeleteImage);
@@ -316,6 +321,11 @@ public static class WorkEndpoints
             return disciplineError;
         }
 
+        if (value.MediaKind == WorkMediaKind.Audio && value.Visibility == WorkVisibility.Public)
+        {
+            return AudioRequired();
+        }
+
         var baseSlug = SlugGenerator.Create(value.Title);
         var taken = (await db.CreativeWorks
                 .Where(w => w.ProfileId == profile.ProfileId && w.Slug.StartsWith(baseSlug))
@@ -384,6 +394,16 @@ public static class WorkEndpoints
             return disciplineError;
         }
 
+        if (value.MediaKind != work.MediaKind)
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["mediaKind"] = ["The kind of a work cannot be changed."] });
+        }
+
+        if (value.MediaKind == WorkMediaKind.Audio && value.Visibility == WorkVisibility.Public && work.AudioAssetId is null)
+        {
+            return AudioRequired();
+        }
+
         Apply(work, value);
         work.UpdatedAt = now;
         await db.SaveChangesAsync(cancellationToken);
@@ -421,6 +441,110 @@ public static class WorkEndpoints
     }
 
     // ---------- Bilder ----------
+
+    private static IResult AudioRequired() =>
+        Results.ValidationProblem(new Dictionary<string, string[]> { ["audio"] = ["Upload the audio file before publishing."] });
+
+    // ---------- Audio ----------
+
+    private static async Task<IResult> UploadAudio(
+        Guid id,
+        IFormFile? file,
+        ClaimsPrincipal user,
+        AthenaDbContext db,
+        IProfileLookup profiles,
+        IProfileAudio audio,
+        TimeProvider time,
+        CancellationToken cancellationToken)
+    {
+        if (file is null || file.Length == 0)
+        {
+            return ProblemCodes.AudioProblem(AudioError.Corrupt);
+        }
+
+        var profile = await OwnProfileAsync(user, profiles, cancellationToken);
+        if (profile is null)
+        {
+            return NoProfile();
+        }
+
+        var work = await FindOwnWorkAsync(db, profile, id, tracking: true, cancellationToken);
+        if (work is null)
+        {
+            return Results.NotFound();
+        }
+
+        if (work.MediaKind != WorkMediaKind.Audio)
+        {
+            return ProblemCodes.Problem("This is not an audio work.", StatusCodes.Status422UnprocessableEntity, ProblemCodes.WrongMediaKind);
+        }
+
+        await using var stream = file.OpenReadStream();
+        var saved = await audio.SaveAsync(profile.ProfileId, stream, cancellationToken);
+        if (!saved.Succeeded)
+        {
+            return ProblemCodes.AudioProblem(saved.Error);
+        }
+
+        var previous = work.AudioAssetId;
+        work.AudioAssetId = saved.Audio!.Id;
+        work.UpdatedAt = time.GetUtcNow();
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            await audio.DeleteAsync(saved.Audio.Id, CancellationToken.None);
+            throw;
+        }
+
+        if (previous is { } oldId)
+        {
+            await audio.DeleteAsync(oldId, cancellationToken);
+        }
+
+        return Results.Ok(saved.Audio);
+    }
+
+    /// <summary>Entfernt die Audiodatei. Ein oeffentliches Werk ohne Datei waere leer: es wird wieder zum Entwurf.</summary>
+    private static async Task<IResult> DeleteAudio(
+        Guid id,
+        ClaimsPrincipal user,
+        AthenaDbContext db,
+        IProfileLookup profiles,
+        IProfileAudio audio,
+        TimeProvider time,
+        CancellationToken cancellationToken)
+    {
+        var profile = await OwnProfileAsync(user, profiles, cancellationToken);
+        if (profile is null)
+        {
+            return NoProfile();
+        }
+
+        var work = await FindOwnWorkAsync(db, profile, id, tracking: true, cancellationToken);
+        if (work is null)
+        {
+            return Results.NotFound();
+        }
+
+        var previous = work.AudioAssetId;
+        work.AudioAssetId = null;
+        work.UpdatedAt = time.GetUtcNow();
+        if (work.Visibility == WorkVisibility.Public)
+        {
+            work.Visibility = WorkVisibility.Draft;
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        if (previous is { } oldId)
+        {
+            await audio.DeleteAsync(oldId, cancellationToken);
+        }
+
+        return Results.NoContent();
+    }
 
     private static async Task<IResult> UploadImage(
         Guid id,
@@ -676,6 +800,10 @@ public static class WorkEndpoints
         work.Medium = value.Medium;
         work.Dimensions = value.Dimensions;
         work.License = value.License;
+        work.MediaKind = value.MediaKind;
+        work.Genre = value.Genre;
+        work.Credits = value.Credits.ToList();
+        work.Transcript = value.Transcript;
         work.Tags = value.Tags.ToList();
         work.Visibility = value.Visibility;
         work.PublishAt = value.PublishAt;

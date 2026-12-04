@@ -246,3 +246,49 @@ public class WorkLicenseValidationTests
         Assert.Contains("dimensions", WorkValidation.Validate(Request(dimensions: "bad\u0007"), Now).Errors.Keys);
     }
 }
+
+public class AudioWorkValidationTests
+{
+    private static readonly DateTimeOffset Now = new(2026, 12, 4, 12, 0, 0, TimeSpan.Zero);
+
+    private static WorkRequest Request(
+        string? kind = null, string? genre = null, string[]? credits = null, string? transcript = null) =>
+        new("Low Tide", null, "music-audio", null, null, null, null, null, null, null, kind, genre, credits, transcript);
+
+    [Fact]
+    public void The_kind_defaults_to_image_and_audio_is_accepted_in_any_case()
+    {
+        Assert.Equal(WorkMediaKind.Image, WorkValidation.Validate(Request(), Now).Value!.MediaKind);
+        Assert.Equal(WorkMediaKind.Audio, WorkValidation.Validate(Request(kind: "Audio"), Now).Value!.MediaKind);
+        Assert.Equal(WorkMediaKind.Audio, WorkValidation.Validate(Request(kind: "audio"), Now).Value!.MediaKind);
+        Assert.Contains("mediaKind", WorkValidation.Validate(Request(kind: "video"), Now).Errors.Keys);
+    }
+
+    [Fact]
+    public void Credits_are_trimmed_and_empty_lines_dropped()
+    {
+        var (value, errors) = WorkValidation.Validate(Request(credits: [" Written by: Ada ", "", "  ", "Produced by: Ada"]), Now);
+
+        Assert.Empty(errors);
+        Assert.Equal(["Written by: Ada", "Produced by: Ada"], value!.Credits);
+    }
+
+    [Fact]
+    public void Credits_are_limited()
+    {
+        var many = Enumerable.Range(0, 13).Select(i => $"Role {i}: Person").ToArray();
+
+        Assert.Contains("credits", WorkValidation.Validate(Request(credits: many), Now).Errors.Keys);
+        Assert.Contains("credits", WorkValidation.Validate(Request(credits: [new string('x', 121)]), Now).Errors.Keys);
+    }
+
+    [Fact]
+    public void The_transcript_keeps_line_breaks_but_is_limited()
+    {
+        var (value, _) = WorkValidation.Validate(Request(transcript: "0:00 Waves\r\n1:10 Birds"), Now);
+        Assert.Equal("0:00 Waves\n1:10 Birds", value!.Transcript);
+
+        Assert.Contains("transcript", WorkValidation.Validate(Request(transcript: new string('a', 20001)), Now).Errors.Keys);
+        Assert.Contains("genre", WorkValidation.Validate(Request(genre: new string('a', 41)), Now).Errors.Keys);
+    }
+}

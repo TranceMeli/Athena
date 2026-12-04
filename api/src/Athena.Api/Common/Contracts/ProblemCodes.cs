@@ -22,6 +22,11 @@ public static class ProblemCodes
     public const string NoProfile = "no_profile";
     public const string TooManyImages = "too_many_images";
     public const string Conflict = "conflict";
+    public const string AudioUnsupported = "audio_unsupported";
+    public const string AudioTooLarge = "audio_too_large";
+    public const string AudioCorrupt = "audio_corrupt";
+    public const string AudioTooShort = "audio_too_short";
+    public const string WrongMediaKind = "wrong_media_kind";
 
     /// <summary>ProblemDetails mit Titel, Status und Code.</summary>
     public static IResult Problem(string title, int statusCode, string code) =>
@@ -44,6 +49,22 @@ public static class ProblemCodes
 
         return Results.ValidationProblem(
             new Dictionary<string, string[]> { ["file"] = [message ?? text] },
+            extensions: new Dictionary<string, object?> { ["code"] = code });
+    }
+
+    /// <summary>Fehler am Feld "file" fuer abgelehnte Audiodateien.</summary>
+    public static IResult AudioProblem(AudioError error)
+    {
+        var (code, text) = error switch
+        {
+            AudioError.Unsupported => (AudioUnsupported, "Only MP3 and WAV files are supported."),
+            AudioError.TooLarge => (AudioTooLarge, "The audio file is too large."),
+            AudioError.TooShort => (AudioTooShort, "The audio file is too short."),
+            _ => (AudioCorrupt, "The audio file could not be read."),
+        };
+
+        return Results.ValidationProblem(
+            new Dictionary<string, string[]> { ["file"] = [text] },
             extensions: new Dictionary<string, object?> { ["code"] = code });
     }
 }

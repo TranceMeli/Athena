@@ -54,6 +54,18 @@ Regel: Pull Requests, die Daten, Dienste oder Cookies ändern, aktualisieren die
 | Speicherdauer | bis zum Löschen durch den Nutzer (weiches Löschen, endgültig nach 30 Tagen, Aufräumjob folgt in Phase 6) oder bis zur Kontolöschung |
 | Offen | Bild-URLs privater Werke sind nicht zugriffsgeschützt (siehe bauphasen.md, Abschnitt 8). Tokens erscheinen in Zugriffsprotokollen. |
 
+## 3b. Audio (Phase 3c)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | Musik und Klangwerke präsentieren |
+| Rechtsgrundlage | Vertrag (Art. 6 Abs. 1 lit. b) |
+| Datenkategorien | Audiodatei, Dauer, Genre, Credits (Namen Mitwirkender als Freitext), Transkript |
+| Datenminimierung | Tags und Metadaten der Datei (Name, Software, Ort, Kommentare, eingebettete Bilder) werden beim Upload entfernt. Credits nennt der Künstler selbst. |
+| Empfänger | wie Werke: alle Besucher bei öffentlichen Werken, Personen mit Freundes-Link bei privaten |
+| Speicherdauer | wie Werke; beim Entfernen oder Ersetzen wird die Datei sofort gelöscht |
+| Hinweis | Der Player speichert nichts auf dem Gerät und sendet keine Wiedergabedaten. Statistiken zu Plays kommen erst in Phase 6, ohne Tracking. |
+
 ## 4. Systemmails
 
 | Feld | Inhalt |

@@ -18,6 +18,9 @@ public sealed class MediaAsset
 
     public DateTimeOffset CreatedAt { get; set; }
 
+    /// <summary>Nur bei Audio: Dauer in Sekunden.</summary>
+    public int? DurationSeconds { get; set; }
+
     public List<MediaVariant> Variants { get; set; } = [];
 }
 

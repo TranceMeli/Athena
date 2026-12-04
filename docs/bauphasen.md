@@ -16,8 +16,8 @@ Datenschutzaufgaben sind **fett** markiert und in Abschnitt 2 erklärt.
 | 2 Profil | Profil bearbeiten (Banner, Bild, Bio, Links), Disziplinen, öffentliche Profilseite per SSR. **Footer mit Pflichtlinks und Imprint-Platzhalter (`/imprint`), Verarbeitungsverzeichnis beginnen, Passwort-Hash-Iterationen prüfen** | erledigt |
 | 3 Werke und Medien | Werke mit Bildern (bis 10, Titelbild, Reihenfolge, Bildbeschreibung), Metadaten (Disziplin, Jahr, Material, Tags), Sichtbarkeit Draft/Public/Private, Veröffentlichungsdatum, Freundes-Link mit Ablauf und Widerruf, Studio und öffentliche Werkseite. **EXIF- und GPS-Daten aus Uploads entfernen, Medienspeicher als Auftragsverarbeiter erfassen** | erledigt |
 | 3b Galerie und Werkseiten nach Mockup | Discover als Startseite (Raster ohne Zuschnitt, Filter nach Disziplin, Suche, Jahr, Sortierung, „Mehr laden“), Werkseite mit Zoom-Betrachter (Tasten, Doppelklick, Zwei-Finger-Zoom, Vollbild), Lizenz und Maße, Bildbeschreibungen mit Hinweis auf fehlende Texte, Anzeige-Einstellungen (Farbmodus, weniger Bewegung, Textgröße, Kontrast). Mockups: Discover (ohne Sammlungen, Themen und erweiterte Filter), Werk Bild, Mobile-Image (der Betrachter ist responsiv), Preferences | erledigt |
-| 3c Audio | Audio-Upload, barrierefreier Player (Tastatur, Suchregler, Tempo, Lautstärke), Transkript, Credits, Mini-Player beim Stöbern. Mockups: Werk Musik, Mobil mit Mini-Player. **Medienspeicher und Rechte für Audio klären** | **nächste** |
-| 3d Upload-Assistent | Vier Schritte (Medium, Dateien, Details, Sichtbarkeit), Mehrfach-Upload mit Fortschritt, Vorlagen je Medium, Lizenz und optionales Wasserzeichen, Checkliste vor der Veröffentlichung. Mockups: Upload, Upload-Files, Upload-Publish | geplant |
+| 3c Audio | Audio-Werke: Upload von MP3 und WAV (bis 100 MB) mit Prüfung am Inhalt und **Entfernen aller Tags und Metadaten**, Genre, Credits, Transkript, barrierefreier Player (Tastatur, Suchregler mit Zeitansage, ±10 s, Lautstärke, Tempo), Mini-Player beim Stöbern, Vorschau auf Discover und Profil, Auslieferung mit Range-Anfragen. Mockups: Werk Musik, Mobile mit Mini-Player | erledigt |
+| 3d Upload-Assistent | Vier Schritte (Medium, Dateien, Details, Sichtbarkeit), Mehrfach-Upload mit Fortschritt, Vorlagen je Medium, Lizenz und optionales Wasserzeichen, Checkliste vor der Veröffentlichung. Mockups: Upload, Upload-Files, Upload-Publish | **nächste** |
 | 4 Sammlungen und Projekte | Sammlungen, Serien und Projekte (gemischte Medien), Reihenfolge, Featured Works, Freundes-Link für Sammlungen, Favoriten, Folgen. **Standard-Ablauf für Freundes-Links festlegen.** Mockups: Collection, Project, Profil (Highlights, Serien) | geplant |
 | 5 Kommentare und Kontakt | Profil- und Werkkommentare, Antworten, Moderation, Melden, Anfrageformular, Teilen und Einbetten. **Keine IP-Speicherung, Anonymisierung bei Kontolöschung, Meldeverfahren.** Mockup: Werk (Bild) unterer Teil, Studio Kommentare und Anfragen | geplant |
 | 6 Studio-Abschluss | Dashboard mit Statistiken ohne Tracking, Konto löschen, Datenexport. **Löschkonzept mit automatischen Aufräumjobs, Auskunft und Export, MFA für Admin-Konten, Protokoll sicherheitsrelevanter Ereignisse.** Mockup: Studio-Stats | geplant |
@@ -203,14 +203,14 @@ Umgesetzt (Bilder-Werke): Modul `Features/Works`, Tabellen `creative_works`, `wo
 - **Sichtbarkeit** wird bei jeder Abfrage ausgewertet (kein Hintergrundjob): öffentlich ist ein Werk bei `Public` oder bei `Draft` mit erreichtem `publish_at`. Ein Veröffentlichungsdatum gibt es nur bei Entwürfen (CHECK-Constraint) und muss in der Zukunft liegen.
 - **Freundes-Link:** 32 Zufallsbytes, in der Datenbank nur der SHA-256-Hash. Das Token wird einmal beim Erzeugen angezeigt, ein neuer Link widerruft den alten, optional läuft er nach 1 bis 365 Tagen ab. Antwort mit `no-store`, `X-Robots-Tag: noindex` und `Referrer-Policy: no-referrer`. Nur ansehen, keine Kommentare.
 - **Löschen** ist weich (`deleted_at`), Freundes-Links werden dabei widerrufen. Die endgültige Entfernung nach 30 Tagen samt Bilddateien folgt mit den Aufräumjobs (Phase 6).
-- **Metadaten vereinfacht:** statt je Medientyp definierter Felder (Entscheidung E8 offen) gibt es Disziplin, Jahr, Material oder Technik (Freitext) und Tags. Medientypen mit eigenen Feldern folgen mit Audio (3c).
+- **Metadaten vereinfacht:** statt je Medientyp definierter Felder (Entscheidung E8 offen) gibt es Disziplin, Jahr, Material oder Technik (Freitext) und Tags. Audio hat zusätzlich Genre und Credits (3c); weitere Medientypen mit eigenen Feldern folgen später.
 
 Bewusste Lücken, später zu schließen:
 
 1. **Bild-URLs sind unauffindbar, aber nicht zugriffsgeschützt.** Bilder privater Werke sind über ihre URL (eindeutige Id) abrufbar, wer die URL kennt, sieht das Bild. Strenger wird es mit signierten URLs beim Wechsel auf den Objektspeicher (Phase 8).
 2. **Tokens in Logs:** `/api/shared/{token}` und `/s/{token}` stehen in Request-Logs und Proxy-Zugriffsprotokollen. Vor dem Betrieb Pfad im Log maskieren oder Token per Header übergeben.
 3. Keine Rate Limits auf Werk- und Upload-Endpunkte (Phase 8).
-4. Audio-Uploads (Phase 3c) und Medientypen mit eigenen Metadatenfeldern.
+4. Medientypen mit eigenen Metadatenfeldern (über Audio hinaus).
 
 ## 9. Mockups umsetzen
 
@@ -233,4 +233,16 @@ Regeln für die Umsetzung: Farben nur über Tokens, Bilder nie beschneiden (Rast
 
 Umgesetzt: `GET /api/works` (öffentliche Werke aller Künstler, Filter `discipline`, `year`, `q`, `sort`, Blättern mit `offset` und `limit`, nur aktive Konten, die Suchzeichen `%` und `_` sind keine Platzhalter), Lizenz (acht feste Kennungen) und Maße am Werk, Discover als Startseite (Filter stehen in der Adresse und funktionieren auch serverseitig), Raster ohne Zuschnitt, Zoom-Betrachter, Seite `/preferences`, Systemstatus unter `/status`.
 
-Bewusst offen (kommt mit den genannten Phasen): kuratierte Sammlungen und Themen (4, 7), Filter nach Stil, Farbe, Stimmung und Verfügbarkeit (7), Suche in Tags und Künstlernamen (7), Serien-Navigation und Prozessansichten (4), Audio (3c).
+Bewusst offen (kommt mit den genannten Phasen): kuratierte Sammlungen und Themen (4, 7), Filter nach Stil, Farbe, Stimmung und Verfügbarkeit (7), Suche in Tags und Künstlernamen (7), Serien-Navigation und Prozessansichten (4).
+
+## 11. Phase 3c: Stand
+
+Umgesetzt: Werke haben eine Art (`Image` oder `Audio`, nach dem Anlegen nicht änderbar). Audio-Werke haben Genre, Credits (eine Zeile je Eintrag, „Rolle: Name“), Transkript (reiner Text, bis 20.000 Zeichen), eine Audiodatei und Cover-Bilder. Endpunkte: `POST` und `DELETE /api/me/works/{id}/audio`; die Dateien liegen unter `/api/media/profiles/<profil>/<asset>/audio.mp3|wav` und werden mit Range-Unterstützung ausgeliefert (Vor- und Zurückspulen).
+
+- **Datenschutz:** MP3: ID3v2, ID3v1 und APE-Tags werden nicht übernommen, es bleiben nur die geprüften Frames. WAV: nur `fmt ` und `data` bleiben, alle anderen Blöcke (LIST/INFO, bext, ID3) entfallen. Das Format wird am Inhalt erkannt, nie am Dateinamen. Die Dauer wird beim Upload berechnet.
+- **Veröffentlichen:** Ein Audio-Werk kann erst öffentlich werden, wenn die Datei hochgeladen ist. Wird die Datei entfernt, wird ein öffentliches Werk wieder zum Entwurf.
+- **Player:** Ein einziges Audio-Element für die ganze Anwendung, deshalb läuft die Wiedergabe beim Navigieren im Mini-Player weiter. Nichts startet von selbst. Der Mini-Player erscheint erst nach einem Klick auf Play.
+
+Bewusst offen: Wellenform, Titelliste mit Vor und Zurück (kommt mit Serien in Phase 4), Untertitel für Video, Medientypen mit eigenen Metadatenfeldern über Genre und Credits hinaus, Dateien anderer Formate (FLAC, OGG, AAC; bräuchten Neu-Kodierung), Upload-Fortschrittsbalken (kommt mit dem Upload-Assistenten in 3d).
+
+Bekannte Lücken: Audio-URLs privater Werke sind wie Bild-URLs nicht zugriffsgeschützt (siehe Abschnitt 8). Audio-Dateien belegen viel Speicher; vor dem Betrieb Grenzen je Nutzer und Aufräumregeln festlegen (Phase 6 und 8).

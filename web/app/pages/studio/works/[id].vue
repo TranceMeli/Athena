@@ -1,8 +1,20 @@
 <script setup lang="ts">
 import { parseApiError } from '~/utils/api'
 import { IMAGE_ACCEPT, megabytes, type DisciplineInfo } from '~/utils/profile'
+import { trackFromWork } from '~/utils/player'
 import {
+  AUDIO_ACCEPT,
+  AUDIO_MAX_BYTES,
   LICENSES,
+  WORK_CREDIT_MAX_LENGTH,
+  WORK_GENRE_MAX_LENGTH,
+  WORK_MAX_CREDITS,
+  WORK_TRANSCRIPT_MAX_LENGTH,
+  formatBytes,
+  formatDuration,
+  parseCredits,
+  type AudioInfo,
+  type MediaKind,
   WORK_ALT_MAX_LENGTH,
   WORK_DIMENSIONS_MAX_LENGTH,
   WORK_DESCRIPTION_MAX_LENGTH,
@@ -47,6 +59,10 @@ const form = reactive({
   dimensions: '',
   license: 'all-rights-reserved',
   tags: '',
+  mediaKind: 'Image' as MediaKind,
+  genre: '',
+  credits: '',
+  transcript: '',
   visibility: 'Draft' as Visibility,
   publishAt: ''
 })
@@ -65,6 +81,10 @@ function applyOwner(value: OwnerWork) {
   form.dimensions = work.dimensions ?? ''
   form.license = work.license
   form.tags = work.tags.join(', ')
+  form.mediaKind = work.mediaKind
+  form.genre = work.genre ?? ''
+  form.credits = work.credits.join('\n')
+  form.transcript = work.transcript ?? ''
   form.visibility = value.visibility
   form.publishAt = toLocalInput(value.publishAt)
   for (const image of work.images) {
@@ -90,6 +110,14 @@ onMounted(async () => {
 })
 
 const tagCount = computed(() => parseTags(form.tags).length)
+const isAudio = computed(() => form.mediaKind === 'Audio')
+
+// Neues Audio-Werk: passende Disziplin vorwaehlen (aenderbar).
+watch(() => form.mediaKind, (kind) => {
+  if (isNew.value && kind === 'Audio' && catalog.value.some(d => d.slug === 'music-audio')) {
+    form.discipline = 'music-audio'
+  }
+})
 
 async function onSave() {
   saved.value = false
@@ -102,6 +130,10 @@ async function onSave() {
     dimensions: form.dimensions,
     license: form.license,
     tags: parseTags(form.tags),
+    mediaKind: form.mediaKind,
+    genre: form.genre,
+    credits: parseCredits(form.credits),
+    transcript: form.transcript,
     visibility: form.visibility,
     publishAt: form.visibility === 'Draft' ? fromLocalInput(form.publishAt) : null
   }
@@ -120,6 +152,64 @@ async function onSave() {
   }
   applyOwner(result)
   saved.value = true
+}
+
+// ---------- Audio ----------
+
+const audioBusy = ref(false)
+const audioError = ref<string | null>(null)
+const audioNotice = ref<string | null>(null)
+
+async function onAudioFile(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file || !owner.value) {
+    return
+  }
+  audioError.value = null
+  audioNotice.value = null
+  if (file.size > AUDIO_MAX_BYTES) {
+    audioError.value = t('studio.works.audio.tooLarge', { size: megabytes(AUDIO_MAX_BYTES) })
+    input.value = ''
+    return
+  }
+
+  audioBusy.value = true
+  try {
+    const body = new FormData()
+    body.append('file', file)
+    owner.value.work.audio = await nuxtApp.$api.post<AudioInfo>(`/api/me/works/${workId.value}/audio`, body)
+    audioNotice.value = t('studio.works.audio.uploaded')
+  } catch (e) {
+    const parsed = parseApiError(e)
+    audioError.value = parsed.fieldErrors.file?.[0] ?? parsed.title ?? t('errors.generic')
+  } finally {
+    audioBusy.value = false
+    input.value = ''
+  }
+}
+
+async function removeAudio() {
+  if (!owner.value) {
+    return
+  }
+  audioError.value = null
+  audioNotice.value = null
+  audioBusy.value = true
+  try {
+    await nuxtApp.$api.delete(`/api/me/works/${workId.value}/audio`)
+    owner.value.work.audio = null
+    // Ohne Datei ist ein oeffentliches Werk wieder ein Entwurf (so macht es auch die API).
+    if (owner.value.visibility === 'Public') {
+      owner.value.visibility = 'Draft'
+      form.visibility = 'Draft'
+    }
+    audioNotice.value = t('studio.works.audio.removed')
+  } catch (e) {
+    audioError.value = parseApiError(e).title ?? t('errors.generic')
+  } finally {
+    audioBusy.value = false
+  }
 }
 
 // ---------- Bilder ----------
@@ -372,6 +462,43 @@ const publicPath = computed(() => {
             {{ $t('studio.works.details.title') }}
           </h2>
 
+          <fieldset
+            v-if="isNew"
+            class="kind"
+          >
+            <legend>{{ $t('studio.works.kind.legend') }}</legend>
+            <label class="kind__option">
+              <input
+                v-model="form.mediaKind"
+                type="radio"
+                name="mediaKind"
+                value="Image"
+              >
+              <span>
+                <strong>{{ $t('studio.works.kind.Image') }}</strong>
+                <span class="hint">{{ $t('studio.works.kind.ImageHint') }}</span>
+              </span>
+            </label>
+            <label class="kind__option">
+              <input
+                v-model="form.mediaKind"
+                type="radio"
+                name="mediaKind"
+                value="Audio"
+              >
+              <span>
+                <strong>{{ $t('studio.works.kind.Audio') }}</strong>
+                <span class="hint">{{ $t('studio.works.kind.AudioHint') }}</span>
+              </span>
+            </label>
+          </fieldset>
+          <p
+            v-else-if="isAudio"
+            class="hint"
+          >
+            {{ $t('studio.works.kind.audioWork') }}
+          </p>
+
           <FormField
             id="work-title"
             :label="$t('studio.works.details.name')"
@@ -549,6 +676,81 @@ const publicPath = computed(() => {
         </section>
 
         <section
+          v-if="isAudio"
+          class="card studio__card"
+          aria-labelledby="sound-title"
+        >
+          <h2 id="sound-title">
+            {{ $t('studio.works.sound.title') }}
+          </h2>
+
+          <FormField
+            id="work-genre"
+            :label="$t('studio.works.sound.genre')"
+            :hint="$t('studio.works.sound.genreHint')"
+            :error="saveForm.fieldError('genre')"
+          >
+            <template #default="{ describedBy, invalid }">
+              <input
+                id="work-genre"
+                v-model="form.genre"
+                class="input"
+                type="text"
+                name="genre"
+                :maxlength="WORK_GENRE_MAX_LENGTH"
+                :aria-describedby="describedBy"
+                :aria-invalid="invalid"
+              >
+            </template>
+          </FormField>
+
+          <FormField
+            id="work-credits"
+            :label="$t('studio.works.sound.credits')"
+            :hint="$t('studio.works.sound.creditsHint', { max: WORK_MAX_CREDITS, length: WORK_CREDIT_MAX_LENGTH })"
+            :error="saveForm.fieldError('credits')"
+          >
+            <template #default="{ describedBy, invalid }">
+              <textarea
+                id="work-credits"
+                v-model="form.credits"
+                class="input work-description"
+                name="credits"
+                rows="4"
+                :aria-describedby="describedBy"
+                :aria-invalid="invalid"
+              />
+            </template>
+          </FormField>
+
+          <FormField
+            id="work-transcript"
+            :label="$t('studio.works.sound.transcript')"
+            :hint="$t('studio.works.sound.transcriptHint', { count: form.transcript.length, max: WORK_TRANSCRIPT_MAX_LENGTH })"
+            :error="saveForm.fieldError('transcript')"
+          >
+            <template #default="{ describedBy, invalid }">
+              <textarea
+                id="work-transcript"
+                v-model="form.transcript"
+                class="input work-description"
+                name="transcript"
+                rows="8"
+                :maxlength="WORK_TRANSCRIPT_MAX_LENGTH"
+                :aria-describedby="describedBy"
+                :aria-invalid="invalid"
+              />
+            </template>
+          </FormField>
+          <AlertMessage
+            v-if="!form.transcript.trim()"
+            variant="info"
+          >
+            {{ $t('studio.works.sound.noTranscript') }}
+          </AlertMessage>
+        </section>
+
+        <section
           class="card studio__card"
           aria-labelledby="visibility-title"
         >
@@ -581,6 +783,12 @@ const publicPath = computed(() => {
               class="field-error"
             >
               {{ saveForm.fieldError('visibility') }}
+            </p>
+            <p
+              v-if="saveForm.fieldError('audio')"
+              class="field-error"
+            >
+              {{ saveForm.fieldError('audio') }}
             </p>
           </fieldset>
 
@@ -625,14 +833,89 @@ const publicPath = computed(() => {
 
       <template v-if="owner">
         <section
+          v-if="owner.work.mediaKind === 'Audio'"
+          class="card studio__card"
+          aria-labelledby="audio-title"
+        >
+          <h2 id="audio-title">
+            {{ $t('studio.works.audio.title') }}
+          </h2>
+          <p class="muted">
+            {{ $t('studio.works.audio.intro', { size: megabytes(AUDIO_MAX_BYTES) }) }}
+          </p>
+
+          <template v-if="owner.work.audio">
+            <p class="audio-info">
+              <strong>{{ owner.work.audio.contentType === 'audio/mpeg' ? 'MP3' : 'WAV' }}</strong>
+              · {{ formatDuration(owner.work.audio.durationSeconds) }}
+              · {{ formatBytes(owner.work.audio.sizeBytes) }}
+            </p>
+            <AudioPlayer :track="trackFromWork(owner.work, owner.work.audio, publicPath ?? route.path)" />
+            <div>
+              <button
+                type="button"
+                class="btn btn--danger"
+                :disabled="audioBusy"
+                @click="removeAudio"
+              >
+                {{ $t('studio.works.audio.remove') }}
+              </button>
+            </div>
+          </template>
+          <p
+            v-else
+            class="muted"
+          >
+            {{ $t('studio.works.audio.none') }}
+          </p>
+
+          <div class="field">
+            <label for="work-audio">{{ owner.work.audio ? $t('studio.works.audio.replace') : $t('studio.works.audio.add') }}</label>
+            <input
+              id="work-audio"
+              class="input"
+              type="file"
+              :accept="AUDIO_ACCEPT"
+              :disabled="audioBusy"
+              aria-describedby="work-audio-status"
+              @change="onAudioFile"
+            >
+          </div>
+          <div
+            id="work-audio-status"
+            class="studio__status"
+          >
+            <p
+              v-if="audioBusy"
+              class="muted"
+              role="status"
+            >
+              {{ $t('studio.works.audio.uploading') }}
+            </p>
+            <AlertMessage
+              v-else-if="audioError"
+              variant="error"
+            >
+              {{ audioError }}
+            </AlertMessage>
+            <AlertMessage
+              v-else-if="audioNotice"
+              variant="success"
+            >
+              {{ audioNotice }}
+            </AlertMessage>
+          </div>
+        </section>
+
+        <section
           class="card studio__card"
           aria-labelledby="images-title"
         >
           <h2 id="images-title">
-            {{ $t('studio.works.images.title') }}
+            {{ owner.work.mediaKind === 'Audio' ? $t('studio.works.images.coverTitle') : $t('studio.works.images.title') }}
           </h2>
           <p class="muted">
-            {{ $t('studio.works.images.intro', { max: WORK_MAX_IMAGES }) }}
+            {{ owner.work.mediaKind === 'Audio' ? $t('studio.works.images.coverIntro') : $t('studio.works.images.intro', { max: WORK_MAX_IMAGES }) }}
           </p>
 
           <AlertMessage
@@ -992,6 +1275,61 @@ const publicPath = computed(() => {
   &__status:empty {
     display: none;
   }
+}
+
+.kind {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    padding: 0;
+    margin-bottom: var(--space-2);
+    color: var(--text);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  &__option {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    min-height: var(--tap-target);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    cursor: pointer;
+
+    input {
+      width: 20px;
+      height: 20px;
+      margin: 2px 0 0;
+      accent-color: var(--accent);
+    }
+
+    > span {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    &:has(input:checked) {
+      border-color: var(--accent-text);
+      background: var(--chip-selected);
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--accent-text);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.audio-info {
+  margin: 0;
 }
 
 .work-description {

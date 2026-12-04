@@ -8,9 +8,11 @@ import type { WorkImage } from '~/utils/works'
  * Vollbild, Pfeiltasten wechseln das Bild (nicht vergroessert) oder verschieben es (vergroessert).
  * Das Bild wird nie beschnitten. Die Bildbeschreibung steht auch als Text darunter.
  */
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   images: WorkImage[]
-}>()
+  /** Zoom-Leiste und Hinweis zeigen. Bei Cover-Bildern von Audio-Werken ist Zoom unnoetig. */
+  zoomable?: boolean
+}>(), { zoomable: true })
 
 
 const index = ref(0)
@@ -131,7 +133,7 @@ onBeforeUnmount(() => document.removeEventListener('fullscreenchange', onFullscr
         tabindex="0"
         role="group"
         :aria-label="$t('works.viewer.stage', { n: index + 1, total: images.length })"
-        :aria-describedby="images.length ? 'viewer-hint' : undefined"
+        :aria-describedby="images.length && zoomable ? 'viewer-hint' : undefined"
         @keydown="onKeydown"
         @dblclick="setScale(toggleScale(scale))"
         @pointerdown="onPointerDown"
@@ -161,7 +163,7 @@ onBeforeUnmount(() => document.removeEventListener('fullscreenchange', onFullscr
     </figure>
 
     <div
-      v-if="images.length"
+      v-if="images.length && zoomable"
       class="viewer__tools"
       role="toolbar"
       :aria-label="$t('works.viewer.tools')"
@@ -207,7 +209,7 @@ onBeforeUnmount(() => document.removeEventListener('fullscreenchange', onFullscr
       >{{ $t('works.viewer.level', { percent: percent(scale) }) }}</span>
     </div>
     <p
-      v-if="images.length"
+      v-if="images.length && zoomable"
       id="viewer-hint"
       class="hint"
     >

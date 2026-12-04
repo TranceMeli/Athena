@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { coverRatio, type DiscoverWork, type WorkSummary } from '~/utils/works'
+import { coverRatio, formatDuration, type DiscoverWork, type WorkSummary } from '~/utils/works'
 
 /** Kachel fuer ein Werk: Titelbild, Titel, Disziplin. Die ganze Kachel ist ein Link. */
 defineProps<{
@@ -26,10 +26,10 @@ defineProps<{
         :prefer="['m', 's', 'l']"
       />
     </span>
-    <span class="work-card__body">
+    <span :class="['work-card__body', { 'work-card__body--audio': work.audio }]">
       <span class="work-card__title">{{ work.title }}</span>
       <span class="work-card__meta muted">
-        <template v-if="'author' in work">{{ work.author.displayName }} · </template>{{ $t(work.discipline.nameKey) }}<template v-if="work.year"> · {{ work.year }}</template>
+        <template v-if="'author' in work">{{ work.author.displayName }} · </template>{{ $t(work.discipline.nameKey) }}<template v-if="work.year"> · {{ work.year }}</template><template v-if="work.audio"> · {{ formatDuration(work.audio.durationSeconds) }}</template>
       </span>
     </span>
     <slot />
@@ -72,6 +72,11 @@ defineProps<{
     flex-direction: column;
     gap: var(--space-1);
     padding: var(--space-4);
+
+    // Platz fuer den Vorschau-Knopf unten rechts (liegt ausserhalb des Links ueber der Kachel).
+    &--audio {
+      padding-right: 120px;
+    }
   }
 
   &__title {

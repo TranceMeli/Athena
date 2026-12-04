@@ -113,6 +113,13 @@ public sealed class AthenaDbContext(DbContextOptions<AthenaDbContext> options)
             .HasForeignKey(w => w.ProfileId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        // Die Audiodatei eines Werks ist ein Bild-aehnliches Medium im Media-Modul; fehlt sie, bleibt das Werk bestehen.
+        builder.Entity<CreativeWork>()
+            .HasOne<MediaAsset>()
+            .WithMany()
+            .HasForeignKey(w => w.AudioAssetId)
+            .OnDelete(DeleteBehavior.SetNull);
+
         builder.Entity<WorkImage>()
             .HasOne<MediaAsset>()
             .WithMany()

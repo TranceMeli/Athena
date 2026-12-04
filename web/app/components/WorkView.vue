@@ -1,13 +1,20 @@
 <script setup lang="ts">
 import { profilePath } from '~/utils/profile'
-import { licenseUrl, type Work } from '~/utils/works'
+import { trackFromWork } from '~/utils/player'
+import { creditParts, formatDuration, licenseUrl, type Work } from '~/utils/works'
 
 /** Darstellung eines Werks (oeffentliche Werkseite und Freundes-Link): Betrachter links, Angaben rechts. */
-defineProps<{
+const props = defineProps<{
   work: Work
   /** Ansicht ueber einen Freundes-Link: Hinweis anzeigen. */
   shared?: boolean
 }>()
+
+const route = useRoute()
+
+// Audio-Werke bekommen einen Player. Der Pfad (auch eines Freundes-Links) dient dem Mini-Player zum Zurueckfinden.
+const track = computed(() => (props.work.audio ? trackFromWork(props.work, props.work.audio, route.path) : null))
+const showViewer = computed(() => props.work.images.length > 0 || props.work.mediaKind !== 'Audio')
 </script>
 
 <template>
@@ -33,8 +40,10 @@ defineProps<{
 
     <div class="work__layout">
       <ImageViewer
+        v-if="showViewer"
         class="work__viewer"
         :images="work.images"
+        :zoomable="work.mediaKind !== 'Audio'"
       />
 
       <div class="work__info">
@@ -58,6 +67,14 @@ defineProps<{
         <dl class="work__facts card">
           <dt>{{ $t('works.discipline') }}</dt>
           <dd>{{ $t(work.discipline.nameKey) }}</dd>
+          <template v-if="work.genre">
+            <dt>{{ $t('works.genre') }}</dt>
+            <dd>{{ work.genre }}</dd>
+          </template>
+          <template v-if="work.audio">
+            <dt>{{ $t('works.duration') }}</dt>
+            <dd>{{ formatDuration(work.audio.durationSeconds) }}</dd>
+          </template>
           <template v-if="work.medium">
             <dt>{{ $t('works.medium') }}</dt>
             <dd>{{ work.medium }}</dd>
@@ -98,6 +115,60 @@ defineProps<{
           </li>
         </ul>
       </div>
+    </div>
+
+    <section
+      v-if="track"
+      class="work__listen"
+      aria-labelledby="work-listen"
+    >
+      <div class="work__listen-head">
+        <h2 id="work-listen">
+          {{ $t('works.listen') }}
+        </h2>
+        <a
+          v-if="work.transcript"
+          href="#transcript"
+        >{{ $t('works.readTranscript') }}</a>
+      </div>
+      <AudioPlayer :track="track" />
+    </section>
+
+    <div
+      v-if="work.transcript || work.credits.length"
+      class="work__text"
+    >
+      <section
+        v-if="work.transcript"
+        id="transcript"
+        class="work__section"
+        aria-labelledby="work-transcript"
+      >
+        <h2 id="work-transcript">
+          {{ $t('works.transcript') }}
+        </h2>
+        <p class="work__transcript">
+          {{ work.transcript }}
+        </p>
+      </section>
+
+      <section
+        v-if="work.credits.length"
+        class="work__section"
+        aria-labelledby="work-credits"
+      >
+        <h2 id="work-credits">
+          {{ $t('works.credits') }}
+        </h2>
+        <ul class="work__credits">
+          <li
+            v-for="line in work.credits"
+            :key="line"
+          >
+            <strong v-if="creditParts(line).role">{{ creditParts(line).role }}: </strong>{{ creditParts(line).name }}
+          </li>
+        </ul>
+      </section>
     </div>
   </article>
 </template>
@@ -155,6 +226,54 @@ defineProps<{
     max-width: 66ch;
     font-size: 1.0625rem;
     white-space: pre-line;
+  }
+
+  &__listen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  &__listen-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+
+    h2 {
+      font-size: 1.25rem;
+    }
+  }
+
+  &__text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-6);
+  }
+
+  &__section {
+    display: flex;
+    flex: 1 1 320px;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  &__transcript {
+    max-width: 66ch;
+    margin: 0;
+    white-space: pre-line;
+  }
+
+  &__credits {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   &__facts {

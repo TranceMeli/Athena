@@ -221,6 +221,13 @@ const statusText = computed(() => (items.value.length ? t('discover.count', item
           :to="workPath(work.author.username, work.slug)"
           natural
         />
+        <WorkPlayButton
+          v-if="work.audio"
+          class="discover__play"
+          :work="work"
+          :artist="work.author.displayName"
+          :path="workPath(work.author.username, work.slug)"
+        />
       </li>
     </ul>
     <p
@@ -301,10 +308,18 @@ const statusText = computed(() => (items.value.length ? t('discover.count', item
     list-style: none;
 
     li {
+      position: relative;
       display: block;
       margin: 0 0 var(--space-5);
       break-inside: avoid;
     }
+  }
+
+  // Der Vorschau-Knopf liegt ueber der Kachel (nicht darin), unten rechts neben den Angaben.
+  &__play {
+    position: absolute;
+    right: var(--space-3);
+    bottom: var(--space-3);
   }
 
   &__more {

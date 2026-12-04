@@ -62,6 +62,36 @@ public interface IProfileImages
     Task DeleteAsync(Guid assetId, CancellationToken cancellationToken);
 }
 
+// ---------- Audio ----------
+
+/// <summary>Eine gespeicherte Audiodatei: Adresse, Format, Dauer und Groesse.</summary>
+public sealed record AudioInfo(Guid Id, string Url, string ContentType, int DurationSeconds, long SizeBytes);
+
+public enum AudioError
+{
+    None,
+    Unsupported,
+    TooLarge,
+    Corrupt,
+    TooShort,
+}
+
+public sealed record AudioSaveResult(AudioInfo? Audio, AudioError Error)
+{
+    public bool Succeeded => Audio is not null;
+}
+
+/// <summary>Vertrag des Media-Moduls fuer Audio (MP3, WAV). Tags und Metadaten werden beim Speichern entfernt.</summary>
+public interface IProfileAudio
+{
+    Task<AudioSaveResult> SaveAsync(Guid ownerProfileId, Stream content, CancellationToken cancellationToken);
+
+    Task<IReadOnlyDictionary<Guid, AudioInfo>> GetAsync(
+        IReadOnlyCollection<Guid> assetIds, CancellationToken cancellationToken);
+
+    Task DeleteAsync(Guid assetId, CancellationToken cancellationToken);
+}
+
 // ---------- Konto-Status ----------
 
 /// <summary>Vertrag des Identity-Moduls: Ist das Konto aktiv (E-Mail bestaetigt)? Nur dann ist ein Profil oeffentlich.</summary>

@@ -43,6 +43,11 @@ public sealed class TestClient(HttpClient http, CookieContainer jar)
 
     public Task<HttpResponseMessage> GetAsync(string path) => http.GetAsync(path);
 
+    public Task<byte[]> GetByteArrayAsync(string path) => http.GetByteArrayAsync(path);
+
+    /// <summary>Beliebige Anfrage ohne CSRF-Token (z. B. GET mit Range-Header).</summary>
+    public Task<HttpResponseMessage> SendRawAsync(HttpRequestMessage request) => http.SendAsync(request);
+
     public async Task<HttpResponseMessage> PostAsync(
         string path, object? body = null, bool withCsrf = true, Action<HttpRequestMessage>? configure = null)
     {

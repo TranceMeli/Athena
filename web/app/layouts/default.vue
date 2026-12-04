@@ -1,5 +1,12 @@
+<script setup lang="ts">
+// Mit Mini-Player unten braucht die Seite Luft, damit er nichts verdeckt.
+const player = usePlayer()
+const route = useRoute()
+const miniVisible = computed(() => Boolean(player.track.value) && route.path !== player.track.value?.path)
+</script>
+
 <template>
-  <div class="shell">
+  <div :class="['shell', { 'shell--mini': miniVisible }]">
     <a
       class="skip-link"
       href="#main"
@@ -36,6 +43,7 @@
         </nav>
       </div>
     </footer>
+    <MiniPlayer />
   </div>
 </template>
 
@@ -44,6 +52,10 @@
   display: flex;
   min-height: 100vh;
   flex-direction: column;
+
+  &--mini {
+    padding-bottom: 120px;
+  }
 
   &__main {
     flex: 1;

@@ -319,7 +319,9 @@
         "uploaded": "{count} image uploaded. | {count} images uploaded.",
         "tooLarge": "{name} is larger than {size} MB.",
         "limit": "A work can have at most {max} images.",
-        "missingAlt": "{count} image has no description. People who cannot see it will miss it. | {count} images have no description. People who cannot see them will miss them."
+        "missingAlt": "{count} image has no description. People who cannot see it will miss it. | {count} images have no description. People who cannot see them will miss them.",
+        "coverTitle": "Cover art",
+        "coverIntro": "The cover is shown in the player and in lists. Add up to 10 images."
       },
       "share": {
         "title": "Private link",
@@ -346,6 +348,36 @@
         "start": "Delete this work",
         "confirm": "Yes, delete it",
         "cancel": "Cancel"
+      },
+      "kind": {
+        "legend": "What are you adding?",
+        "Image": "Images",
+        "ImageHint": "Photographs, paintings, digital art. Shown in a viewer with zoom.",
+        "Audio": "Audio",
+        "AudioHint": "A music track or sound piece. Shown with a player, cover art and transcript.",
+        "audioWork": "This is an audio work."
+      },
+      "sound": {
+        "title": "Sound",
+        "genre": "Genre",
+        "genreHint": "For example: Ambient.",
+        "credits": "Credits",
+        "creditsHint": "One per line, for example \"Produced by: Ada Okonkwo\". Up to {max} lines of {length} characters.",
+        "transcript": "Transcript",
+        "transcriptHint": "Write down what is said or describe the sound, so deaf and hard of hearing visitors can follow. {count} of {max} characters.",
+        "noTranscript": "No transcript yet. Add one so everyone can follow the piece."
+      },
+      "audio": {
+        "title": "Audio file",
+        "intro": "MP3 or WAV, up to {size} MB. Names, software and location data stored in the file are removed.",
+        "none": "No audio file yet. Add one to publish this work.",
+        "add": "Add audio file",
+        "replace": "Replace audio file",
+        "remove": "Remove audio file",
+        "uploading": "Uploading … this can take a moment for long recordings.",
+        "uploaded": "Audio file uploaded.",
+        "removed": "Audio file removed.",
+        "tooLarge": "This file is larger than {size} MB."
       }
     }
   },
@@ -387,7 +419,13 @@
       "cc-by-nd": "CC BY-ND 4.0",
       "cc-by-nc-nd": "CC BY-NC-ND 4.0",
       "cc0": "CC0 (public domain)"
-    }
+    },
+    "listen": "Listen",
+    "readTranscript": "Read the transcript",
+    "transcript": "Transcript",
+    "credits": "Credits",
+    "genre": "Genre",
+    "duration": "Duration"
   },
   "discover": {
     "title": "Discover",
@@ -440,5 +478,24 @@
     },
     "reset": "Reset to defaults",
     "saved": "Changes are saved automatically."
+  },
+  "player": {
+    "label": "Audio player for {title}",
+    "seek": "Seek",
+    "position": "{position} of {total}",
+    "playback": "Playback",
+    "play": "Play",
+    "pause": "Pause",
+    "back": "Back 10 seconds",
+    "forward": "Forward 10 seconds",
+    "mute": "Mute",
+    "volume": "Volume",
+    "speed": "Speed",
+    "playWork": "Play {title}",
+    "pauseWork": "Pause {title}",
+    "mini": "Mini player",
+    "close": "Close player",
+    "failed": "This audio could not be played. Please try again later.",
+    "hint": "Space plays and pauses. On the slider, the arrow keys jump 1 second."
   }
 }

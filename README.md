@@ -2,7 +2,7 @@
 
 Plattform für kreative Portfolios (Arbeitsname). Vue/Nuxt-Frontend, ASP.NET Core API (.NET 10), PostgreSQL, S3-kompatibler Medienspeicher.
 
-Stand: **Phase 3b abgeschlossen** (Konto, Profile, Werke mit Sichtbarkeit und Freundes-Link, Discover mit Filtern, Zoom-Betrachter, Anzeige-Einstellungen; Audio folgt in Phase 3c). Bauphasen und Datenschutz-Plan: [docs/bauphasen.md](docs/bauphasen.md), Diagramme: [docs/diagrams/](docs/diagrams/).
+Stand: **Phase 3c abgeschlossen** (Konto, Profile, Werke mit Sichtbarkeit und Freundes-Link, Discover mit Filtern, Zoom-Betrachter, Anzeige-Einstellungen, Audio-Werke mit Player; als Nächstes der Upload-Assistent in Phase 3d). Bauphasen und Datenschutz-Plan: [docs/bauphasen.md](docs/bauphasen.md), Diagramme: [docs/diagrams/](docs/diagrams/).
 
 ## Struktur
 

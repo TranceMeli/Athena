@@ -33,6 +33,8 @@ public sealed class StorageOptions
     public int MaxBannerBytes { get; set; } = 10 * 1024 * 1024;
 
     public int MaxWorkImageBytes { get; set; } = 15 * 1024 * 1024;
+
+    public int MaxAudioBytes { get; set; } = 100 * 1024 * 1024;
 }
 
 public sealed class MailOptions
@@ -155,6 +157,11 @@ public sealed class AthenaOptionsValidator(string environmentName) : IValidateOp
             || options.Storage.MaxWorkImageBytes is < 100_000 or > 50_000_000)
         {
             failures.Add("Athena:Storage:MaxAvatarBytes, MaxBannerBytes and MaxWorkImageBytes must be between 100000 and 50000000.");
+        }
+
+        if (options.Storage.MaxAudioBytes is < 100_000 or > 500_000_000)
+        {
+            failures.Add("Athena:Storage:MaxAudioBytes must be between 100000 and 500000000.");
         }
 
         if (options.RateLimits.AuthPerMinute is < 1 or > 100_000)

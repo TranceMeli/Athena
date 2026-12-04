@@ -14,6 +14,13 @@ public enum WorkVisibility
     Private,
 }
 
+/// <summary>Art des Werks: Bilder (Betrachter) oder Audio (Player, Cover als Bild).</summary>
+public enum WorkMediaKind
+{
+    Image,
+    Audio,
+}
+
 /// <summary>Ein Werk eines Kuenstlers. Die Beziehung zum Profil wird in AthenaDbContext konfiguriert (modulübergreifend).</summary>
 public sealed class CreativeWork
 {
@@ -41,6 +48,20 @@ public sealed class CreativeWork
 
     /// <summary>Lizenz als Kennung (siehe WorkLicenses), Standard: alle Rechte vorbehalten.</summary>
     public string License { get; set; } = WorkLicenses.AllRightsReserved;
+
+    public WorkMediaKind MediaKind { get; set; } = WorkMediaKind.Image;
+
+    /// <summary>Nur Audio: Genre als Freitext, z. B. "Ambient".</summary>
+    public string? Genre { get; set; }
+
+    /// <summary>Nur Audio: Mitwirkende, je Eintrag eine Zeile wie "Produced by: Ada Okonkwo".</summary>
+    public List<string> Credits { get; set; } = [];
+
+    /// <summary>Nur Audio: Transkript oder Textbeschreibung des Klangs (reiner Text).</summary>
+    public string? Transcript { get; set; }
+
+    /// <summary>Nur Audio: die Audiodatei (Verweis auf das Media-Modul).</summary>
+    public Guid? AudioAssetId { get; set; }
 
     public List<string> Tags { get; set; } = [];
 
@@ -116,6 +137,10 @@ public sealed class CreativeWorkConfiguration : IEntityTypeConfiguration<Creativ
         builder.Property(w => w.Dimensions).HasMaxLength(WorkValidation.DimensionsMaxLength);
         builder.Property(w => w.License).HasMaxLength(32).IsRequired().HasDefaultValue(WorkLicenses.AllRightsReserved);
         builder.Property(w => w.Tags).HasColumnType("text[]");
+        builder.Property(w => w.MediaKind).HasConversion<string>().HasMaxLength(16).IsRequired().HasDefaultValue(WorkMediaKind.Image);
+        builder.Property(w => w.Genre).HasMaxLength(WorkValidation.GenreMaxLength);
+        builder.Property(w => w.Credits).HasColumnType("text[]");
+        builder.Property(w => w.Transcript).HasMaxLength(WorkValidation.TranscriptMaxLength);
         builder.Property(w => w.Visibility).HasConversion<string>().HasMaxLength(16).IsRequired();
 
         builder.HasIndex(w => new { w.ProfileId, w.Slug }).IsUnique();

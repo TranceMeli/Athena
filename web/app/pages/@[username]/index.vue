@@ -150,6 +150,13 @@ useHead({ link: [{ rel: 'canonical', href: () => canonical.value }] })
             :to="workPath(profile.username, work.slug)"
             natural
           />
+          <WorkPlayButton
+            v-if="work.audio"
+            class="profile__play"
+            :work="work"
+            :artist="profile.displayName"
+            :path="workPath(profile.username, work.slug)"
+          />
         </li>
       </ul>
       <p
@@ -227,10 +234,17 @@ useHead({ link: [{ rel: 'canonical', href: () => canonical.value }] })
     list-style: none;
 
     li {
+      position: relative;
       display: block;
       margin: 0 0 var(--space-4);
       break-inside: avoid;
     }
+  }
+
+  &__play {
+    position: absolute;
+    right: var(--space-3);
+    bottom: var(--space-3);
   }
 
   &__bio {

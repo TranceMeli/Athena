@@ -79,6 +79,10 @@ onMounted(async () => {
             <span :class="['badge', workStatus(item) === 'public' ? 'badge--ok' : 'badge--warn']">
               {{ $t(`studio.works.status.${workStatus(item)}`) }}
             </span>
+            <span
+              v-if="item.work.mediaKind === 'Audio'"
+              class="badge badge--kind"
+            >{{ $t('studio.works.kind.Audio') }}</span>
           </span>
         </WorkCard>
       </li>
@@ -112,7 +116,15 @@ onMounted(async () => {
   }
 
   &__status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
     padding: 0 var(--space-4) var(--space-4);
+  }
+
+  .badge--kind {
+    background: var(--surface2);
+    color: var(--text2);
   }
 }
 </style>
