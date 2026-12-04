@@ -26,6 +26,9 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
     private static async Task<JsonElement> Json(HttpResponseMessage response) =>
         JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.Clone();
 
+    private static async Task<string?> Code(HttpResponseMessage response) =>
+        (await Json(response)).TryGetProperty("code", out var code) ? code.GetString() : null;
+
     private static async Task<string?> Title(HttpResponseMessage response) =>
         (await Json(response)).TryGetProperty("title", out var title) ? title.GetString() : null;
 
@@ -38,6 +41,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
             "/api/auth/login", new { email = "a@example.com", password = "x" }, withCsrf: false);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("csrf_invalid", await Code(response));
     }
 
     [DatabaseFact]
@@ -48,6 +52,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
             configure: request => request.Headers.Add("Origin", "http://evil.example"));
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal("origin_forbidden", await Code(response));
     }
 
     [DatabaseFact]
@@ -118,6 +123,8 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.Unauthorized, wrongPassword.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, unknownEmail.StatusCode);
         Assert.Equal(await Title(wrongPassword), await Title(unknownEmail));
+        Assert.Equal("invalid_credentials", await Code(wrongPassword));
+        Assert.Equal("invalid_credentials", await Code(unknownEmail));
         Assert.Null(ApiFixture.SetCookieHeader(wrongPassword, "athena_at"));
     }
 
@@ -131,7 +138,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
             email = $"unconfirmed-{s}@example.com",
             password = ApiFixture.GoodPassword,
             username = $"unconfirmed-{s}",
-            displayName = "Unbestätigt",
+            displayName = "Unconfirmed",
             acceptTerms = true,
         });
 
@@ -293,6 +300,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         var response = await fixture.NewClient().PostAsync("/api/auth/refresh");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("no_session", await Code(response));
     }
 
     [DatabaseFact]
@@ -398,7 +406,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         var forgot = await anonymous.PostAsync("/api/auth/forgot-password", new { email = user.Email });
         Assert.Equal(HttpStatusCode.Accepted, forgot.StatusCode);
         var (userId, token) = ApiFixture.ParseLink(
-            fixture.LastMail(user.Email, "Passwort zurücksetzen").TextBody, "passwort-zuruecksetzen");
+            fixture.LastMail(user.Email, "Reset your password").TextBody, "reset-password");
 
         var reset = await anonymous.PostAsync("/api/auth/reset-password",
             new { userId, token, newPassword = "ein-ganz-neues-passwort-42" });
@@ -430,7 +438,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         var anonymous = fixture.NewClient();
         await anonymous.PostAsync("/api/auth/forgot-password", new { email = user.Email });
         var (userId, token) = ApiFixture.ParseLink(
-            fixture.LastMail(user.Email, "Passwort zurücksetzen").TextBody, "passwort-zuruecksetzen");
+            fixture.LastMail(user.Email, "Reset your password").TextBody, "reset-password");
 
         var weak = await anonymous.PostAsync("/api/auth/reset-password", new { userId, token, newPassword = "kurz" });
         var badToken = await anonymous.PostAsync("/api/auth/reset-password",
@@ -460,7 +468,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.OK, (await current.GetAsync("/api/me")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await other.GetAsync("/api/me")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await Login(fixture.NewClient(), user, "ein-ganz-neues-passwort-42")).StatusCode);
-        Assert.NotEmpty(fixture.Emails.Messages.Where(m => m.To == user.Email && m.Subject.Contains("Passwort wurde geändert")));
+        Assert.NotEmpty(fixture.Emails.Messages.Where(m => m.To == user.Email && m.Subject.Contains("password was changed")));
     }
 
     [DatabaseFact]
@@ -490,14 +498,14 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(user.Email, (await Json(await client.GetAsync("/api/me"))).GetProperty("email").GetString());
 
         var (userId, token) = ApiFixture.ParseLink(
-            fixture.LastMail(newEmail, "neue E-Mail-Adresse").TextBody, "email-aendern");
+            fixture.LastMail(newEmail, "confirm your new email").TextBody, "change-email");
         var confirm = await fixture.NewClient().PostAsync("/api/auth/confirm-email-change", new { userId, newEmail, token });
 
         Assert.Equal(HttpStatusCode.NoContent, confirm.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await Login(fixture.NewClient(), user)).StatusCode);
         Assert.Equal(HttpStatusCode.OK,
             (await fixture.NewClient().PostAsync("/api/auth/login", new { email = newEmail, password = user.Password })).StatusCode);
-        Assert.Contains(fixture.Emails.Messages, m => m.To == user.Email && m.Subject.Contains("geändert"));
+        Assert.Contains(fixture.Emails.Messages, m => m.To == user.Email && m.Subject.Contains("email address was changed"));
     }
 
     [DatabaseFact]
@@ -510,7 +518,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
             new { newEmail = other.Email, currentPassword = user.Password });
 
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
-        Assert.DoesNotContain(fixture.Emails.Messages, m => m.To == other.Email && m.Subject.Contains("neue E-Mail-Adresse"));
+        Assert.DoesNotContain(fixture.Emails.Messages, m => m.To == other.Email && m.Subject.Contains("confirm your new email"));
         Assert.Equal(user.Email, (await Json(await client.GetAsync("/api/me"))).GetProperty("email").GetString());
     }
 

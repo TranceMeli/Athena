@@ -18,6 +18,8 @@ public static partial class UsernamePolicy
         "privacy", "terms", "nutzungsbedingungen", "athena", "root", "system", "www", "mail", "static",
         "assets", "media", "public", "collections", "sammlungen", "works", "werke", "me", "null",
         "undefined", "new", "edit", "bestaetigen", "passwort", "password",
+        "forgot-password", "reset-password", "confirm-email", "change-email", "imprint", "profile", "profiles",
+        "artists", "users", "user", "de", "en",
     };
 
     public static string Normalize(string username) => username.Trim().ToLowerInvariant();
@@ -28,24 +30,24 @@ public static partial class UsernamePolicy
     {
         if (string.IsNullOrWhiteSpace(username))
         {
-            return ["Bitte einen Benutzernamen angeben."];
+            return ["Enter a username."];
         }
 
         var normalized = Normalize(username);
 
         if (normalized.Length is < MinLength or > MaxLength)
         {
-            return [$"Der Benutzername muss {MinLength} bis {MaxLength} Zeichen lang sein."];
+            return [$"The username must be {MinLength} to {MaxLength} characters long."];
         }
 
         if (!AllowedPattern().IsMatch(normalized))
         {
-            return ["Erlaubt sind Buchstaben, Ziffern, Unterstrich und Bindestrich."];
+            return ["Use only letters (a-z), digits, underscores and hyphens."];
         }
 
         if (IsReserved(normalized))
         {
-            return ["Dieser Benutzername ist reserviert."];
+            return ["This username is reserved."];
         }
 
         return [];
@@ -56,17 +58,17 @@ public static partial class UsernamePolicy
         var trimmed = displayName?.Trim();
         if (string.IsNullOrEmpty(trimmed))
         {
-            return ["Bitte einen Künstlernamen angeben."];
+            return ["Enter an artist name."];
         }
 
         if (trimmed.Length > DisplayNameMaxLength)
         {
-            return [$"Der Künstlername darf höchstens {DisplayNameMaxLength} Zeichen lang sein."];
+            return [$"The artist name must be at most {DisplayNameMaxLength} characters long."];
         }
 
         if (trimmed.Any(char.IsControl))
         {
-            return ["Der Künstlername enthält ungültige Zeichen."];
+            return ["The artist name contains invalid characters."];
         }
 
         return [];

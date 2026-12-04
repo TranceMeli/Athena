@@ -63,7 +63,7 @@ describe('createApiClient: CSRF', () => {
       }
       if (!rejected) {
         rejected = true
-        throw httpError(400, { title: 'Ungültiges oder fehlendes CSRF-Token.' })
+        throw httpError(400, { title: 'Invalid or missing CSRF token.', code: 'csrf_invalid' })
       }
       return { done: true }
     })
@@ -80,7 +80,7 @@ describe('createApiClient: CSRF', () => {
       if (url === '/api/auth/csrf') {
         return { token: 'T' }
       }
-      throw httpError(400, { errors: { email: ['ungültig'] } })
+      throw httpError(400, { errors: { email: ['invalid'] } })
     })
 
     await expect(api.post('/api/a')).rejects.toMatchObject({ status: 400 })
@@ -151,7 +151,7 @@ describe('createApiClient: automatic session refresh', () => {
       if (url === '/api/auth/csrf') {
         return { token: 'T' }
       }
-      throw httpError(401, { title: 'Anmeldung nicht möglich.' })
+      throw httpError(401, { title: 'Sign-in failed.' })
     })
 
     await expect(api.post('/api/auth/login', { email: 'a', password: 'b' })).rejects.toMatchObject({ status: 401 })
@@ -182,18 +182,18 @@ describe('parseApiError', () => {
   it('extracts field errors from a validation problem', () => {
     const parsed = parseApiError(httpError(400, {
       title: 'One or more validation errors occurred.',
-      errors: { email: ['Ungültig.'], password: ['Zu kurz.', 'Zu einfach.'] }
+      errors: { email: ['Invalid.'], password: ['Too short.', 'Too simple.'] }
     }))
 
     expect(parsed.kind).toBe('validation')
-    expect(parsed.fieldErrors.email).toEqual(['Ungültig.'])
+    expect(parsed.fieldErrors.email).toEqual(['Invalid.'])
     expect(parsed.fieldErrors.password).toHaveLength(2)
   })
 
   it('keeps title and machine-readable code of a problem', () => {
-    const parsed = parseApiError(httpError(403, { title: 'Bitte bestätige zuerst.', code: 'email_not_confirmed' }))
+    const parsed = parseApiError(httpError(403, { title: 'Please confirm first.', code: 'email_not_confirmed' }))
 
-    expect(parsed).toMatchObject({ kind: 'problem', status: 403, title: 'Bitte bestätige zuerst.', code: 'email_not_confirmed' })
+    expect(parsed).toMatchObject({ kind: 'problem', status: 403, title: 'Please confirm first.', code: 'email_not_confirmed' })
   })
 
   it('treats errors without a response as network errors', () => {
@@ -206,7 +206,7 @@ describe('parseApiError', () => {
   })
 
   it('ignores malformed error bodies', () => {
-    const parsed = parseApiError(httpError(400, { errors: { email: 'kein Array', x: [1, 2] } }))
+    const parsed = parseApiError(httpError(400, { errors: { email: 'not an array', x: [1, 2] } }))
 
     expect(parsed.fieldErrors.email).toBeUndefined()
     expect(parsed.fieldErrors.x).toEqual([])
@@ -214,7 +214,7 @@ describe('parseApiError', () => {
 })
 
 describe('safeRedirect', () => {
-  it.each(['/konto', '/konto?tab=sessions', '/'])('allows the local path %s', (target) => {
+  it.each(['/account', '/account?tab=sessions', '/'])('allows the local path %s', (target) => {
     expect(safeRedirect(target, '/fallback')).toBe(target)
   })
 
@@ -231,7 +231,7 @@ describe('safeRedirect', () => {
   })
 
   it('rejects non-string values such as repeated query parameters', () => {
-    expect(safeRedirect(['/konto', '/x'], '/fallback')).toBe('/fallback')
+    expect(safeRedirect(['/account', '/x'], '/fallback')).toBe('/fallback')
     expect(safeRedirect(null, '/fallback')).toBe('/fallback')
     expect(safeRedirect(undefined)).toBe('/')
   })

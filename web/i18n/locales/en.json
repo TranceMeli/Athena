@@ -1,0 +1,147 @@
+{
+  "app": {
+    "name": "ATHENA",
+    "tagline": "Platform for creative portfolios"
+  },
+  "nav": {
+    "discover": "Discover",
+    "account": "Account",
+    "login": "Sign in",
+    "register": "Register",
+    "logout": "Sign out",
+    "main": "Main navigation",
+    "skip": "Skip to content"
+  },
+  "theme": {
+    "toggle": "Toggle color mode",
+    "dark": "Dark",
+    "light": "Light"
+  },
+  "home": {
+    "title": "Welcome to ATHENA",
+    "intro": "A platform where creatives present their work, organize it and talk to their visitors.",
+    "phase": "Phase 1: Account and sign-in"
+  },
+  "status": {
+    "title": "System status",
+    "loading": "Checking connection …",
+    "apiDown": "The API is not reachable.",
+    "api": "API",
+    "database": "Database",
+    "version": "Version",
+    "ok": "OK",
+    "unreachable": "unreachable",
+    "degraded": "degraded"
+  },
+  "errors": {
+    "network": "No connection to the server. Please check your internet connection and try again.",
+    "validation": "Please check your input.",
+    "server": "A server error occurred. Please try again later.",
+    "rateLimit": "Too many attempts in a short time. Please wait a minute and try again.",
+    "generic": "That didn't work. Please try again."
+  },
+  "fields": {
+    "email": "Email address",
+    "password": "Password",
+    "newPassword": "New password",
+    "currentPassword": "Current password",
+    "newEmail": "New email address",
+    "displayName": "Artist name",
+    "username": "Username",
+    "passwordHint": "At least 12 characters.",
+    "usernameHint": "3 to 30 characters: letters, digits, underscore, hyphen. Becomes part of your profile address."
+  },
+  "auth": {
+    "title": "Welcome to ATHENA",
+    "subtitle": "Show your work, organize it and start conversations with visitors.",
+    "login": {
+      "title": "Sign in",
+      "submit": "Sign in",
+      "pending": "Signing in …",
+      "forgot": "Forgot your password?",
+      "notConfirmed": "Please confirm your email address first. We sent you a link.",
+      "resend": "Resend confirmation email",
+      "resent": "If an unconfirmed account exists for this address, we have sent the email again."
+    },
+    "register": {
+      "title": "Create account",
+      "submit": "Register",
+      "pending": "Registering …",
+      "terms": "I accept the {terms} and have read the {privacy}.",
+      "termsLink": "terms of use",
+      "privacyLink": "privacy policy",
+      "doneTitle": "Almost done",
+      "done": "We sent an email to {email}. Please open the link in it to confirm your account. Then you can sign in.",
+      "doneHint": "No email? Check your spam folder or have it sent again."
+    },
+    "forgot": {
+      "title": "Forgot your password",
+      "intro": "Enter your email address. If a confirmed account exists for it, we will send you a link to reset your password.",
+      "submit": "Send link",
+      "pending": "Sending …",
+      "done": "If an account with this address exists, we have sent you an email."
+    },
+    "reset": {
+      "title": "Set a new password",
+      "submit": "Save password",
+      "pending": "Saving …",
+      "done": "Your password has been changed. All devices were signed out, you can now sign in again.",
+      "invalidLink": "The link is invalid or has expired. Please request a new one.",
+      "requestNew": "Request a new link"
+    },
+    "confirm": {
+      "title": "Confirm email address",
+      "working": "Confirming your email address …",
+      "done": "Your email address is confirmed. You can now sign in.",
+      "failed": "The confirmation link is invalid or has expired. You can request a new one below.",
+      "resendTitle": "Request a new link",
+      "resend": "Send link"
+    },
+    "emailChange": {
+      "title": "Confirm new email address",
+      "working": "Confirming your new email address …",
+      "done": "Your email address has been changed. From now on, sign in with the new address.",
+      "failed": "The link is invalid or has expired. Please start the change again in your account."
+    },
+    "toLogin": "Go to sign in"
+  },
+  "account": {
+    "title": "My account",
+    "signedInAs": "Signed in as {name}",
+    "logout": "Sign out",
+    "email": {
+      "title": "Change email address",
+      "intro": "Current: {email}. We send a confirmation link to the new address, the change only takes effect after that.",
+      "submit": "Request change",
+      "pending": "Sending …",
+      "done": "We sent a link to the new address. The change takes effect once you confirm it."
+    },
+    "password": {
+      "title": "Change password",
+      "intro": "After the change, all other devices are signed out.",
+      "submit": "Change password",
+      "pending": "Saving …",
+      "done": "Your password has been changed. All other devices were signed out."
+    },
+    "sessions": {
+      "title": "Active sessions",
+      "intro": "These devices are currently signed in to ATHENA.",
+      "current": "This device",
+      "device": "{browser} on {os}",
+      "deviceBrowserOnly": "{browser}",
+      "unknownDevice": "Unknown device",
+      "lastUsed": "Last active: {date}",
+      "started": "Signed in since: {date}",
+      "revoke": "Sign out",
+      "revokeLabel": "End session on {device}",
+      "revokeAll": "Sign out on all devices",
+      "empty": "No active sessions.",
+      "loadFailed": "Sessions could not be loaded."
+    }
+  },
+  "legal": {
+    "terms": "Terms of use",
+    "privacy": "Privacy policy",
+    "placeholder": "This text will be added before the platform launches."
+  }
+}

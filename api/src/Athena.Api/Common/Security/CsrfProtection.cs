@@ -1,4 +1,5 @@
 using Athena.Api.Common.Configuration;
+using Athena.Api.Common.Contracts;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.Extensions.Options;
 
@@ -63,8 +64,8 @@ public sealed class CsrfProtectionMiddleware(
             var origin = context.Request.Headers.Origin.ToString();
             if (origin.Length > 0 && !IsAllowedOrigin(origin))
             {
-                logger.LogWarning("Anfrage mit nicht erlaubtem Origin {Origin} abgelehnt", origin);
-                await Reject(context, StatusCodes.Status403Forbidden, "Ungültiger Origin.");
+                logger.LogWarning("Request with disallowed origin {Origin} rejected", origin);
+                await Reject(context, StatusCodes.Status403Forbidden, "Invalid origin.", ProblemCodes.OriginForbidden);
                 return;
             }
 
@@ -74,7 +75,7 @@ public sealed class CsrfProtectionMiddleware(
             }
             catch (AntiforgeryValidationException)
             {
-                await Reject(context, StatusCodes.Status400BadRequest, "Ungültiges oder fehlendes CSRF-Token.");
+                await Reject(context, StatusCodes.Status400BadRequest, "Invalid or missing CSRF token.", ProblemCodes.CsrfInvalid);
                 return;
             }
         }
@@ -90,9 +91,9 @@ public sealed class CsrfProtectionMiddleware(
             || athena.AllowedOrigins.Any(o => string.Equals(o.TrimEnd('/'), normalized, StringComparison.OrdinalIgnoreCase));
     }
 
-    private static async Task Reject(HttpContext context, int statusCode, string title)
+    private static async Task Reject(HttpContext context, int statusCode, string title, string code)
     {
         context.Response.StatusCode = statusCode;
-        await Results.Problem(title: title, statusCode: statusCode).ExecuteAsync(context);
+        await ProblemCodes.Problem(title, statusCode, code).ExecuteAsync(context);
     }
 }

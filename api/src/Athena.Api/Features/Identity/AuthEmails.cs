@@ -2,80 +2,83 @@ using Athena.Api.Common.Email;
 
 namespace Athena.Api.Features.Identity;
 
-/// <summary>Texte der Systemmails. Bleiben bewusst einfach (reiner Text).</summary>
+/// <summary>
+/// Texts of the system emails (plain text, English). Further languages can be added later by selecting
+/// the template by the recipient's language.
+/// </summary>
 public static class AuthEmails
 {
     public static EmailMessage ConfirmEmail(string to, string? displayName, string link) => new(
         to,
-        "Bitte bestätige deine E-Mail-Adresse",
+        "Please confirm your email address",
         $"""
-        {(string.IsNullOrWhiteSpace(displayName) ? "Hallo," : $"Hallo {displayName},")}
+        {(string.IsNullOrWhiteSpace(displayName) ? "Hello," : $"Hello {displayName},")}
 
-        willkommen bei ATHENA. Bitte bestätige deine E-Mail-Adresse über diesen Link:
+        Welcome to ATHENA. Please confirm your email address using this link:
 
         {link}
 
-        Der Link ist 24 Stunden gültig. Wenn du dich nicht registriert hast, kannst du diese Nachricht ignorieren.
+        The link is valid for 24 hours. If you did not register, you can ignore this message.
         """);
 
     public static EmailMessage ResetPassword(string to, string link) => new(
         to,
-        "Passwort zurücksetzen",
+        "Reset your password",
         $"""
-        Hallo,
+        Hello,
 
-        du hast ein neues Passwort für ATHENA angefordert. Über diesen Link kannst du es festlegen:
+        You requested a new password for ATHENA. You can set it using this link:
 
         {link}
 
-        Der Link ist 24 Stunden gültig und kann nur einmal verwendet werden. Wenn du das nicht warst,
-        kannst du diese Nachricht ignorieren, dein Passwort bleibt unverändert.
+        The link is valid for 24 hours and can only be used once. If this wasn't you,
+        you can ignore this message and your password will stay the same.
         """);
 
     public static EmailMessage PasswordChanged(string to) => new(
         to,
-        "Dein Passwort wurde geändert",
+        "Your password was changed",
         """
-        Hallo,
+        Hello,
 
-        das Passwort deines ATHENA-Kontos wurde soeben geändert. Alle anderen Geräte wurden abgemeldet.
+        The password of your ATHENA account was just changed. All other devices were signed out.
 
-        Warst du das nicht, setze dein Passwort bitte sofort über „Passwort vergessen" zurück.
+        If this wasn't you, reset your password immediately using "Forgot your password?".
         """);
 
     public static EmailMessage ConfirmNewEmail(string to, string link) => new(
         to,
-        "Bitte bestätige deine neue E-Mail-Adresse",
+        "Please confirm your new email address",
         $"""
-        Hallo,
+        Hello,
 
-        für dein ATHENA-Konto wurde diese E-Mail-Adresse als neue Adresse angegeben. Bitte bestätige sie über diesen Link:
+        This email address was entered as the new address for an ATHENA account. Please confirm it using this link:
 
         {link}
 
-        Der Link ist 24 Stunden gültig. Wenn du das nicht warst, kannst du diese Nachricht ignorieren.
+        The link is valid for 24 hours. If this wasn't you, you can ignore this message.
         """);
 
     public static EmailMessage EmailChanged(string toOldAddress, string newAddress) => new(
         toOldAddress,
-        "Deine E-Mail-Adresse wurde geändert",
+        "Your email address was changed",
         $"""
-        Hallo,
+        Hello,
 
-        die E-Mail-Adresse deines ATHENA-Kontos wurde auf {newAddress} geändert.
+        The email address of your ATHENA account was changed to {newAddress}.
 
-        Warst du das nicht, setze dein Passwort bitte sofort zurück und wende dich an den Support.
+        If this wasn't you, reset your password immediately and contact support.
         """);
 
     public static EmailMessage AlreadyRegistered(string to) => new(
         to,
-        "Registrierung bei ATHENA",
+        "Your ATHENA registration",
         """
-        Hallo,
+        Hello,
 
-        für diese E-Mail-Adresse gibt es bereits ein Konto bei ATHENA. Du kannst dich direkt anmelden
-        oder dein Passwort zurücksetzen, falls du es vergessen hast.
+        An ATHENA account already exists for this email address. You can sign in directly,
+        or reset your password if you have forgotten it.
 
-        Wenn du dich nicht registrieren wolltest, kannst du diese Nachricht ignorieren.
+        If you did not try to register, you can ignore this message.
         """);
 }

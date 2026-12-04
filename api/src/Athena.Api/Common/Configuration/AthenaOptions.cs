@@ -77,7 +77,7 @@ public sealed class AthenaOptionsValidator(string environmentName) : IValidateOp
         }
         else if (isProduction && auth.SigningKey.Contains(DevKeyMarker, StringComparison.OrdinalIgnoreCase))
         {
-            failures.Add("In Produktion darf der Entwicklungs-Signierschluessel nicht verwendet werden.");
+            failures.Add("The development signing key must not be used in production.");
         }
 
         if (isProduction && !auth.CookieSecure)
@@ -87,22 +87,22 @@ public sealed class AthenaOptionsValidator(string environmentName) : IValidateOp
 
         if (auth.AccessTokenMinutes is < 1 or > 60)
         {
-            failures.Add("Athena:Auth:AccessTokenMinutes muss zwischen 1 und 60 liegen.");
+            failures.Add("Athena:Auth:AccessTokenMinutes must be between 1 and 60.");
         }
 
         if (auth.RefreshTokenDays is < 1 or > 90)
         {
-            failures.Add("Athena:Auth:RefreshTokenDays muss zwischen 1 und 90 liegen.");
+            failures.Add("Athena:Auth:RefreshTokenDays must be between 1 and 90.");
         }
 
         if (auth.AbsoluteSessionDays < auth.RefreshTokenDays || auth.AbsoluteSessionDays > 365)
         {
-            failures.Add("Athena:Auth:AbsoluteSessionDays muss mindestens RefreshTokenDays und höchstens 365 sein.");
+            failures.Add("Athena:Auth:AbsoluteSessionDays must be at least RefreshTokenDays and at most 365.");
         }
 
         if (auth.RefreshGraceSeconds is < 0 or > 60)
         {
-            failures.Add("Athena:Auth:RefreshGraceSeconds muss zwischen 0 und 60 liegen.");
+            failures.Add("Athena:Auth:RefreshGraceSeconds must be between 0 and 60.");
         }
 
         foreach (var allowed in options.AllowedOrigins)
@@ -110,7 +110,7 @@ public sealed class AthenaOptionsValidator(string environmentName) : IValidateOp
             if (!Uri.TryCreate(allowed, UriKind.Absolute, out var uri)
                 || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
             {
-                failures.Add($"Athena:AllowedOrigins enthält keine gültige http(s)-Adresse: {allowed}");
+                failures.Add($"Athena:AllowedOrigins contains an invalid http(s) address: {allowed}");
             }
             else if (isProduction && uri.Scheme != Uri.UriSchemeHttps)
             {
@@ -120,17 +120,17 @@ public sealed class AthenaOptionsValidator(string environmentName) : IValidateOp
 
         if (string.IsNullOrWhiteSpace(auth.Issuer) || string.IsNullOrWhiteSpace(auth.Audience))
         {
-            failures.Add("Athena:Auth:Issuer und Athena:Auth:Audience duerfen nicht leer sein.");
+            failures.Add("Athena:Auth:Issuer and Athena:Auth:Audience must not be empty.");
         }
 
         if (string.IsNullOrWhiteSpace(options.Mail.From) || !options.Mail.From.Contains('@'))
         {
-            failures.Add("Athena:Mail:From (MAIL_FROM) muss eine E-Mail-Adresse sein.");
+            failures.Add("Athena:Mail:From (MAIL_FROM) must be an email address.");
         }
 
         if (options.RateLimits.AuthPerMinute is < 1 or > 100_000)
         {
-            failures.Add("Athena:RateLimits:AuthPerMinute muss zwischen 1 und 100000 liegen.");
+            failures.Add("Athena:RateLimits:AuthPerMinute must be between 1 and 100000.");
         }
 
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);

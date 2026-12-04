@@ -149,8 +149,8 @@ export function createApiClient(deps: ApiClientDeps): ApiClient {
   }
 
   function isStaleCsrf(error: unknown): boolean {
-    const title = bodyOf(error).title
-    return statusOf(error) === 400 && typeof title === 'string' && title.includes('CSRF')
+    // Stabiler Code der API, nie der (sprachabhaengige) Titel.
+    return statusOf(error) === 400 && bodyOf(error).code === 'csrf_invalid'
   }
 
   async function send(method: string, url: string, body: unknown, allowRetry: boolean): Promise<unknown> {

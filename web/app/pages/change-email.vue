@@ -57,7 +57,7 @@ onMounted(async () => {
     <NuxtLink
       v-if="state !== 'working'"
       class="btn btn--primary"
-      :to="auth.user.value ? '/konto' : '/anmelden'"
+      :to="auth.user.value ? '/account' : '/login'"
     >
       {{ auth.user.value ? $t('nav.account') : $t('auth.toLogin') }}
     </NuxtLink>

@@ -103,7 +103,7 @@ public static class IdentityFeature
                 var sessionId = context.Principal?.GetSessionId();
                 if (userId is null || sessionId is null)
                 {
-                    context.Fail("Token ohne Benutzer oder Sitzung.");
+                    context.Fail("Token without user or session.");
                     return;
                 }
 
@@ -111,7 +111,7 @@ public static class IdentityFeature
                 if (!await sessions.IsSessionActiveAsync(
                         userId.Value, sessionId.Value, context.HttpContext.RequestAborted))
                 {
-                    context.Fail("Sitzung widerrufen.");
+                    context.Fail("Session revoked.");
                 }
             },
         };

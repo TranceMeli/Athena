@@ -76,7 +76,7 @@ public sealed class SessionService(
             if (now - token.UsedAt.Value > grace)
             {
                 logger.LogWarning(
-                    "Wiederverwendetes Refresh Token erkannt: Sitzung {SessionId} von Benutzer {UserId} wird widerrufen",
+                    "Reused refresh token detected: session {SessionId} of user {UserId} is being revoked",
                     token.FamilyId, token.UserId);
                 await RevokeSessionAsync(token.UserId, token.FamilyId, cancellationToken);
                 return new RotationResult(RotationStatus.ReuseDetected);

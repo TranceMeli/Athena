@@ -13,7 +13,7 @@ namespace Athena.Api.Features.Identity;
 
 public static class AuthEndpoints
 {
-    private const string UsernameTakenMessage = "Dieser Benutzername ist bereits vergeben.";
+    private const string UsernameTakenMessage = "This username is already taken.";
 
     public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder app)
     {
@@ -101,8 +101,8 @@ public static class AuthEndpoints
         if (!roleResult.Succeeded)
         {
             await transaction.RollbackAsync(cancellationToken);
-            logger.LogError("Rolle {Role} konnte nicht zugewiesen werden: {Errors}", Roles.User, roleResult.Errors);
-            return Results.Problem(title: "Die Registrierung ist fehlgeschlagen.", statusCode: StatusCodes.Status500InternalServerError);
+            logger.LogError("Could not assign role {Role}: {Errors}", Roles.User, roleResult.Errors);
+            return ProblemCodes.Problem("Registration failed.", StatusCodes.Status500InternalServerError, ProblemCodes.RegistrationFailed);
         }
 
         var outcome = await profiles.CreateAsync(user.Id, request.Username!, displayName, cancellationToken);
@@ -166,7 +166,7 @@ public static class AuthEndpoints
         {
             return Results.ValidationProblem(new Dictionary<string, string[]>
             {
-                ["email"] = ["Bitte eine gültige E-Mail-Adresse angeben."],
+                ["email"] = ["Enter a valid email address."],
             });
         }
 
@@ -192,7 +192,7 @@ public static class AuthEndpoints
     {
         var token = await users.GenerateEmailConfirmationTokenAsync(user);
         var encoded = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
-        var link = $"{options.PublicOrigin.TrimEnd('/')}/bestaetigen?userId={user.Id}&token={encoded}";
+        var link = $"{options.PublicOrigin.TrimEnd('/')}/confirm-email?userId={user.Id}&token={encoded}";
 
         await TrySendAsync(mail, AuthEmails.ConfirmEmail(user.Email!, displayName, link), logger, cancellationToken);
     }
@@ -207,12 +207,13 @@ public static class AuthEndpoints
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger.LogError(ex, "E-Mail an {To} konnte nicht gesendet werden", message.To);
+            logger.LogError(ex, "Could not send email to {To}", message.To);
         }
     }
 
     internal static IResult InvalidLink() =>
-        Results.Problem(
-            title: "Der Bestätigungslink ist ungültig oder abgelaufen.",
-            statusCode: StatusCodes.Status400BadRequest);
+        ProblemCodes.Problem(
+            "The link is invalid or has expired.",
+            StatusCodes.Status400BadRequest,
+            ProblemCodes.InvalidLink);
 }

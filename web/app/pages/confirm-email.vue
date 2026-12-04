@@ -52,7 +52,7 @@ async function onResend() {
       </AlertMessage>
       <NuxtLink
         class="btn btn--primary"
-        to="/anmelden"
+        to="/login"
       >
         {{ $t('auth.toLogin') }}
       </NuxtLink>

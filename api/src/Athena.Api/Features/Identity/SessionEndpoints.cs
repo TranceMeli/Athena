@@ -69,10 +69,10 @@ public static class SessionEndpoints
 
         if (!user.EmailConfirmed)
         {
-            return Results.Problem(
-                title: "Bitte bestätige zuerst deine E-Mail-Adresse.",
-                statusCode: StatusCodes.Status403Forbidden,
-                extensions: new Dictionary<string, object?> { ["code"] = "email_not_confirmed" });
+            return ProblemCodes.Problem(
+                "Please confirm your email address first.",
+                StatusCodes.Status403Forbidden,
+                ProblemCodes.EmailNotConfirmed);
         }
 
         var issued = await sessions.StartAsync(user, http.Request.Headers.UserAgent.ToString(), cancellationToken);
@@ -208,10 +208,11 @@ public static class SessionEndpoints
     }
 
     private static IResult InvalidCredentials() =>
-        Results.Problem(
-            title: "Anmeldung nicht möglich. Prüfe E-Mail und Passwort.",
-            statusCode: StatusCodes.Status401Unauthorized);
+        ProblemCodes.Problem(
+            "Sign-in failed. Check your email and password.",
+            StatusCodes.Status401Unauthorized,
+            ProblemCodes.InvalidCredentials);
 
     private static IResult NoSession() =>
-        Results.Problem(title: "Keine gültige Sitzung.", statusCode: StatusCodes.Status401Unauthorized);
+        ProblemCodes.Problem("No valid session.", StatusCodes.Status401Unauthorized, ProblemCodes.NoSession);
 }

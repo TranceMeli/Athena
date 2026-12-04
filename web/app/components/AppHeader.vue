@@ -35,7 +35,7 @@ async function onLogout() {
         <template v-if="user">
           <NuxtLink
             class="btn btn--outline"
-            to="/konto"
+            to="/account"
           >
             {{ user.profile?.displayName ?? $t('nav.account') }}
           </NuxtLink>
@@ -50,13 +50,13 @@ async function onLogout() {
         <template v-else>
           <NuxtLink
             class="btn btn--outline"
-            to="/anmelden"
+            to="/login"
           >
             {{ $t('nav.login') }}
           </NuxtLink>
           <NuxtLink
             class="btn btn--primary"
-            to="/anmelden#registrieren"
+            to="/login#register"
           >
             {{ $t('nav.register') }}
           </NuxtLink>

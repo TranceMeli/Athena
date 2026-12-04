@@ -101,7 +101,7 @@ ein Entwicklungs-Signierschlüssel).
 
 ## Konventionen
 
-- Code, Tabellen und Endpunkte auf Englisch, Oberfläche auf Deutsch (Texte in `web/i18n/locales/de.json`).
+- Code, Tabellen, Endpunkte, Oberfläche, API-Meldungen und Systemmails sind Englisch (Oberflächentexte in `web/i18n/locales/en.json`). Weitere Sprachen sind vorbereitet, siehe `docs/bauphasen.md`, Abschnitt 7. Kommentare im Code und die Doku sind teils noch Deutsch.
 - Farben ausschließlich über Tokens (`web/app/assets/styles/tokens.css`), Stylelint verbietet Hex-Werte in Komponenten.
 - Öffentliche Seiten per SSR, `/studio/**` und `/konto/**` als SPA.
 - Feature-Module in `api/src/Athena.Api/Features/*` dürfen sich nicht gegenseitig referenzieren (Architekturtest).

@@ -46,7 +46,7 @@ async function onSubmit() {
       </AlertMessage>
       <NuxtLink
         class="btn btn--outline"
-        to="/passwort-vergessen"
+        to="/forgot-password"
       >
         {{ $t('auth.reset.requestNew') }}
       </NuxtLink>
@@ -100,7 +100,7 @@ async function onSubmit() {
     <NuxtLink
       v-if="done"
       class="btn btn--primary"
-      to="/anmelden"
+      to="/login"
     >
       {{ $t('auth.toLogin') }}
     </NuxtLink>

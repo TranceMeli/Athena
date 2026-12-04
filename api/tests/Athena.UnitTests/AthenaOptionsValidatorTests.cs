@@ -55,7 +55,7 @@ public class AthenaOptionsValidatorTests
         var result = new AthenaOptionsValidator("Production").Validate(null, options);
 
         Assert.True(result.Failed);
-        Assert.Contains(result.Failures!, f => f.Contains("Entwicklungs-Signierschluessel"));
+        Assert.Contains(result.Failures!, f => f.Contains("development signing key"));
     }
 
     [Fact]

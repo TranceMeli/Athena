@@ -46,11 +46,11 @@ public partial class RegistrationTests(ApiFixture fixture) : IClassFixture<ApiFi
     private static (Guid UserId, string Token) ParseLink(string mailBody)
     {
         var match = ConfirmLink().Match(mailBody);
-        Assert.True(match.Success, "Kein Bestätigungslink in der Mail gefunden.");
+        Assert.True(match.Success, "No confirmation link found in the mail.");
         return (Guid.Parse(match.Groups["id"].Value), match.Groups["token"].Value);
     }
 
-    [GeneratedRegex(@"bestaetigen\?userId=(?<id>[0-9a-f-]{36})&token=(?<token>[A-Za-z0-9_-]+)")]
+    [GeneratedRegex(@"confirm-email\?userId=(?<id>[0-9a-f-]{36})&token=(?<token>[A-Za-z0-9_-]+)")]
     private static partial Regex ConfirmLink();
 
     [DatabaseFact]
@@ -63,8 +63,8 @@ public partial class RegistrationTests(ApiFixture fixture) : IClassFixture<ApiFi
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
 
         var mail = Assert.Single(fixture.Emails.Messages, m => m.To == $"user-{s}@example.com");
-        Assert.Contains("bestätige", mail.Subject);
-        Assert.Contains("http://localhost:8080/bestaetigen?userId=", mail.TextBody);
+        Assert.Contains("confirm your email", mail.Subject);
+        Assert.Contains("http://localhost:8080/confirm-email?userId=", mail.TextBody);
 
         await InScope(async (db, users) =>
         {
@@ -127,7 +127,7 @@ public partial class RegistrationTests(ApiFixture fixture) : IClassFixture<ApiFi
         var response = await Register(Request(Unique(), email: email));
 
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
-        Assert.Contains(fixture.Emails.Messages, m => m.To == email && m.Subject.Contains("Registrierung"));
+        Assert.Contains(fixture.Emails.Messages, m => m.To == email && m.Subject.Contains("registration"));
         await InScope(async (db, _) =>
         {
             Assert.Equal(1, await db.Users.CountAsync(u => u.Email == email));
@@ -250,5 +250,5 @@ internal static class EmailTestExtensions
 {
     /// <summary>Die (letzte) Bestätigungsmail für user-{suffix}@example.com.</summary>
     public static Athena.Api.Common.Email.EmailMessage Single(this CapturingEmailSender sender, string suffix) =>
-        sender.Messages.Last(m => m.To == $"user-{suffix}@example.com" && m.Subject.Contains("bestätige"));
+        sender.Messages.Last(m => m.To == $"user-{suffix}@example.com" && m.Subject.Contains("confirm your email"));
 }

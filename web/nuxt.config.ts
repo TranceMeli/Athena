@@ -19,15 +19,19 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      htmlAttrs: { lang: 'de' },
+      htmlAttrs: { lang: 'en' },
       script: [{ innerHTML: themeBootScript, tagPosition: 'head' }]
     }
   },
 
   i18n: {
-    defaultLocale: 'de',
-    strategy: 'no_prefix',
-    locales: [{ code: 'de', language: 'de-DE', name: 'Deutsch', file: 'de.json' }]
+    defaultLocale: 'en',
+    // Englisch ist Standard ohne Praefix (/login). Weitere Sprachen kommen spaeter als Praefix dazu (z. B. /de/login),
+    // die englischen Adressen bleiben dann unveraendert.
+    strategy: 'prefix_except_default',
+    // Kein Sprach-Cookie: die Sprache steckt in der Adresse (Datenschutz: kein zusaetzliches Cookie).
+    detectBrowserLanguage: false,
+    locales: [{ code: 'en', language: 'en', name: 'English', file: 'en.json' }]
   },
 
   runtimeConfig: {
@@ -39,8 +43,8 @@ export default defineNuxtConfig({
   routeRules: {
     '/studio': { ssr: false },
     '/studio/**': { ssr: false },
-    '/konto': { ssr: false },
-    '/konto/**': { ssr: false }
+    '/account': { ssr: false },
+    '/account/**': { ssr: false }
   },
 
   nitro: {

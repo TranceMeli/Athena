@@ -41,7 +41,7 @@ try
     if (string.IsNullOrWhiteSpace(connectionString))
     {
         throw new InvalidOperationException(
-            "Die Datenbankverbindung fehlt. Setze DB_CONNECTION (siehe deploy/.env.example) oder ConnectionStrings:Default.");
+            "The database connection is missing. Set DB_CONNECTION (see deploy/.env.example) or ConnectionStrings:Default.");
     }
 
     builder.Services.AddSingleton(TimeProvider.System);
@@ -89,7 +89,7 @@ try
 }
 catch (Exception ex) when (ex is not HostAbortedException)
 {
-    Log.Fatal(ex, "ATHENA konnte nicht gestartet werden");
+    Log.Fatal(ex, "ATHENA failed to start");
     return 1;
 }
 finally

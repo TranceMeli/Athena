@@ -40,7 +40,7 @@ public static class AccountEndpoints
         {
             return Results.ValidationProblem(new Dictionary<string, string[]>
             {
-                ["email"] = ["Bitte eine gültige E-Mail-Adresse angeben."],
+                ["email"] = ["Enter a valid email address."],
             });
         }
 
@@ -49,7 +49,7 @@ public static class AccountEndpoints
         {
             var token = await users.GeneratePasswordResetTokenAsync(user);
             var link = AuthLinks.Create(
-                options.Value.PublicOrigin, "passwort-zuruecksetzen",
+                options.Value.PublicOrigin, "reset-password",
                 ("userId", user.Id.ToString()), ("token", AuthLinks.EncodeToken(token)));
 
             await AuthEndpoints.TrySendAsync(
@@ -118,7 +118,7 @@ public static class AccountEndpoints
             return Results.ValidationProblem(new Dictionary<string, string[]>
             {
                 [passwordErrors.Length > 0 ? "newPassword" : "currentPassword"] =
-                    passwordErrors.Length > 0 ? passwordErrors : ["Bitte das aktuelle Passwort angeben."],
+                    passwordErrors.Length > 0 ? passwordErrors : ["Enter your current password."],
             });
         }
 
@@ -166,7 +166,7 @@ public static class AccountEndpoints
         {
             return Results.ValidationProblem(new Dictionary<string, string[]>
             {
-                ["newEmail"] = ["Bitte eine gültige E-Mail-Adresse angeben."],
+                ["newEmail"] = ["Enter a valid email address."],
             });
         }
 
@@ -174,7 +174,7 @@ public static class AccountEndpoints
         {
             return Results.ValidationProblem(new Dictionary<string, string[]>
             {
-                ["currentPassword"] = ["Bitte das aktuelle Passwort angeben."],
+                ["currentPassword"] = ["Enter your current password."],
             });
         }
 
@@ -193,7 +193,7 @@ public static class AccountEndpoints
         {
             return Results.ValidationProblem(new Dictionary<string, string[]>
             {
-                ["newEmail"] = ["Das ist bereits deine aktuelle E-Mail-Adresse."],
+                ["newEmail"] = ["This is already your current email address."],
             });
         }
 
@@ -206,7 +206,7 @@ public static class AccountEndpoints
 
         var token = await users.GenerateChangeEmailTokenAsync(user, newEmail!);
         var link = AuthLinks.Create(
-            options.Value.PublicOrigin, "email-aendern",
+            options.Value.PublicOrigin, "change-email",
             ("userId", user.Id.ToString()), ("newEmail", newEmail!), ("token", AuthLinks.EncodeToken(token)));
 
         await AuthEndpoints.TrySendAsync(mail, AuthEmails.ConfirmNewEmail(newEmail!, link), logger, cancellationToken);
@@ -269,6 +269,6 @@ public static class AccountEndpoints
     private static IResult WrongCurrentPassword() =>
         Results.ValidationProblem(new Dictionary<string, string[]>
         {
-            ["currentPassword"] = ["Das aktuelle Passwort ist falsch."],
+            ["currentPassword"] = ["Your current password is incorrect."],
         });
 }

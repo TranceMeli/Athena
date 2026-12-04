@@ -12,13 +12,15 @@ Datenschutzaufgaben sind **fett** markiert und in Abschnitt 2 erklärt.
 |---|---|---|
 | 0 Fundament | Repo, API-Gerüst, Nuxt, Tokens, CI, lokale Umgebung | erledigt |
 | 1 Identity | Registrierung, E-Mail-Bestätigung, Login (JWT-Cookies), CSRF, Refresh-Rotation, Sitzungen, Passwort und E-Mail ändern, Rollen, Frontend | erledigt |
-| 2 Profil | Profil bearbeiten (Banner, Bild, Bio, Links), Disziplinen, öffentliche Profilseite per SSR. **Footer mit Pflichtlinks und Impressum-Platzhalter, Cookie „i18n_redirected" abschalten, Verarbeitungsverzeichnis beginnen, Passwort-Hash-Iterationen prüfen** | nächste |
+| 1.8 Nur Englisch | Oberfläche, API-Meldungen und Systemmails auf Englisch, englische Adressen (`/login`, `/account`, `/forgot-password` …), stabile Fehlercodes statt Texten, kein Sprach-Cookie. Weitere Sprachen später (Abschnitt 7) | erledigt |
+| 2 Profil | Profil bearbeiten (Banner, Bild, Bio, Links), Disziplinen, öffentliche Profilseite per SSR. **Footer mit Pflichtlinks und Imprint-Platzhalter (`/imprint`), Verarbeitungsverzeichnis beginnen, Passwort-Hash-Iterationen prüfen** | nächste |
 | 3 Werke und Medien | Werke, Upload (erst Bild, dann Audio), Metadaten, Sichtbarkeit, Veröffentlichungsdatum, Freundes-Link. **EXIF- und GPS-Daten aus Uploads entfernen, Medienspeicher als Auftragsverarbeiter erfassen** | geplant |
 | 4 Sammlungen | Sammlungen, Reihenfolge, Featured Works, Freundes-Link für Sammlungen. **Standard-Ablauf für Freundes-Links festlegen** | geplant |
 | 5 Kommentare | Profil- und Werkkommentare, Antworten, Moderation, Melden. **Keine IP-Speicherung, Anonymisierung bei Kontolöschung, Meldeverfahren** | geplant |
 | 6 Studio-Abschluss | Dashboard, Konto löschen, Datenexport. **Löschkonzept mit automatischen Aufräumjobs, Auskunft und Export, MFA für Admin-Konten, Protokoll sicherheitsrelevanter Ereignisse** | geplant |
 | 7 Entdecken | Suche, Filter, neue Werke. **Keine Tracker, keine personalisierte Auswertung** | geplant |
 | 8 Deployment-Bereitschaft | Produktionskonfiguration, Backups, Monitoring, Audits. **TLS, AVV, finale Rechtstexte, Consent-Entscheidung, Wiederherstellungstest, Incident-Prozess, Sicherheitsprüfung, Datenschutz-Folgenabschätzung prüfen** | geplant |
+| später: weitere Sprachen | Deutsche Fassung (Umschalter, `/de/...`, Mailvorlagen pro Sprache, Rechtstexte), siehe Abschnitt 7 | offen |
 
 ## 2. Datenschutz-Querschnitt
 
@@ -75,7 +77,7 @@ Heutige Zugriffe auf das Endgerät (alle technisch notwendig oder vom Nutzer gew
 | `athena_csrf` | Cookie, HttpOnly | Schutz vor CSRF | notwendig |
 | `athena-theme` | localStorage | gewählter Farbmodus | vom Nutzer gewünschte Funktion |
 | `athena-session-hint` | localStorage | „war angemeldet" (spart Anfragen) | notwendig, enthält kein Geheimnis |
-| `i18n_redirected` | Cookie | Sprachwahl des i18n-Moduls | **nicht nötig**, solange es nur Deutsch gibt: **abschalten** (Phase 2) |
+| `i18n_redirected` | Cookie | Sprachwahl des i18n-Moduls | **entfernt** (Phase 1.8): keine Spracherkennung per Cookie, die Sprache soll künftig in der Adresse stehen |
 
 Weitere Punkte:
 
@@ -115,7 +117,7 @@ Weitere Punkte:
 
 | Anforderung | Status | Plan |
 |---|---|---|
-| Impressum (§ 5 DDG) | offen | Seite `/impressum` anlegen, **Footer mit Links zu Impressum, Datenschutz und Nutzungsbedingungen auf jeder Seite** (Phase 2). Inhalt nach Klärung des Betreibers. |
+| Impressum (§ 5 DDG) | offen | Seite `/imprint` anlegen, **Footer mit Links zu Impressum, Datenschutz und Nutzungsbedingungen auf jeder Seite** (Phase 2). Inhalt nach Klärung des Betreibers. |
 | Datenschutzerklärung | offen (Platzhalter) | Siehe 2.4. |
 | Nutzungsbedingungen | offen (Platzhalter) | Phase 8, zusammen mit Regeln für Inhalte, Urheberrecht, Meldeverfahren (DSA). |
 | Dauerhafter Link zu Cookie-/Consent-Einstellungen | nicht nötig | Nur nötig, falls später einwilligungspflichtige Dienste kommen. |
@@ -124,8 +126,8 @@ Weitere Punkte:
 
 ## 3. Sofort umsetzbar (kleine Aufgaben, Phase 2)
 
-1. Cookie `i18n_redirected` abschalten (Spracherkennung per Cookie deaktivieren, solange es nur Deutsch gibt).
-2. Footer mit Links zu Impressum, Datenschutz und Nutzungsbedingungen; Seite `/impressum` als Platzhalter.
+1. Erledigt in Phase 1.8: Das Cookie `i18n_redirected` ist abgeschaltet.
+2. Footer mit Links zu Impressum, Datenschutz und Nutzungsbedingungen; Seite `/imprint` als Platzhalter.
 3. Hinweis im Registrierungsformular, dass Profil und Werke öffentlich sichtbar sind.
 4. Passwort-Hash-Iterationen prüfen (Messung auf dem Zielsystem, Ziel: moderat unter 0,5 s pro Login).
 5. Ordner `docs/datenschutz/` mit Vorlage für das Verarbeitungsverzeichnis anlegen.
@@ -166,3 +168,26 @@ Noch nichts entschieden, es wird lokal entwickelt. Jeder Eintrag braucht vor dem
 6. **Aufbewahrungsfristen** aus Abschnitt 5 bestätigen oder ändern.
 7. **Altersgrenze**: Ab welchem Alter dürfen Nutzer ein Konto anlegen (in der Regel 16 Jahre, sonst Zustimmung der Eltern)? In die Nutzungsbedingungen aufnehmen.
 8. **Rechtliche Prüfung** der finalen Texte (Datenschutzerklärung, Impressum, Nutzungsbedingungen) vor dem Livegang.
+9. **Sprache der Rechtstexte:** Wenn Nutzer in Deutschland angesprochen werden, sollten Impressum und Datenschutzerklärung auch auf Deutsch vorliegen, selbst bei englischer Oberfläche. Ob eine englische Fassung genügt, klärt die rechtliche Prüfung. Das bestimmt den Zeitpunkt der deutschen Fassung.
+
+## 7. Sprachen (Stand: nur Englisch)
+
+Seit Phase 1.8 sind Oberfläche, API-Meldungen und Systemmails ausschließlich Englisch. Weitere Sprachen sind vorbereitet und kommen später, ohne dass bestehende englische Adressen sich ändern.
+
+**Schon heute so gebaut, damit Sprachen später nur Zusatzarbeit sind:**
+
+- Alle Oberflächentexte stehen als Schlüssel in `web/i18n/locales/en.json`. Neue Sprachen kommen als weitere Datei dazu.
+- i18n ist auf `prefix_except_default` gestellt: Englisch liegt unter `/` (zum Beispiel `/login`), eine weitere Sprache später unter einem Präfix (`/de/login`). Kein Sprach-Cookie, `detectBrowserLanguage` ist aus.
+- Adress-Namen sind Englisch. Reservierte Benutzernamen enthalten `de` und `en`.
+- Jede Fehlerantwort der API trägt einen stabilen `code` (`invalid_credentials`, `csrf_invalid`, `invalid_link`, `rate_limited` …). Clients verlassen sich nie auf den Titel.
+- Disziplinen und Metadatenfelder laufen über Übersetzungsschlüssel (`NameKey`, `LabelKey`).
+
+**Regel für alle weiteren Phasen:** kein Text im Code ohne Übersetzungsschlüssel, keine Logik, die an Wortlauten hängt.
+
+**Vorgemerkt für die deutsche Fassung (Empfehlungen):**
+
+1. Sprachumschalter in Header und Footer (echte Schaltfläche, `lang`-Attribut je Sprache), `hreflang`, `<html lang>` und `og:locale` je Sprache, Links über `localePath`.
+2. Fehlercodes mit Parametern (zum Beispiel Mindestlänge) und Übersetzung im Frontend.
+3. Neue Spalte `users.preferred_locale`, Systemmails in der Sprache des Empfängers (Vorlagen pro Sprache), Spracheinstellung im Konto.
+4. Gleichheitsprüfung der Übersetzungsdateien (gleiche Schlüssel und Platzhalter), ESLint-Regel gegen fest eingebauten Text, E2E-Durchläufe in beiden Sprachen.
+5. Rechtstexte in beiden Sprachen (siehe offene Entscheidung 9).

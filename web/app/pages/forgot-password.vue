@@ -71,7 +71,7 @@ async function onSubmit() {
       </button>
     </form>
 
-    <NuxtLink to="/anmelden">
+    <NuxtLink to="/login">
       {{ $t('auth.toLogin') }}
     </NuxtLink>
   </div>

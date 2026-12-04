@@ -12,7 +12,7 @@ useHead({ title: () => `${t('account.title')} – ${t('app.name')}` })
 // Wird der Nutzer anderswo abgemeldet (Sitzung beendet), verlaesst die Seite den geschuetzten Bereich.
 watch(() => auth.user.value, async (user) => {
   if (!user) {
-    await navigateTo('/anmelden')
+    await navigateTo('/login')
   }
 })
 

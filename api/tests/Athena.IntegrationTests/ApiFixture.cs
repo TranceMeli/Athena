@@ -33,13 +33,16 @@ public sealed record TestUser(Guid Id, string Email, string Password, string Use
 /// Startet die komplette API gegen eine frische Testdatenbank (mit allen Migrationen).
 /// Eine Instanz pro Testklasse (IClassFixture). Die Zeit der API ist ueber <see cref="Time"/> steuerbar.
 /// </summary>
-public sealed partial class ApiFixture : IAsyncLifetime
+public partial class ApiFixture : IAsyncLifetime
 {
     public const string SigningKey = "dev-only-test-signing-key-0123456789abcdef";
     public const string GoodPassword = "ein-langes-passwort-123";
 
     private TestDatabase? _database;
     private WebApplicationFactory<Program>? _factory;
+
+    /// <summary>Erlaubte Auth-Anfragen pro Minute. Tests mit Limit-Pruefung ueberschreiben das.</summary>
+    protected virtual string AuthRateLimit => "100000";
 
     public CapturingEmailSender Emails { get; } = new();
 
@@ -72,7 +75,7 @@ public sealed partial class ApiFixture : IAsyncLifetime
             builder.UseEnvironment("Development");
             builder.UseSetting("ConnectionStrings:Default", _database.ConnectionString);
             builder.UseSetting("Athena:Auth:SigningKey", SigningKey);
-            builder.UseSetting("Athena:RateLimits:AuthPerMinute", "100000");
+            builder.UseSetting("Athena:RateLimits:AuthPerMinute", AuthRateLimit);
             builder.UseSetting("Athena:PublicOrigin", "http://localhost:8080");
             builder.UseSetting("Athena:AllowedOrigins:0", "http://localhost:3000");
             builder.ConfigureTestServices(services =>
@@ -112,12 +115,12 @@ public sealed partial class ApiFixture : IAsyncLifetime
             email = user.Email,
             password = user.Password,
             username = user.Username,
-            displayName = "Test Nutzer",
+            displayName = "Test User",
             acceptTerms = true,
         });
         register.EnsureSuccessStatusCode();
 
-        var (userId, token) = ParseLink(LastMail(user.Email, "bestätige deine E-Mail").TextBody, "bestaetigen");
+        var (userId, token) = ParseLink(LastMail(user.Email, "confirm your email").TextBody, "confirm-email");
         var confirm = await client.PostAsync("/api/auth/confirm-email", new { userId, token });
         Assert.Equal(HttpStatusCode.NoContent, confirm.StatusCode);
 

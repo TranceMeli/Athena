@@ -1,4 +1,5 @@
 using System.Threading.RateLimiting;
+using Athena.Api.Common.Contracts;
 using Microsoft.AspNetCore.RateLimiting;
 
 namespace Athena.Api.Common.RateLimiting;
@@ -16,6 +17,11 @@ public static class RateLimitingExtensions
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.OnRejected = async (context, _) =>
+                await ProblemCodes.Problem(
+                    "Too many requests. Please try again later.",
+                    StatusCodes.Status429TooManyRequests,
+                    ProblemCodes.RateLimited).ExecuteAsync(context.HttpContext);
             options.AddPolicy(AuthPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter(
                     context.Connection.RemoteIpAddress?.ToString() ?? "unknown",

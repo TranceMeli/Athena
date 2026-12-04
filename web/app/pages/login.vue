@@ -2,7 +2,7 @@
 import { safeRedirect } from '~/utils/api'
 
 // Anmeldung und Registrierung teilen sich eine Seite (zwei Karten nebeneinander, siehe Mockup).
-definePageMeta({ middleware: 'guest', alias: ['/registrieren'] })
+definePageMeta({ middleware: 'guest', alias: ['/register'] })
 
 const { t } = useI18n()
 const route = useRoute()
@@ -21,7 +21,7 @@ async function onLogin() {
   resendState.value = 'idle'
   const me = await loginForm.run(() => auth.login(login.email, login.password))
   if (me) {
-    await navigateTo(safeRedirect(route.query.redirect, '/konto'))
+    await navigateTo(safeRedirect(route.query.redirect, '/account'))
   }
 }
 
@@ -134,7 +134,7 @@ async function onRegister() {
             </template>
           </FormField>
 
-          <NuxtLink to="/passwort-vergessen">
+          <NuxtLink to="/forgot-password">
             {{ $t('auth.login.forgot') }}
           </NuxtLink>
 
@@ -158,7 +158,7 @@ async function onRegister() {
       </section>
 
       <section
-        id="registrieren"
+        id="register"
         class="card auth__card"
         aria-labelledby="register-title"
       >
@@ -310,10 +310,10 @@ async function onRegister() {
                   scope="global"
                 >
                   <template #terms>
-                    <NuxtLink to="/nutzungsbedingungen">{{ $t('auth.register.termsLink') }}</NuxtLink>
+                    <NuxtLink to="/terms">{{ $t('auth.register.termsLink') }}</NuxtLink>
                   </template>
                   <template #privacy>
-                    <NuxtLink to="/datenschutz">{{ $t('auth.register.privacyLink') }}</NuxtLink>
+                    <NuxtLink to="/privacy">{{ $t('auth.register.privacyLink') }}</NuxtLink>
                   </template>
                 </i18n-t>
               </span>

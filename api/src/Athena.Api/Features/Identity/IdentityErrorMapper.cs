@@ -12,9 +12,9 @@ public static class IdentityErrorMapper
 
     private static string Translate(IdentityError error) => error.Code switch
     {
-        "PasswordTooShort" => "Das Passwort muss mindestens 12 Zeichen lang sein.",
-        "PasswordRequiresUniqueChars" => "Das Passwort enthält zu wenige verschiedene Zeichen.",
-        "PasswordMismatch" => "Das aktuelle Passwort ist falsch.",
+        "PasswordTooShort" => "The password must be at least 12 characters long.",
+        "PasswordRequiresUniqueChars" => "The password contains too few different characters.",
+        "PasswordMismatch" => "Your current password is incorrect.",
         _ => error.Description,
     };
 }

@@ -53,11 +53,11 @@ public static class AuthValidation
     {
         if (string.IsNullOrEmpty(password))
         {
-            return ["Bitte ein Passwort angeben."];
+            return ["Enter a password."];
         }
 
         return password.Length > PasswordMaxLength
-            ? [$"Das Passwort darf höchstens {PasswordMaxLength} Zeichen lang sein."]
+            ? [$"The password must be at most {PasswordMaxLength} characters long."]
             : [];
     }
 
@@ -68,22 +68,22 @@ public static class AuthValidation
 
         if (!IsValidEmail(request.Email?.Trim()))
         {
-            errors["email"] = ["Bitte eine gültige E-Mail-Adresse angeben."];
+            errors["email"] = ["Enter a valid email address."];
         }
 
         var password = request.Password ?? "";
         if (password.Length > PasswordMaxLength)
         {
-            errors["password"] = [$"Das Passwort darf höchstens {PasswordMaxLength} Zeichen lang sein."];
+            errors["password"] = [$"The password must be at most {PasswordMaxLength} characters long."];
         }
         else if (password.Length == 0)
         {
-            errors["password"] = ["Bitte ein Passwort angeben."];
+            errors["password"] = ["Enter a password."];
         }
 
         if (!request.AcceptTerms)
         {
-            errors["acceptTerms"] = ["Bitte stimme den Nutzungsbedingungen zu."];
+            errors["acceptTerms"] = ["Please accept the terms of use."];
         }
 
         return errors;
