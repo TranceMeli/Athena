@@ -1,9 +1,8 @@
 namespace Athena.Api.Features.Profiles;
 
 /// <summary>
-/// Oeffentliches Kuenstlerprofil. Phase 1 legt nur die Kernfelder an; Bilder, Bio, Links
-/// und Disziplinen folgen in Phase 2. Die Beziehung zum Benutzer wird in AthenaDbContext
-/// konfiguriert, damit sich die Module nicht gegenseitig referenzieren.
+/// Oeffentliches Kuenstlerprofil. Beziehungen zu anderen Modulen (Benutzer, Bilder, Disziplinen) werden in
+/// AthenaDbContext konfiguriert, damit sich die Module nicht gegenseitig referenzieren.
 /// </summary>
 public sealed class ArtistProfile
 {
@@ -16,9 +15,30 @@ public sealed class ArtistProfile
 
     public string DisplayName { get; set; } = "";
 
+    /// <summary>Reiner Text (kein HTML, kein Markdown), Zeilenumbrueche erlaubt.</summary>
+    public string? Bio { get; set; }
+
+    public Guid? AvatarAssetId { get; set; }
+
+    public Guid? BannerAssetId { get; set; }
+
     public bool CommentsEnabled { get; set; } = true;
 
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }
+}
+
+/// <summary>Externer Link am Profil (Website, Instagram, Bandcamp, ...). Werke bekommen spaeter ebenfalls Links.</summary>
+public sealed class ExternalLink
+{
+    public Guid Id { get; set; }
+
+    public Guid ProfileId { get; set; }
+
+    public string Label { get; set; } = "";
+
+    public string Url { get; set; } = "";
+
+    public int SortOrder { get; set; }
 }

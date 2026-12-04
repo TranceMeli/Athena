@@ -1,67 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { confirm, login, password, register, uniqueUser } from './accounts'
 import { open, waitForHydration } from './helpers'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
-
-/**
- * Ablauf-Tests fuer Konto und Anmeldung. Sie brauchen die laufende Umgebung (API in Development, damit die
- * Mails als Dateien im Ordner .dev-mail landen) und legen Testnutzer an (e2e-<zufall>@example.com).
- */
-const mailDir = process.env.E2E_MAIL_DIR ?? resolve(process.cwd(), '../api/src/Athena.Api/.dev-mail')
-const password = 'ein-langes-passwort-123'
-
-function uniqueUser() {
-  const id = Math.random().toString(36).slice(2, 10)
-  return { id, email: `e2e-${id}@example.com`, username: `e2e-${id}`, name: `E2E ${id}` }
-}
-
-/** Liest den Link zu einer Seite (z. B. "confirm-email") aus der neuesten Mail an die Adresse. */
-function linkFromMail(email: string, path: string): string | null {
-  if (!existsSync(mailDir)) {
-    return null
-  }
-  const file = readdirSync(mailDir)
-    .filter(name => name.endsWith(`-${email}.txt`))
-    .sort()
-    .at(-1)
-  if (!file) {
-    return null
-  }
-  const match = readFileSync(join(mailDir, file), 'utf8').match(new RegExp(`https?://[^\\s]*/${path}\\?[^\\s]+`))
-  if (!match) {
-    return null
-  }
-  // Die Mail verweist auf PublicOrigin; im Test gilt die Adresse des Testservers.
-  const url = new URL(match[0])
-  return `${url.pathname}${url.search}`
-}
-
-async function register(page: Page, user: ReturnType<typeof uniqueUser>) {
-  await open(page, '/login')
-  const form = page.getByRole('region', { name: 'Create account' })
-  await form.getByLabel('Artist name').fill(user.name)
-  await form.getByLabel('Username').fill(user.username)
-  await form.getByLabel('Email address').fill(user.email)
-  await form.getByLabel('Password', { exact: true }).fill(password)
-  await form.getByRole('checkbox').check()
-  await form.getByRole('button', { name: 'Register' }).click()
-  await expect(page.getByText('Almost done')).toBeVisible()
-}
-
-async function confirm(page: Page, user: ReturnType<typeof uniqueUser>) {
-  await expect.poll(() => linkFromMail(user.email, 'confirm-email'), { timeout: 10_000 }).not.toBeNull()
-  await open(page, linkFromMail(user.email, 'confirm-email')!)
-  await expect(page.getByText('Your email address is confirmed.')).toBeVisible()
-}
-
-async function login(page: Page, user: ReturnType<typeof uniqueUser>, pw = password) {
-  await open(page, '/login')
-  const form = page.getByRole('region', { name: 'Sign in', exact: true })
-  await form.getByLabel('Email address').fill(user.email)
-  await form.getByLabel('Password').fill(pw)
-  await form.getByRole('button', { name: 'Sign in' }).click()
-}
 
 test('Register, confirm, sign in, view the account and sign out', async ({ page }) => {
   const user = uniqueUser()

@@ -13,8 +13,8 @@ Datenschutzaufgaben sind **fett** markiert und in Abschnitt 2 erklärt.
 | 0 Fundament | Repo, API-Gerüst, Nuxt, Tokens, CI, lokale Umgebung | erledigt |
 | 1 Identity | Registrierung, E-Mail-Bestätigung, Login (JWT-Cookies), CSRF, Refresh-Rotation, Sitzungen, Passwort und E-Mail ändern, Rollen, Frontend | erledigt |
 | 1.8 Nur Englisch | Oberfläche, API-Meldungen und Systemmails auf Englisch, englische Adressen (`/login`, `/account`, `/forgot-password` …), stabile Fehlercodes statt Texten, kein Sprach-Cookie. Weitere Sprachen später (Abschnitt 7) | erledigt |
-| 2 Profil | Profil bearbeiten (Banner, Bild, Bio, Links), Disziplinen, öffentliche Profilseite per SSR. **Footer mit Pflichtlinks und Imprint-Platzhalter (`/imprint`), Verarbeitungsverzeichnis beginnen, Passwort-Hash-Iterationen prüfen** | nächste |
-| 3 Werke und Medien | Werke, Upload (erst Bild, dann Audio), Metadaten, Sichtbarkeit, Veröffentlichungsdatum, Freundes-Link. **EXIF- und GPS-Daten aus Uploads entfernen, Medienspeicher als Auftragsverarbeiter erfassen** | geplant |
+| 2 Profil | Profil bearbeiten (Banner, Bild, Bio, Links), Disziplinen, öffentliche Profilseite per SSR. **Footer mit Pflichtlinks und Imprint-Platzhalter (`/imprint`), Verarbeitungsverzeichnis beginnen, Passwort-Hash-Iterationen prüfen** | erledigt |
+| 3 Werke und Medien | Werke, Upload (erst Bild, dann Audio), Metadaten, Sichtbarkeit, Veröffentlichungsdatum, Freundes-Link. **EXIF- und GPS-Daten aus Uploads entfernen, Medienspeicher als Auftragsverarbeiter erfassen** | nächste |
 | 4 Sammlungen | Sammlungen, Reihenfolge, Featured Works, Freundes-Link für Sammlungen. **Standard-Ablauf für Freundes-Links festlegen** | geplant |
 | 5 Kommentare | Profil- und Werkkommentare, Antworten, Moderation, Melden. **Keine IP-Speicherung, Anonymisierung bei Kontolöschung, Meldeverfahren** | geplant |
 | 6 Studio-Abschluss | Dashboard, Konto löschen, Datenexport. **Löschkonzept mit automatischen Aufräumjobs, Auskunft und Export, MFA für Admin-Konten, Protokoll sicherheitsrelevanter Ereignisse** | geplant |
@@ -34,7 +34,7 @@ Status: **erfüllt**, **teilweise**, **offen** (bezogen auf den heutigen Code).
 | Auftragsverarbeiter erfassen | offen | Siehe Abschnitt 4. Liste wächst mit den Hosting-Entscheidungen. |
 | AVV mit jedem Dienstleister | offen | Vor dem Livegang abschließen (Hoster, E-Mail-Dienst, Objektspeicher, Backup-Ziel). Phase 8. |
 | Drittlandübermittlung prüfen | offen | Besonders bei US-Anbietern (z. B. Cloudflare R2). Standardvertragsklauseln dokumentieren oder EU-Anbieter bevorzugen. Phase 8. |
-| Verzeichnis von Verarbeitungstätigkeiten (Art. 30) | offen | Lebendes Dokument unter `docs/datenschutz/`, ab Phase 2 mitführen. |
+| Verzeichnis von Verarbeitungstätigkeiten (Art. 30) | teilweise | Entwurf unter `docs/datenschutz/verarbeitungsverzeichnis.md`, wird mit jeder Phase ergänzt. |
 
 ### 2.2 Datenminimierung und Zweckbindung (Checkliste 2)
 
@@ -46,7 +46,7 @@ Status: **erfüllt**, **teilweise**, **offen** (bezogen auf den heutigen Code).
 | Löschfristen je Datenkategorie, automatisiert | offen | Vorschlag in Abschnitt 5. Aufräumjobs in Phase 6. |
 | Pseudonymisierung, Verschlüsselung | teilweise | Passwörter und Refresh-Tokens liegen nur als Hash vor, Freundes-Links ebenso. Verschlüsselung ruhender Daten über den Hoster (Phase 8). |
 | Need-to-know-Zugriff | erfüllt | Besitzer-Prüfung und Rollen sind umgesetzt, Sichtbarkeit wird zentral durchgesetzt (Phase 3). |
-| EXIF/GPS aus hochgeladenen Bildern entfernen | offen | Phase 3. |
+| EXIF/GPS aus hochgeladenen Bildern entfernen | erfüllt | Umgesetzt für Profilbilder (Phase 2): Bilder werden neu kodiert, Original wird nicht gespeichert. Gilt künftig für alle Uploads. |
 
 ### 2.3 Rechtsgrundlagen (Checkliste 3)
 
@@ -117,7 +117,7 @@ Weitere Punkte:
 
 | Anforderung | Status | Plan |
 |---|---|---|
-| Impressum (§ 5 DDG) | offen | Seite `/imprint` anlegen, **Footer mit Links zu Impressum, Datenschutz und Nutzungsbedingungen auf jeder Seite** (Phase 2). Inhalt nach Klärung des Betreibers. |
+| Impressum (§ 5 DDG) | teilweise | Seite `/imprint` und Footer mit Links zu Imprint, Privacy und Terms auf jeder Seite sind da (Platzhaltertext). Inhalt nach Klärung des Betreibers. |
 | Datenschutzerklärung | offen (Platzhalter) | Siehe 2.4. |
 | Nutzungsbedingungen | offen (Platzhalter) | Phase 8, zusammen mit Regeln für Inhalte, Urheberrecht, Meldeverfahren (DSA). |
 | Dauerhafter Link zu Cookie-/Consent-Einstellungen | nicht nötig | Nur nötig, falls später einwilligungspflichtige Dienste kommen. |
@@ -127,10 +127,10 @@ Weitere Punkte:
 ## 3. Sofort umsetzbar (kleine Aufgaben, Phase 2)
 
 1. Erledigt in Phase 1.8: Das Cookie `i18n_redirected` ist abgeschaltet.
-2. Footer mit Links zu Impressum, Datenschutz und Nutzungsbedingungen; Seite `/imprint` als Platzhalter.
-3. Hinweis im Registrierungsformular, dass Profil und Werke öffentlich sichtbar sind.
+2. Erledigt in Phase 2: Footer mit Links zu Imprint, Privacy und Terms auf jeder Seite, Seite `/imprint` als Platzhalter.
+3. Erledigt in Phase 2: Hinweis im Registrierungsformular, dass Profil und Werke öffentlich sind.
 4. Passwort-Hash-Iterationen prüfen (Messung auf dem Zielsystem, Ziel: moderat unter 0,5 s pro Login).
-5. Ordner `docs/datenschutz/` mit Vorlage für das Verarbeitungsverzeichnis anlegen.
+5. Erledigt in Phase 2: `docs/datenschutz/verarbeitungsverzeichnis.md` angelegt (wird mit jeder Phase ergänzt).
 
 ## 4. Dienstleister (Auftragsverarbeiter), vorläufig
 

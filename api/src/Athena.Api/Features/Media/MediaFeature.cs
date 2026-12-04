@@ -1,0 +1,13 @@
+using Athena.Api.Common.Contracts;
+
+namespace Athena.Api.Features.Media;
+
+public static class MediaFeature
+{
+    public static IServiceCollection AddMediaFeature(this IServiceCollection services)
+    {
+        services.AddSingleton<IMediaStorage, LocalDiskMediaStorage>();
+        services.AddScoped<IProfileImages, ProfileImages>();
+        return services;
+    }
+}

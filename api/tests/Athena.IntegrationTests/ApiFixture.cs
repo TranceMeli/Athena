@@ -46,6 +46,9 @@ public partial class ApiFixture : IAsyncLifetime
 
     public CapturingEmailSender Emails { get; } = new();
 
+    /// <summary>Eigener Medienordner pro Fixture (wird beim Aufraeumen geloescht).</summary>
+    public string MediaDirectory { get; } = Path.Combine(Path.GetTempPath(), "athena-it-media-" + Guid.NewGuid().ToString("N"));
+
     public FakeTimeProvider Time { get; } = new(DateTimeOffset.UtcNow);
 
     public TestClient Client { get; private set; } = null!;
@@ -78,6 +81,8 @@ public partial class ApiFixture : IAsyncLifetime
             builder.UseSetting("Athena:RateLimits:AuthPerMinute", AuthRateLimit);
             builder.UseSetting("Athena:PublicOrigin", "http://localhost:8080");
             builder.UseSetting("Athena:AllowedOrigins:0", "http://localhost:3000");
+            builder.UseSetting("Athena:Storage:LocalPath", MediaDirectory);
+            builder.UseSetting("Athena:Storage:MaxAvatarBytes", "200000"); // klein, damit Tests "zu gross" leicht pruefen koennen
             builder.ConfigureTestServices(services =>
             {
                 services.RemoveAll<IEmailSender>();
@@ -127,6 +132,16 @@ public partial class ApiFixture : IAsyncLifetime
         return user with { Id = userId };
     }
 
+    /// <summary>Neuer Client, Benutzer registriert, bestaetigt und angemeldet.</summary>
+    public async Task<(TestClient Client, TestUser User)> CreateLoggedInUserAsync()
+    {
+        var client = NewClient();
+        var user = await CreateConfirmedUserAsync(client);
+        var login = await client.PostAsync("/api/auth/login", new { email = user.Email, password = user.Password });
+        login.EnsureSuccessStatusCode();
+        return (client, user);
+    }
+
     public EmailMessage LastMail(string to, string subjectPart) =>
         Emails.Messages.Last(m => m.To == to && m.Subject.Contains(subjectPart));
 
@@ -156,6 +171,11 @@ public partial class ApiFixture : IAsyncLifetime
         if (_database is not null)
         {
             await _database.DisposeAsync();
+        }
+
+        if (Directory.Exists(MediaDirectory))
+        {
+            Directory.Delete(MediaDirectory, recursive: true);
         }
     }
 }

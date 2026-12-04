@@ -2,8 +2,10 @@ using Athena.Api.Common.Configuration;
 using Athena.Api.Common.Email;
 using Athena.Api.Common.RateLimiting;
 using Athena.Api.Common.Security;
+using Athena.Api.Features.Disciplines;
 using Athena.Api.Features.Health;
 using Athena.Api.Features.Identity;
+using Athena.Api.Features.Media;
 using Athena.Api.Features.Profiles;
 using Athena.Api.Infrastructure.Email;
 using Athena.Api.Infrastructure.Persistence;
@@ -62,6 +64,8 @@ try
     builder.Services.AddAthenaCsrf();
     builder.Services.AddIdentityFeature();
     builder.Services.AddProfilesFeature();
+    builder.Services.AddDisciplinesFeature();
+    builder.Services.AddMediaFeature();
 
     builder.Services.AddProblemDetails();
     builder.Services.AddOpenApi();
@@ -84,6 +88,9 @@ try
     app.MapHealthEndpoints();
     app.MapCsrfEndpoint();
     app.MapAuthEndpoints();
+    app.MapProfileEndpoints();
+    app.MapDisciplineEndpoints();
+    app.MapMediaEndpoints();
 
     app.Run();
 }

@@ -88,6 +88,27 @@ describe('createApiClient: CSRF', () => {
   })
 })
 
+describe('createApiClient: PUT and uploads', () => {
+  it('sends PUT requests with a CSRF token', async () => {
+    const { api, calls } = setup(url => (url === '/api/auth/csrf' ? { token: 'T' } : { ok: true }))
+
+    await api.put('/api/me/profile', { displayName: 'Mira' })
+
+    expect(calls.at(-1)!.init.method).toBe('PUT')
+    expect(calls.at(-1)!.init.headers['X-XSRF-TOKEN']).toBe('T')
+  })
+
+  it('passes FormData bodies through untouched (file uploads)', async () => {
+    const { api, calls } = setup(url => (url === '/api/auth/csrf' ? { token: 'T' } : { ok: true }))
+    const form = new FormData()
+    form.append('file', new Blob(['x']), 'a.png')
+
+    await api.post('/api/me/profile/avatar', form)
+
+    expect(calls.at(-1)!.init.body).toBe(form)
+  })
+})
+
 describe('createApiClient: automatic session refresh', () => {
   it('refreshes once on 401 and repeats the request', async () => {
     let meCalls = 0

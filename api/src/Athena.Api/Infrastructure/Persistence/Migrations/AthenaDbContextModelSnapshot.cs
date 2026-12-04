@@ -22,6 +22,139 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Athena.Api.Features.Disciplines.ArtistDiscipline", b =>
+                {
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("profile_id");
+
+                    b.Property<Guid>("DisciplineId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("discipline_id");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.HasKey("ProfileId", "DisciplineId")
+                        .HasName("pk_artist_disciplines");
+
+                    b.HasIndex("DisciplineId")
+                        .HasDatabaseName("ix_artist_disciplines_discipline_id");
+
+                    b.ToTable("artist_disciplines", (string)null);
+                });
+
+            modelBuilder.Entity("Athena.Api.Features.Disciplines.Discipline", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("NameKey")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name_key");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("slug");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.HasKey("Id")
+                        .HasName("pk_disciplines");
+
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ix_disciplines_slug");
+
+                    b.ToTable("disciplines", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("0194a6f1-0000-7000-8000-000000000001"),
+                            IsActive = true,
+                            NameKey = "disciplines.music-audio",
+                            Slug = "music-audio",
+                            SortOrder = 10
+                        },
+                        new
+                        {
+                            Id = new Guid("0194a6f1-0000-7000-8000-000000000002"),
+                            IsActive = true,
+                            NameKey = "disciplines.traditional-art",
+                            Slug = "traditional-art",
+                            SortOrder = 20
+                        },
+                        new
+                        {
+                            Id = new Guid("0194a6f1-0000-7000-8000-000000000003"),
+                            IsActive = true,
+                            NameKey = "disciplines.digital-art",
+                            Slug = "digital-art",
+                            SortOrder = 30
+                        },
+                        new
+                        {
+                            Id = new Guid("0194a6f1-0000-7000-8000-000000000004"),
+                            IsActive = true,
+                            NameKey = "disciplines.photography",
+                            Slug = "photography",
+                            SortOrder = 40
+                        },
+                        new
+                        {
+                            Id = new Guid("0194a6f1-0000-7000-8000-000000000005"),
+                            IsActive = true,
+                            NameKey = "disciplines.cgi-3d",
+                            Slug = "cgi-3d",
+                            SortOrder = 50
+                        },
+                        new
+                        {
+                            Id = new Guid("0194a6f1-0000-7000-8000-000000000006"),
+                            IsActive = true,
+                            NameKey = "disciplines.motion-video",
+                            Slug = "motion-video",
+                            SortOrder = 60
+                        },
+                        new
+                        {
+                            Id = new Guid("0194a6f1-0000-7000-8000-000000000007"),
+                            IsActive = true,
+                            NameKey = "disciplines.graphic-design",
+                            Slug = "graphic-design",
+                            SortOrder = 70
+                        },
+                        new
+                        {
+                            Id = new Guid("0194a6f1-0000-7000-8000-000000000008"),
+                            IsActive = true,
+                            NameKey = "disciplines.architecture",
+                            Slug = "architecture",
+                            SortOrder = 80
+                        },
+                        new
+                        {
+                            Id = new Guid("0194a6f1-0000-7000-8000-000000000009"),
+                            IsActive = true,
+                            NameKey = "disciplines.writing",
+                            Slug = "writing",
+                            SortOrder = 90
+                        });
+                });
+
             modelBuilder.Entity("Athena.Api.Features.Identity.AppUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -177,11 +310,107 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("refresh_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("Athena.Api.Features.Media.MediaAsset", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("content_type");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("OwnerProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_profile_id");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("role");
+
+                    b.HasKey("Id")
+                        .HasName("pk_media_assets");
+
+                    b.HasIndex("OwnerProfileId")
+                        .HasDatabaseName("ix_media_assets_owner_profile_id");
+
+                    b.ToTable("media_assets", (string)null);
+                });
+
+            modelBuilder.Entity("Athena.Api.Features.Media.MediaVariant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("asset_id");
+
+                    b.Property<int>("Height")
+                        .HasColumnType("integer")
+                        .HasColumnName("height");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("name");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size_bytes");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("storage_key");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("integer")
+                        .HasColumnName("width");
+
+                    b.HasKey("Id")
+                        .HasName("pk_media_variants");
+
+                    b.HasIndex("StorageKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_media_variants_storage_key");
+
+                    b.HasIndex("AssetId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_media_variants_asset_id_name");
+
+                    b.ToTable("media_variants", (string)null);
+                });
+
             modelBuilder.Entity("Athena.Api.Features.Profiles.ArtistProfile", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<Guid?>("AvatarAssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("avatar_asset_id");
+
+                    b.Property<Guid?>("BannerAssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("banner_asset_id");
+
+                    b.Property<string>("Bio")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("bio");
 
                     b.Property<bool>("CommentsEnabled")
                         .HasColumnType("boolean")
@@ -214,6 +443,12 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_artist_profiles");
 
+                    b.HasIndex("AvatarAssetId")
+                        .HasDatabaseName("ix_artist_profiles_avatar_asset_id");
+
+                    b.HasIndex("BannerAssetId")
+                        .HasDatabaseName("ix_artist_profiles_banner_asset_id");
+
                     b.HasIndex("UserId")
                         .IsUnique()
                         .HasDatabaseName("ix_artist_profiles_user_id");
@@ -226,6 +461,41 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_artist_profiles_username_lowercase", "username = lower(username)");
                         });
+                });
+
+            modelBuilder.Entity("Athena.Api.Features.Profiles.ExternalLink", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("label");
+
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("profile_id");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("url");
+
+                    b.HasKey("Id")
+                        .HasName("pk_external_links");
+
+                    b.HasIndex("ProfileId")
+                        .HasDatabaseName("ix_external_links_profile_id");
+
+                    b.ToTable("external_links", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
@@ -429,6 +699,23 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("Athena.Api.Features.Disciplines.ArtistDiscipline", b =>
+                {
+                    b.HasOne("Athena.Api.Features.Disciplines.Discipline", null)
+                        .WithMany()
+                        .HasForeignKey("DisciplineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_artist_disciplines_disciplines_discipline_id");
+
+                    b.HasOne("Athena.Api.Features.Profiles.ArtistProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_artist_disciplines_artist_profiles_profile_id");
+                });
+
             modelBuilder.Entity("Athena.Api.Features.Identity.RefreshToken", b =>
                 {
                     b.HasOne("Athena.Api.Features.Identity.AppUser", null)
@@ -439,14 +726,56 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_refresh_tokens_users_user_id");
                 });
 
+            modelBuilder.Entity("Athena.Api.Features.Media.MediaAsset", b =>
+                {
+                    b.HasOne("Athena.Api.Features.Profiles.ArtistProfile", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_media_assets_artist_profiles_owner_profile_id");
+                });
+
+            modelBuilder.Entity("Athena.Api.Features.Media.MediaVariant", b =>
+                {
+                    b.HasOne("Athena.Api.Features.Media.MediaAsset", null)
+                        .WithMany("Variants")
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_media_variants_media_assets_asset_id");
+                });
+
             modelBuilder.Entity("Athena.Api.Features.Profiles.ArtistProfile", b =>
                 {
+                    b.HasOne("Athena.Api.Features.Media.MediaAsset", null)
+                        .WithMany()
+                        .HasForeignKey("AvatarAssetId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_artist_profiles_media_assets_avatar_asset_id");
+
+                    b.HasOne("Athena.Api.Features.Media.MediaAsset", null)
+                        .WithMany()
+                        .HasForeignKey("BannerAssetId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_artist_profiles_media_assets_banner_asset_id");
+
                     b.HasOne("Athena.Api.Features.Identity.AppUser", null)
                         .WithOne()
                         .HasForeignKey("Athena.Api.Features.Profiles.ArtistProfile", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_artist_profiles_users_user_id");
+                });
+
+            modelBuilder.Entity("Athena.Api.Features.Profiles.ExternalLink", b =>
+                {
+                    b.HasOne("Athena.Api.Features.Profiles.ArtistProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_external_links_artist_profiles_profile_id");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -504,6 +833,11 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_user_tokens_users_user_id");
+                });
+
+            modelBuilder.Entity("Athena.Api.Features.Media.MediaAsset", b =>
+                {
+                    b.Navigation("Variants");
                 });
 #pragma warning restore 612, 618
         }

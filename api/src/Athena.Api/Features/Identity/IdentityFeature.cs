@@ -1,5 +1,6 @@
 using Athena.Api.Common.Authorization;
 using Athena.Api.Common.Configuration;
+using Athena.Api.Common.Contracts;
 using Athena.Api.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -43,6 +44,7 @@ public static class IdentityFeature
         services.AddSingleton<TokenService>();
         services.AddSingleton<AuthCookies>();
         services.AddScoped<SessionService>();
+        services.AddScoped<IAccountStatus, AccountStatus>();
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)

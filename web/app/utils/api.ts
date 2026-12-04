@@ -111,6 +111,7 @@ export interface ApiClientDeps {
 export interface ApiClient {
   get: <T>(url: string) => Promise<T>
   post: <T>(url: string, body?: unknown) => Promise<T>
+  put: <T>(url: string, body?: unknown) => Promise<T>
   delete: <T>(url: string) => Promise<T>
   /** CSRF-Token verwerfen: nach Login und Logout ist ein neues noetig (das Token ist an den Anmeldezustand gebunden). */
   resetCsrf: () => void
@@ -183,6 +184,7 @@ export function createApiClient(deps: ApiClientDeps): ApiClient {
   return {
     get: <T>(url: string) => send('GET', url, undefined, true) as Promise<T>,
     post: <T>(url: string, body?: unknown) => send('POST', url, body, true) as Promise<T>,
+    put: <T>(url: string, body?: unknown) => send('PUT', url, body, true) as Promise<T>,
     delete: <T>(url: string) => send('DELETE', url, undefined, true) as Promise<T>,
     resetCsrf: () => {
       csrfToken = null

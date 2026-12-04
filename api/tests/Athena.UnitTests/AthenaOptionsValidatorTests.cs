@@ -107,4 +107,18 @@ public class AthenaOptionsValidatorTests
 
         Assert.True(result.Failed);
     }
+
+    [Fact]
+    public void Storage_settings_are_validated()
+    {
+        var options = ValidOptions();
+        options.Storage.LocalPath = " ";
+        options.Storage.MaxAvatarBytes = 10;
+
+        var result = new AthenaOptionsValidator("Development").Validate(null, options);
+
+        Assert.True(result.Failed);
+        Assert.Contains(result.Failures!, f => f.Contains("LocalPath"));
+        Assert.Contains(result.Failures!, f => f.Contains("MaxAvatarBytes"));
+    }
 }

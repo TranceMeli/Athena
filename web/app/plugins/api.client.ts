@@ -14,8 +14,8 @@ declare module '#app' {
 export default defineNuxtPlugin(async (nuxtApp) => {
   const api = createApiClient({
     fetcher: (url, init) => $fetch(url, {
-      method: init.method as 'GET' | 'POST' | 'DELETE',
-      body: init.body as Record<string, unknown> | undefined,
+      method: init.method as 'GET' | 'POST' | 'PUT' | 'DELETE',
+      body: init.body as Record<string, unknown> | FormData | undefined,
       headers: init.headers,
       credentials: 'include'
     }),

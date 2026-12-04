@@ -53,6 +53,28 @@ public sealed class TestClient(HttpClient http, CookieContainer jar)
         return await SendWithCsrfAsync(request, withCsrf, configure);
     }
 
+    /// <summary>Datei-Upload (multipart/form-data) mit CSRF-Token.</summary>
+    public async Task<HttpResponseMessage> PostFileAsync(
+        string path, string fieldName, string fileName, string contentType, byte[] content, bool withCsrf = true)
+    {
+        var form = new MultipartFormDataContent();
+        var file = new ByteArrayContent(content);
+        file.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(contentType);
+        form.Add(file, fieldName, fileName);
+
+        var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = form };
+        return await SendWithCsrfAsync(request, withCsrf, configure: null);
+    }
+
+    public async Task<HttpResponseMessage> PutAsync(string path, object? body = null, bool withCsrf = true)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Put, path)
+        {
+            Content = body is null ? null : JsonContent.Create(body),
+        };
+        return await SendWithCsrfAsync(request, withCsrf, configure: null);
+    }
+
     public async Task<HttpResponseMessage> DeleteAsync(string path, bool withCsrf = true)
     {
         var request = new HttpRequestMessage(HttpMethod.Delete, path);

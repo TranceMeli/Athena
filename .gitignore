@@ -30,6 +30,9 @@ tools/
 # Entwicklungs-Mails (Bestaetigungslinks), siehe DevFileEmailSender
 .dev-mail/
 
+# Lokal gespeicherte Medien (Entwicklung), siehe LocalDiskMediaStorage
+.media/
+
 # Editor / OS
 .idea/
 .vscode/*

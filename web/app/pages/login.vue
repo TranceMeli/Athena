@@ -327,6 +327,10 @@ async function onRegister() {
             </p>
           </div>
 
+          <p class="hint">
+            {{ $t('auth.register.publicNote') }}
+          </p>
+
           <button
             type="submit"
             class="btn btn--primary"

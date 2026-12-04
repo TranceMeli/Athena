@@ -7,7 +7,7 @@ import type { FetchError } from 'ofetch'
  * Cookies des Besuchers werden ab Phase 1 hier an die API weitergereicht.
  */
 export function useApiFetch<T>(
-  path: string,
+  path: string | (() => string),
   options: Record<string, unknown> = {}
 ): AsyncData<T | undefined, FetchError | undefined> {
   const config = useRuntimeConfig()

@@ -59,8 +59,12 @@ erDiagram
         uuid user_id FK
         string username UK "immer klein geschrieben"
         string display_name
-        string bio
+        string bio "reiner Text, max 2000 Zeichen"
+        uuid avatar_asset_id FK
+        uuid banner_asset_id FK
         bool comments_enabled
+        datetime created_at
+        datetime updated_at
     }
     ExternalLink {
         uuid id PK
@@ -116,24 +120,19 @@ erDiagram
     }
     MediaAsset {
         uuid id PK
-        uuid profile_id FK
-        uuid work_id FK
-        string kind "Image, Audio, Video, Text"
-        string role "Cover, Detail, Avatar, Banner"
-        string storage_key
-        string content_type
-        long size_bytes
-        string alt_text
-        int sort_order
-        string status "Pending, Ready, Failed"
+        uuid owner_profile_id FK
+        string role "Avatar, Banner (später Werkbilder)"
+        string content_type "image/webp"
+        datetime created_at
     }
     MediaVariant {
         uuid id PK
         uuid asset_id FK
-        string name
-        string storage_key
+        string name "s, m, l"
+        string storage_key UK
         int width
         int height
+        long size_bytes
     }
     Collection {
         uuid id PK

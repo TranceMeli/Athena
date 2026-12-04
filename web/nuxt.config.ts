@@ -35,6 +35,10 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
+    public: {
+      // Oeffentliche Adresse der Seite (fuer absolute Links in Vorschauen). Override: NUXT_PUBLIC_SITE_ORIGIN.
+      siteOrigin: 'http://localhost:8080'
+    },
     // Nur serverseitig: Adresse der API fuer SSR-Aufrufe (Override: NUXT_API_INTERNAL_BASE).
     apiInternalBase: 'http://localhost:8081'
   },

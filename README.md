@@ -2,7 +2,7 @@
 
 Plattform für kreative Portfolios (Arbeitsname). Vue/Nuxt-Frontend, ASP.NET Core API (.NET 10), PostgreSQL, S3-kompatibler Medienspeicher.
 
-Stand: **Phase 1 abgeschlossen** (Konto und Anmeldung). Bauphasen und Datenschutz-Plan: [docs/bauphasen.md](docs/bauphasen.md), Diagramme: [docs/diagrams/](docs/diagrams/).
+Stand: **Phase 2 abgeschlossen** (Konto, Anmeldung, Profile und Disziplinen). Bauphasen und Datenschutz-Plan: [docs/bauphasen.md](docs/bauphasen.md), Diagramme: [docs/diagrams/](docs/diagrams/).
 
 ## Struktur
 
@@ -40,6 +40,7 @@ docs/     Diagramme (Mermaid, siehe docs/diagrams), Entscheidungen
    ```
 
 4. Öffnen: <http://localhost:3000>. Die Startseite zeigt den Systemstatus (API, Datenbank).
+5. Optional: Test-Konto für die Entwicklung anlegen (`powershell -File deploy/create-dev-user.ps1`), Zugangsdaten in [deploy/dev-test-account.md](deploy/dev-test-account.md).
 
 ## Mit Docker (Infrastruktur und Ein-Origin-Proxy)
 
@@ -87,6 +88,12 @@ Ein Test schlägt fehl, wenn das Modell geändert wurde, ohne eine Migration zu 
 - Refresh-Tokens rotieren bei jeder Erneuerung. Ein wiederverwendetes Token (nach 10 s Gnadenfrist) widerruft die ganze Sitzung.
 - Sitzungen sind einzeln widerrufbar (`GET/DELETE /api/auth/sessions`), ein Widerruf wirkt sofort.
 - Rollen: `User` (jeder Nutzer) und `Admin`. Einen ersten Admin gibt es noch nicht automatisch; die Verwaltung folgt später.
+
+## Medien in der Entwicklung
+
+Hochgeladene Profilbilder liegen lokal in `api/src/Athena.Api/.media/` und werden über `/api/media/...` ausgeliefert. Bilder werden geprüft (Format am Inhalt, Größen- und Pixelgrenzen),
+zugeschnitten, verkleinert und als WebP neu gespeichert; EXIF- und GPS-Daten gehen dabei verloren, das Original wird nicht aufbewahrt.
+Für den Betrieb ersetzt ein S3-kompatibler Speicher (z. B. R2) den lokalen Ordner hinter derselben Schnittstelle (`IMediaStorage`).
 
 ## E-Mail in der Entwicklung
 

@@ -10,7 +10,8 @@
     "register": "Register",
     "logout": "Sign out",
     "main": "Main navigation",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "studio": "Studio"
   },
   "theme": {
     "toggle": "Toggle color mode",
@@ -20,7 +21,7 @@
   "home": {
     "title": "Welcome to ATHENA",
     "intro": "A platform where creatives present their work, organize it and talk to their visitors.",
-    "phase": "Phase 1: Account and sign-in"
+    "phase": "Phase 2: Profiles and disciplines"
   },
   "status": {
     "title": "System status",
@@ -72,7 +73,8 @@
       "privacyLink": "privacy policy",
       "doneTitle": "Almost done",
       "done": "We sent an email to {email}. Please open the link in it to confirm your account. Then you can sign in.",
-      "doneHint": "No email? Check your spam folder or have it sent again."
+      "doneHint": "No email? Check your spam folder or have it sent again.",
+      "publicNote": "Your profile and works are public. Your email address is never shown."
     },
     "forgot": {
       "title": "Forgot your password",
@@ -142,6 +144,103 @@
   "legal": {
     "terms": "Terms of use",
     "privacy": "Privacy policy",
-    "placeholder": "This text will be added before the platform launches."
+    "placeholder": "This text will be added before the platform launches.",
+    "imprint": "Imprint"
+  },
+  "footer": {
+    "label": "Legal",
+    "rights": "© ATHENA",
+    "imprint": "Imprint",
+    "privacy": "Privacy policy",
+    "terms": "Terms of use"
+  },
+  "common": {
+    "opensInNewTab": "(opens in a new tab)",
+    "loading": "Loading …"
+  },
+  "errorPage": {
+    "notFoundTitle": "Page not found",
+    "notFoundText": "The page you are looking for does not exist or has moved.",
+    "genericTitle": "Something went wrong",
+    "genericText": "An unexpected error occurred. Please try again later.",
+    "home": "Back to the home page"
+  },
+  "disciplines": {
+    "music-audio": "Music and audio",
+    "traditional-art": "Traditional art",
+    "digital-art": "Digital art and illustration",
+    "photography": "Photography",
+    "cgi-3d": "3D and CGI",
+    "motion-video": "Motion design and video",
+    "graphic-design": "Graphic design",
+    "architecture": "Architecture",
+    "writing": "Writing and literature"
+  },
+  "profile": {
+    "notFoundTitle": "Profile not found",
+    "disciplines": "Disciplines",
+    "links": "Links",
+    "about": "About",
+    "works": "Works",
+    "noWorks": "No works published yet.",
+    "edit": "Edit profile",
+    "description": "{name} on ATHENA"
+  },
+  "studio": {
+    "nav": "Studio navigation",
+    "profile": {
+      "title": "Edit profile",
+      "intro": "This is what visitors see on your public profile.",
+      "viewPublic": "View public profile",
+      "loadFailed": "Your profile could not be loaded.",
+      "saved": "Your profile has been saved.",
+      "save": "Save profile",
+      "saving": "Saving …",
+      "images": {
+        "title": "Images",
+        "banner": "Banner",
+        "bannerHint": "Wide image at the top of your profile. JPEG, PNG or WebP, up to {size} MB.",
+        "avatar": "Profile picture",
+        "avatarHint": "Shown as a square. JPEG, PNG or WebP, up to {size} MB.",
+        "choose": "Choose an image",
+        "remove": "Remove image",
+        "uploading": "Uploading …",
+        "uploaded": "Image uploaded.",
+        "removed": "Image removed.",
+        "tooLarge": "This file is larger than {size} MB.",
+        "metadata": "Location data and other metadata are removed from uploaded images."
+      },
+      "identity": {
+        "title": "Identity",
+        "displayName": "Artist name",
+        "username": "Username",
+        "usernameHint": "Your username cannot be changed. Your profile address is {address}.",
+        "bio": "Bio",
+        "bioHint": "Plain text. Line breaks are kept.",
+        "bioCount": "{count} of {max} characters"
+      },
+      "disciplines": {
+        "title": "Disciplines",
+        "legend": "Choose the disciplines you work in",
+        "hint": "Choose up to {max}.",
+        "limit": "You can choose at most {max} disciplines."
+      },
+      "links": {
+        "title": "Links",
+        "intro": "Link to your website or other places where people can find you. Only https:// addresses are allowed.",
+        "label": "Label",
+        "url": "Web address",
+        "urlPlaceholder": "https://",
+        "add": "Add link",
+        "remove": "Remove link {n}",
+        "limit": "You can add at most {max} links.",
+        "row": "Link {n}"
+      },
+      "settings": {
+        "title": "Settings",
+        "comments": "Allow comments on my profile",
+        "commentsHint": "Visitors with an account can then leave comments. You can moderate them in the studio."
+      }
+    }
   }
 }

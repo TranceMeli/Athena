@@ -16,6 +16,21 @@ public sealed class AthenaOptions
     public MailOptions Mail { get; set; } = new();
 
     public RateLimitOptions RateLimits { get; set; } = new();
+
+    public StorageOptions Storage { get; set; } = new();
+}
+
+public sealed class StorageOptions
+{
+    /// <summary>Ordner fuer Medien in der Entwicklung (relativ zum Content-Root). Spaeter ersetzt durch S3/R2.</summary>
+    public string LocalPath { get; set; } = ".media";
+
+    /// <summary>Oeffentliche Basis-URL der Medien. Leer = ueber die API ausliefern (/api/media/...).</summary>
+    public string PublicBaseUrl { get; set; } = "";
+
+    public int MaxAvatarBytes { get; set; } = 5 * 1024 * 1024;
+
+    public int MaxBannerBytes { get; set; } = 10 * 1024 * 1024;
 }
 
 public sealed class MailOptions
@@ -126,6 +141,17 @@ public sealed class AthenaOptionsValidator(string environmentName) : IValidateOp
         if (string.IsNullOrWhiteSpace(options.Mail.From) || !options.Mail.From.Contains('@'))
         {
             failures.Add("Athena:Mail:From (MAIL_FROM) must be an email address.");
+        }
+
+        if (string.IsNullOrWhiteSpace(options.Storage.LocalPath))
+        {
+            failures.Add("Athena:Storage:LocalPath must not be empty.");
+        }
+
+        if (options.Storage.MaxAvatarBytes is < 100_000 or > 50_000_000
+            || options.Storage.MaxBannerBytes is < 100_000 or > 50_000_000)
+        {
+            failures.Add("Athena:Storage:MaxAvatarBytes and MaxBannerBytes must be between 100000 and 50000000.");
         }
 
         if (options.RateLimits.AuthPerMinute is < 1 or > 100_000)

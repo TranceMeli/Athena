@@ -1,0 +1,61 @@
+# Verzeichnis von Verarbeitungstätigkeiten (Entwurf)
+
+Stand: Phase 2. Lebendes Dokument nach Art. 30 DSGVO, wird mit jeder Phase ergänzt. Es ist eine Arbeitsgrundlage und keine Rechtsberatung. Der Verantwortliche steht noch nicht fest (siehe [../bauphasen.md](../bauphasen.md), Abschnitt 6).
+
+Regel: Pull Requests, die Daten, Dienste oder Cookies ändern, aktualisieren dieses Dokument.
+
+## 1. Konto und Anmeldung
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | Registrierung, Anmeldung, Sicherheit des Kontos |
+| Rechtsgrundlage | Vertrag (Art. 6 Abs. 1 lit. b), Sicherheitsmaßnahmen: berechtigtes Interesse (lit. f) |
+| Betroffene | Nutzer der Plattform |
+| Datenkategorien | E-Mail-Adresse, Passwort-Hash, Zeitpunkt der Zustimmung zu den Bedingungen, Anmelde- und Sperrzähler, Rollen |
+| Sitzungen | Hash des Refresh-Tokens, Beginn und letzte Nutzung der Sitzung, User-Agent (für die Geräteliste). Keine IP-Adresse gespeichert. |
+| Empfänger | Hoster (Auftragsverarbeiter, offen), E-Mail-Dienst für Systemmails (offen) |
+| Speicherdauer | bis zur Kontolöschung; unbestätigte Konten nach 7 Tagen (geplant), abgelaufene Sitzungen nach 30 Tagen (geplant) |
+| Technische Maßnahmen | Passwort-Hashing (PBKDF2), HttpOnly-Cookies, CSRF-Schutz, Rate Limiting, Sperre nach Fehlversuchen |
+
+## 2. Öffentliches Künstlerprofil
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | Darstellung der kreativen Identität (Kernfunktion der Plattform) |
+| Rechtsgrundlage | Vertrag (Art. 6 Abs. 1 lit. b) |
+| Betroffene | Künstler |
+| Datenkategorien | Künstlername, Benutzername, Bio (Freitext), Disziplinen, externe Links, Profilbild, Banner, Einstellung „Kommentare erlauben" |
+| Sichtbarkeit | öffentlich, sobald die E-Mail-Adresse bestätigt ist. Die E-Mail-Adresse wird nie angezeigt. |
+| Empfänger | alle Besucher, Suchmaschinen (öffentliche Seite) |
+| Speicherdauer | bis zur Kontolöschung oder Änderung durch den Nutzer |
+| Hinweis | Nutzer entscheiden selbst, was sie in Bio und Links veröffentlichen. Im Registrierungsformular steht, dass das Profil öffentlich ist. |
+
+## 3. Hochgeladene Bilder (Avatar, Banner)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | Darstellung auf dem Profil |
+| Rechtsgrundlage | Vertrag (Art. 6 Abs. 1 lit. b) |
+| Datenminimierung | Das Original wird nicht gespeichert. Bilder werden neu kodiert (WebP): **EXIF-, GPS- und Kameradaten werden entfernt**. |
+| Speicherort | lokal in der Entwicklung; später Objektspeicher (Auftragsverarbeiter, offen) |
+| Speicherdauer | bis zum Ersetzen oder Entfernen durch den Nutzer, spätestens mit der Kontolöschung. Die Dateibereinigung bei Kontolöschung folgt in Phase 6. |
+
+## 4. Systemmails
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | E-Mail-Bestätigung, Passwort zurücksetzen, Sicherheitsbenachrichtigungen |
+| Rechtsgrundlage | Vertrag (Art. 6 Abs. 1 lit. b) |
+| Datenkategorien | E-Mail-Adresse, Künstlername (in der Anrede), einmalige Links |
+| Empfänger | E-Mail-Dienst (Auftragsverarbeiter, offen). In der Entwicklung nur Dateien auf dem eigenen Rechner. |
+| Speicherdauer | beim Dienstleister nach dessen Vorgabe (AVV prüfen), Links 24 Stunden gültig |
+
+## 5. Zugriffe auf das Endgerät (Cookies, lokaler Speicher)
+
+Siehe [../bauphasen.md](../bauphasen.md), Abschnitt 2.5. Alle aktuellen Einträge sind technisch notwendig oder vom Nutzer gewünscht (kein Einwilligungsbanner nötig).
+
+## 6. Noch nicht erfasst (kommt mit den Phasen)
+
+- Werke, Medien und Sammlungen (Phase 3 und 4)
+- Kommentare und Meldungen (Phase 5)
+- Server-Logs, Backups, Datenexport und Löschung (Phase 6 und 8)

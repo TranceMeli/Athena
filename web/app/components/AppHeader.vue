@@ -34,6 +34,12 @@ async function onLogout() {
       <ClientOnly>
         <template v-if="user">
           <NuxtLink
+            class="header__link"
+            to="/studio/profile"
+          >
+            {{ $t('nav.studio') }}
+          </NuxtLink>
+          <NuxtLink
             class="btn btn--outline"
             to="/account"
           >

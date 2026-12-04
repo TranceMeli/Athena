@@ -1,4 +1,6 @@
+using Athena.Api.Features.Disciplines;
 using Athena.Api.Features.Identity;
+using Athena.Api.Features.Media;
 using Athena.Api.Features.Profiles;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
@@ -19,6 +21,16 @@ public sealed class AthenaDbContext(DbContextOptions<AthenaDbContext> options)
     public DbSet<ArtistProfile> ArtistProfiles => Set<ArtistProfile>();
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
+    public DbSet<ExternalLink> ExternalLinks => Set<ExternalLink>();
+
+    public DbSet<Discipline> Disciplines => Set<Discipline>();
+
+    public DbSet<ArtistDiscipline> ArtistDisciplines => Set<ArtistDiscipline>();
+
+    public DbSet<MediaAsset> MediaAssets => Set<MediaAsset>();
+
+    public DbSet<MediaVariant> MediaVariants => Set<MediaVariant>();
 
     /// <summary>Schluessel fuer Token (E-Mail-Bestaetigung, Passwort-Reset), damit sie Neustarts ueberleben.</summary>
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
@@ -60,5 +72,31 @@ public sealed class AthenaDbContext(DbContextOptions<AthenaDbContext> options)
             .WithOne()
             .HasForeignKey<ArtistProfile>(p => p.UserId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        // Disziplinen und Bilder gehoeren zu einem Profil und verschwinden mit ihm.
+        builder.Entity<ArtistDiscipline>()
+            .HasOne<ArtistProfile>()
+            .WithMany()
+            .HasForeignKey(d => d.ProfileId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<MediaAsset>()
+            .HasOne<ArtistProfile>()
+            .WithMany()
+            .HasForeignKey(a => a.OwnerProfileId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Avatar und Banner verweisen auf Bilder; fehlt ein Bild, bleibt das Profil bestehen.
+        builder.Entity<ArtistProfile>()
+            .HasOne<MediaAsset>()
+            .WithMany()
+            .HasForeignKey(p => p.AvatarAssetId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        builder.Entity<ArtistProfile>()
+            .HasOne<MediaAsset>()
+            .WithMany()
+            .HasForeignKey(p => p.BannerAssetId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }
