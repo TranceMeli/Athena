@@ -35,6 +35,17 @@ public static class AuthEmails
         you can ignore this message and your password will stay the same.
         """);
 
+    public static EmailMessage AccountDeleted(string to) => new(
+        to,
+        "Your ATHENA account was deleted",
+        """
+        Hello,
+
+        Your ATHENA account and all content that belonged to it (profile, works, collections, files) were deleted. Comments you wrote on other pages stay there without your name.
+
+        If you did not do this, please contact us right away.
+        """);
+
     public static EmailMessage PasswordChanged(string to) => new(
         to,
         "Your password was changed",

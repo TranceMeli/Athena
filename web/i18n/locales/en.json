@@ -139,6 +139,23 @@
       "revokeAll": "Sign out on all devices",
       "empty": "No active sessions.",
       "loadFailed": "Sessions could not be loaded."
+    },
+    "data": {
+      "title": "Your data",
+      "intro": "Download everything ATHENA stores about you as one JSON file: account, profile, works, collections, comments, favorites and inquiries. Password hashes are never included.",
+      "download": "Download my data",
+      "failed": "The download did not work. Please try again."
+    },
+    "delete": {
+      "title": "Delete account",
+      "intro": "This permanently deletes your account, profile, works, collections and all files. It cannot be undone. Comments you wrote on other pages stay there without your name.",
+      "password": "Your password",
+      "confirm": "I understand that this cannot be undone.",
+      "submit": "Delete my account permanently"
+    },
+    "deleted": {
+      "title": "Your account was deleted",
+      "text": "Your account and all of your content have been removed. We sent a short confirmation to your email address."
     }
   },
   "legal": {
@@ -264,7 +281,8 @@
       "profile": "Profile",
       "works": "Works",
       "collections": "Collections",
-      "inbox": "Inbox"
+      "inbox": "Inbox",
+      "overview": "Overview"
     },
     "works": {
       "title": "Works",
@@ -631,6 +649,21 @@
       "shown": "The comment is visible again.",
       "onProfile": "On your profile",
       "inquiryDeleted": "The inquiry was deleted."
+    },
+    "dashboard": {
+      "title": "Overview",
+      "intro": "What you have in your studio right now.",
+      "loadFailed": "The overview could not be loaded.",
+      "content": "Your content",
+      "works": "Works",
+      "breakdown": "{public} public, {scheduled} scheduled, {draft} drafts, {private} private",
+      "collections": "Collections and series",
+      "newComments": "New comments",
+      "newInquiries": "New inquiries",
+      "storage": "Storage used",
+      "files": "{count} file | {count} files",
+      "noTracking": "ATHENA does not count visits, views or favorites. These numbers only describe your own content.",
+      "viewProfile": "View my public profile"
     }
   },
   "works": {
@@ -814,7 +847,8 @@
     "deleted": "The comment was deleted.",
     "hiddenDone": "The comment is hidden.",
     "reported": "Thank you. We will take a look.",
-    "deletedPlaceholder": "This comment was deleted."
+    "deletedPlaceholder": "This comment was deleted.",
+    "deletedUser": "Deleted user"
   },
   "inquiry": {
     "title": "Get in touch with {name}",

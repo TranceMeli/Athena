@@ -1,3 +1,4 @@
+using Athena.Api.Common.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -33,6 +34,12 @@ public sealed class Follow
     public Guid ProfileId { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
+}
+
+public static class SocialFeature
+{
+    public static IServiceCollection AddSocialFeature(this IServiceCollection services) =>
+        services.AddScoped<IUserDataSource, SocialDataSource>();
 }
 
 public sealed class FavoriteConfiguration : IEntityTypeConfiguration<Favorite>

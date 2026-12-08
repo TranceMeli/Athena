@@ -12,7 +12,8 @@ Alle Diagramme sind Mermaid-Blöcke in Markdown. GitHub, VS Code (mit Markdown-V
 | Werk aufrufen (Sequenz) | [06-view-work-sequence.md](06-view-work-sequence.md) |
 | Backend-Module und Verträge | [07-backend-modules.md](07-backend-modules.md) |
 | Upload-Assistent (Zustände, Sequenz) | [08-upload-wizard.md](08-upload-wizard.md) |
+| Konto löschen und Aufräumen | [09-account-deletion.md](09-account-deletion.md) |
 
-Stand: Phase 5. Geplante, noch nicht gebaute Teile sind in den Diagrammen ausdrücklich als „geplant“ gekennzeichnet.
+Stand: Phase 6 (ohne MFA und Audit-Protokoll). Geplante, noch nicht gebaute Teile sind in den Diagrammen ausdrücklich als „geplant“ gekennzeichnet.
 
 Änderungen an Konzept oder Datenmodell zuerst hier nachziehen, damit Diagramme und Code nicht auseinanderlaufen.

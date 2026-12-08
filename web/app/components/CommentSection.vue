@@ -125,6 +125,10 @@ function toggleReply(id: string) {
   replyDraft.value = ''
 }
 
+function nameOf(entry: CommentItem) {
+  return entry.authorName ?? t('comments.deletedUser')
+}
+
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric' })
 }
@@ -242,9 +246,13 @@ const count = computed(() => items.value.reduce((n, c) => n + (c.deleted ? 0 : 1
                 </p>
                 <template v-else>
                   <header class="comment__head">
-                    <NuxtLink :to="profilePath(entry.authorUsername ?? '')">
+                    <NuxtLink
+                      v-if="entry.authorUsername"
+                      :to="profilePath(entry.authorUsername)"
+                    >
                       <strong>{{ entry.authorName }}</strong>
                     </NuxtLink>
+                    <strong v-else>{{ $t('comments.deletedUser') }}</strong>
                     <time
                       class="muted"
                       :datetime="entry.createdAt"
@@ -310,7 +318,7 @@ const count = computed(() => items.value.reduce((n, c) => n + (c.deleted ? 0 : 1
                       :aria-expanded="replyTo === entry.id"
                       @click="toggleReply(entry.id)"
                     >
-                      {{ $t('comments.reply') }}<span class="visually-hidden"> {{ $t('comments.to', { name: entry.authorName }) }}</span>
+                      {{ $t('comments.reply') }}<span class="visually-hidden"> {{ $t('comments.to', { name: nameOf(entry) }) }}</span>
                     </button>
                     <button
                       v-if="entry.mine"
@@ -326,7 +334,7 @@ const count = computed(() => items.value.reduce((n, c) => n + (c.deleted ? 0 : 1
                       type="button"
                       @click="remove(entry)"
                     >
-                      {{ $t('comments.delete') }}<span class="visually-hidden"> {{ $t('comments.by', { name: entry.authorName }) }}</span>
+                      {{ $t('comments.delete') }}<span class="visually-hidden"> {{ $t('comments.by', { name: nameOf(entry) }) }}</span>
                     </button>
                     <button
                       v-if="isOwner && !entry.mine"
@@ -334,7 +342,7 @@ const count = computed(() => items.value.reduce((n, c) => n + (c.deleted ? 0 : 1
                       type="button"
                       @click="hide(entry)"
                     >
-                      {{ $t('comments.hide') }}<span class="visually-hidden"> {{ $t('comments.by', { name: entry.authorName }) }}</span>
+                      {{ $t('comments.hide') }}<span class="visually-hidden"> {{ $t('comments.by', { name: nameOf(entry) }) }}</span>
                     </button>
                     <button
                       v-if="!entry.mine"
@@ -343,7 +351,7 @@ const count = computed(() => items.value.reduce((n, c) => n + (c.deleted ? 0 : 1
                       :aria-expanded="reporting === entry.id"
                       @click="reporting = reporting === entry.id ? null : entry.id"
                     >
-                      {{ $t('comments.report') }}<span class="visually-hidden"> {{ $t('comments.by', { name: entry.authorName }) }}</span>
+                      {{ $t('comments.report') }}<span class="visually-hidden"> {{ $t('comments.by', { name: nameOf(entry) }) }}</span>
                     </button>
                   </div>
 

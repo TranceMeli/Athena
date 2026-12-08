@@ -23,7 +23,8 @@ public sealed class Comment
 {
     public Guid Id { get; set; }
 
-    public Guid AuthorUserId { get; set; }
+    /// <summary>Autor. Leer, wenn das Konto geloescht wurde: der Kommentar bleibt anonymisiert ("Deleted user").</summary>
+    public Guid? AuthorUserId { get; set; }
 
     public Guid ProfileId { get; set; }
 

@@ -17,6 +17,8 @@ public sealed class AthenaOptions
 
     public RateLimitOptions RateLimits { get; set; } = new();
 
+    public RetentionOptions Retention { get; set; } = new();
+
     public StorageOptions Storage { get; set; } = new();
 }
 
@@ -43,6 +45,15 @@ public sealed class MailOptions
 
     /// <summary>Ordner (relativ zum Content-Root) fuer den Entwicklungsversand als Dateien.</summary>
     public string DevPickupDirectory { get; set; } = ".dev-mail";
+}
+
+public sealed class RetentionOptions
+{
+    /// <summary>Tage, die als geloescht markierte Werke und Sammlungen aufbewahrt werden, bevor sie endgueltig verschwinden.</summary>
+    public int DeletedDays { get; set; } = 30;
+
+    /// <summary>Tage, nach denen ein leerer Entwurf "Untitled work" ohne Inhalt entfernt wird.</summary>
+    public int AbandonedDraftDays { get; set; } = 30;
 }
 
 public sealed class RateLimitOptions

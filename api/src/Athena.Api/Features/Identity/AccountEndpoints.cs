@@ -249,7 +249,7 @@ public static class AccountEndpoints
     }
 
     /// <summary>Prueft das aktuelle Passwort. Falsche Eingaben zaehlen als Fehlversuch (Sperre bei zu vielen).</summary>
-    private static async Task<bool> VerifyCurrentPasswordAsync(UserManager<AppUser> users, AppUser user, string password)
+    internal static async Task<bool> VerifyCurrentPasswordAsync(UserManager<AppUser> users, AppUser user, string password)
     {
         if (await users.IsLockedOutAsync(user))
         {
@@ -266,7 +266,7 @@ public static class AccountEndpoints
         return false;
     }
 
-    private static IResult WrongCurrentPassword() =>
+    internal static IResult WrongCurrentPassword() =>
         Results.ValidationProblem(new Dictionary<string, string[]>
         {
             ["currentPassword"] = ["Your current password is incorrect."],

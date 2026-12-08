@@ -1,6 +1,6 @@
 # Domänenmodell
 
-Entitäten und Beziehungen von ATHENA, so wie sie in der Datenbank stehen (Stand Phase 5). Enums stehen als Text im Kommentar der jeweiligen Spalte, `text_array` ist eine PostgreSQL-Textliste.
+Entitäten und Beziehungen von ATHENA, so wie sie in der Datenbank stehen (Stand Phase 6). Enums stehen als Text im Kommentar der jeweiligen Spalte, `text_array` ist eine PostgreSQL-Textliste.
 
 Regeln, die das Diagramm nicht ausdrückt:
 
@@ -186,7 +186,7 @@ erDiagram
 
 ## Kommentare, Meldungen und Anfragen (Phase 5)
 
-- `Comment`: `profile_id` ist immer das Profil, dem das Ziel gehört; `work_id` ist leer bei Kommentaren auf dem Profil. Antworten nur auf Hauptkommentare (`parent_id` leer, eine Ebene). Gelöscht heißt `status = Deleted` und leerer Text. Keine IP-Speicherung. `seen_by_owner_at` leer = neu im Posteingang.
+- `Comment`: `profile_id` ist immer das Profil, dem das Ziel gehört; `work_id` ist leer bei Kommentaren auf dem Profil. Antworten nur auf Hauptkommentare (`parent_id` leer, eine Ebene). Gelöscht heißt `status = Deleted` und leerer Text. `author_user_id` wird leer, wenn das Konto des Autors gelöscht wird (Kommentar bleibt anonym). Keine IP-Speicherung. `seen_by_owner_at` leer = neu im Posteingang.
 - `CommentReport`: Meldung eines sichtbaren Kommentars durch einen Nutzer, je Nutzer und Kommentar einmal. `resolved_at` setzt der Admin.
 - `Inquiry`: Anfrage eines Besuchers an einen Künstler. Wird das Werk gelöscht, bleibt die Anfrage (Verweis wird leer).
 
@@ -203,7 +203,7 @@ erDiagram
 
     Comment {
         uuid id PK
-        uuid author_user_id FK
+        uuid author_user_id FK "leer nach Kontolöschung"
         uuid profile_id FK
         uuid work_id FK
         uuid parent_id FK

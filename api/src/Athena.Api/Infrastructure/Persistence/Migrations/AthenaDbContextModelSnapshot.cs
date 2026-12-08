@@ -30,7 +30,7 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<Guid>("AuthorUserId")
+                    b.Property<Guid?>("AuthorUserId")
                         .HasColumnType("uuid")
                         .HasColumnName("author_user_id");
 
@@ -1293,8 +1293,7 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
                     b.HasOne("Athena.Api.Features.Identity.AppUser", null)
                         .WithMany()
                         .HasForeignKey("AuthorUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
+                        .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_comments_users_author_user_id");
 
                     b.HasOne("Athena.Api.Features.Conversations.Comment", null)

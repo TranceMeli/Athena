@@ -80,9 +80,12 @@ public sealed class TestClient(HttpClient http, CookieContainer jar)
         return await SendWithCsrfAsync(request, withCsrf, configure: null);
     }
 
-    public async Task<HttpResponseMessage> DeleteAsync(string path, bool withCsrf = true)
+    public async Task<HttpResponseMessage> DeleteAsync(string path, bool withCsrf = true, object? body = null)
     {
-        var request = new HttpRequestMessage(HttpMethod.Delete, path);
+        var request = new HttpRequestMessage(HttpMethod.Delete, path)
+        {
+            Content = body is null ? null : JsonContent.Create(body),
+        };
         return await SendWithCsrfAsync(request, withCsrf, configure: null);
     }
 

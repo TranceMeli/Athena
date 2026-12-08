@@ -88,6 +88,16 @@ Regel: Pull Requests, die Daten, Dienste oder Cookies ändern, aktualisieren die
 | Speicherdauer | Kommentare und Meldungen bis zum Löschen oder bis zum Löschen des Kontos oder Profils. Anfragen bis der Künstler sie löscht oder sein Profil verschwindet. Aufräumfristen folgen in Phase 6 |
 | Schutz | Ratenbegrenzung (Kommentare je Nutzer, Anfragen je IP, die IP wird dafür nur im Arbeitsspeicher gezählt), Honeypot gegen Bots, reiner Text (kein HTML) |
 
+## 3e. Auskunft, Export, Löschung und Aufräumen (Phase 6)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | Auskunft und Datenübertragbarkeit (Art. 15 und 20), Löschung (Art. 17), Datensparsamkeit durch Aufräumen |
+| Export | JSON-Datei mit allen eigenen Daten, nur für den angemeldeten Nutzer, ohne Passwort-Hashes und Tokens |
+| Löschung | Auf Wunsch des Nutzers, mit Passwort. Konto, Profil, Werke, Sammlungen, Dateien, Favoriten, Folgen, Sitzungen und erhaltene Anfragen werden sofort entfernt. Kommentare auf fremden Seiten bleiben ohne Namen stehen (anonymisiert, kein Personenbezug mehr) |
+| Aufräumen | Als gelöscht markierte Werke und Sammlungen nach 30 Tagen endgültig; leere, liegengebliebene Entwürfe nach 30 Tagen |
+| Zahlen im Studio | Nur Zahlen zum eigenen Inhalt. Es werden keine Besuche, Aufrufe oder Favoriten gezählt oder ausgewertet |
+
 ## 4. Systemmails
 
 | Feld | Inhalt |
@@ -104,5 +114,4 @@ Siehe [../bauphasen.md](../bauphasen.md), Abschnitt 2.5. Alle aktuellen Einträg
 
 ## 6. Noch nicht erfasst (kommt mit den Phasen)
 
-- Audio-Uploads (Phase 3c) und Sammlungen (Phase 4)
-- Server-Logs, Backups, Datenexport und Löschung (Phase 6 und 8)
+- Server-Logs und Backups (Phase 8)

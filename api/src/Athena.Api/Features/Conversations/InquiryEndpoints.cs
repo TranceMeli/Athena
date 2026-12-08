@@ -210,6 +210,9 @@ public static class InquiryEndpoints
 
 public static class ConversationsFeature
 {
+    public static IServiceCollection AddConversationsFeature(this IServiceCollection services) =>
+        services.AddScoped<IUserDataSource, ConversationsDataSource>();
+
     public static IEndpointRouteBuilder MapConversationsEndpoints(this IEndpointRouteBuilder app) =>
         app.MapCommentEndpoints().MapInquiryEndpoints();
 }

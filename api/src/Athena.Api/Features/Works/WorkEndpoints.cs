@@ -895,6 +895,9 @@ public static class WorksFeature
     {
         services.AddScoped<WorkPresenter>();
         services.AddScoped<IPortfolio, Portfolio>();
+        services.AddScoped<IUserDataSource, WorkDataSource>();
+        services.AddScoped<DeletedWorksPurger>();
+        services.AddHostedService<PurgeBackgroundService>();
         return services;
     }
 }

@@ -164,8 +164,8 @@ public sealed class AthenaDbContext(DbContextOptions<AthenaDbContext> options)
             .HasForeignKey(c => c.ProfileId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Kommentare verschwinden mit ihrem Autor, ihrem Profil und ihrem Werk; Meldungen mit dem Melder.
-        builder.Entity<Comment>().HasOne<AppUser>().WithMany().HasForeignKey(c => c.AuthorUserId).OnDelete(DeleteBehavior.Cascade);
+        // Kommentare werden bei der Kontoloeschung des Autors anonymisiert (Autor leer) und verschwinden mit Profil und Werk; Meldungen mit dem Melder.
+        builder.Entity<Comment>().HasOne<AppUser>().WithMany().HasForeignKey(c => c.AuthorUserId).OnDelete(DeleteBehavior.SetNull);
         builder.Entity<Comment>().HasOne<ArtistProfile>().WithMany().HasForeignKey(c => c.ProfileId).OnDelete(DeleteBehavior.Cascade);
         builder.Entity<Comment>().HasOne<CreativeWork>().WithMany().HasForeignKey(c => c.WorkId).OnDelete(DeleteBehavior.Cascade);
         builder.Entity<CommentReport>().HasOne<AppUser>().WithMany().HasForeignKey(r => r.ReporterUserId).OnDelete(DeleteBehavior.Cascade);

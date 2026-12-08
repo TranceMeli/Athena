@@ -27,6 +27,7 @@ public static class AuthEndpoints
 
         app.MapSessionEndpoints();
         app.MapAccountEndpoints();
+        app.MapPrivacyEndpoints();
         app.MapAdminEndpoints();
 
         return app;

@@ -72,6 +72,8 @@ try
     builder.Services.AddDisciplinesFeature();
     builder.Services.AddMediaFeature();
     builder.Services.AddWorksFeature();
+    builder.Services.AddSocialFeature();
+    builder.Services.AddConversationsFeature();
 
     builder.Services.AddProblemDetails();
     builder.Services.AddOpenApi();

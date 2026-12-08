@@ -3,6 +3,12 @@
     class="studio-nav"
     :aria-label="$t('studio.sections.label')"
   >
+    <NuxtLink
+      to="/studio"
+      exact-active-class="router-link-exact-active"
+    >
+      {{ $t('studio.sections.overview') }}
+    </NuxtLink>
     <NuxtLink to="/studio/profile">
       {{ $t('studio.sections.profile') }}
     </NuxtLink>

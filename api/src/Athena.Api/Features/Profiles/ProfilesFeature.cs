@@ -8,6 +8,7 @@ public static class ProfilesFeature
     {
         services.AddScoped<IProfileProvisioning, ProfileProvisioning>();
         services.AddScoped<IProfileLookup, ProfileLookup>();
+        services.AddScoped<IUserDataSource, ProfileDataSource>();
         return services;
     }
 }

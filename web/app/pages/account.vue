@@ -10,8 +10,9 @@ const auth = useAuth()
 useHead({ title: () => `${t('account.title')} – ${t('app.name')}` })
 
 // Wird der Nutzer anderswo abgemeldet (Sitzung beendet), verlaesst die Seite den geschuetzten Bereich.
+const accountDeleted = ref(false)
 watch(() => auth.user.value, async (user) => {
-  if (!user) {
+  if (!user && !accountDeleted.value) {
     await navigateTo('/login')
   }
 })
@@ -91,6 +92,46 @@ async function onLogoutAll() {
 }
 
 onMounted(loadSessions)
+
+// ---------- Meine Daten ----------
+const exportBusy = ref(false)
+const exportError = ref(false)
+
+/** Laedt die JSON-Datei mit allen eigenen Daten herunter (die API antwortet nur angemeldet, Cookies gehen mit). */
+async function onExport() {
+  exportBusy.value = true
+  exportError.value = false
+  try {
+    const response = await fetch('/api/me/export', { credentials: 'include' })
+    if (!response.ok) {
+      throw new Error(String(response.status))
+    }
+    const url = URL.createObjectURL(await response.blob())
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'athena-export.json'
+    link.click()
+    URL.revokeObjectURL(url)
+  } catch {
+    exportError.value = true
+  } finally {
+    exportBusy.value = false
+  }
+}
+
+// ---------- Konto loeschen ----------
+const deleteForm = useFormSubmit()
+const deletion = reactive({ password: '', confirm: false })
+
+async function onDeleteAccount() {
+  const ok = await deleteForm.run(() => nuxtApp.$api.delete('/api/me/account', { password: deletion.password }).then(() => true))
+  if (ok) {
+    accountDeleted.value = true
+    sessionHint.clear()
+    auth.user.value = null
+    await navigateTo('/account-deleted')
+  }
+}
 </script>
 
 <template>
@@ -362,6 +403,91 @@ onMounted(loadSessions)
         </button>
       </div>
     </section>
+
+    <section
+      class="card account__card"
+      aria-labelledby="data-title"
+    >
+      <h2 id="data-title">
+        {{ $t('account.data.title') }}
+      </h2>
+      <p class="muted">
+        {{ $t('account.data.intro') }}
+      </p>
+      <AlertMessage
+        v-if="exportError"
+        variant="error"
+      >
+        {{ $t('account.data.failed') }}
+      </AlertMessage>
+      <div>
+        <button
+          type="button"
+          class="btn btn--outline"
+          :disabled="exportBusy"
+          @click="onExport"
+        >
+          {{ $t('account.data.download') }}
+        </button>
+      </div>
+    </section>
+
+    <section
+      class="card account__card"
+      aria-labelledby="delete-title"
+    >
+      <h2 id="delete-title">
+        {{ $t('account.delete.title') }}
+      </h2>
+      <p class="muted">
+        {{ $t('account.delete.intro') }}
+      </p>
+      <form
+        class="account__form"
+        method="post"
+        novalidate
+        @submit.prevent="onDeleteAccount"
+      >
+        <AlertMessage
+          v-if="deleteForm.message.value && !deleteForm.fieldError('password') && !deleteForm.fieldError('currentPassword')"
+          variant="error"
+        >
+          {{ deleteForm.message.value }}
+        </AlertMessage>
+        <FormField
+          id="delete-password"
+          :label="$t('account.delete.password')"
+          :error="deleteForm.fieldError('password') ?? deleteForm.fieldError('currentPassword')"
+        >
+          <template #default="{ describedBy, invalid }">
+            <input
+              id="delete-password"
+              v-model="deletion.password"
+              type="password"
+              autocomplete="current-password"
+              :aria-describedby="describedBy"
+              :aria-invalid="invalid"
+            >
+          </template>
+        </FormField>
+        <label class="checkbox">
+          <input
+            v-model="deletion.confirm"
+            type="checkbox"
+          >
+          <span>{{ $t('account.delete.confirm') }}</span>
+        </label>
+        <div>
+          <button
+            type="submit"
+            class="btn btn--danger"
+            :disabled="deleteForm.disabled.value || !deletion.confirm || !deletion.password"
+          >
+            {{ $t('account.delete.submit') }}
+          </button>
+        </div>
+      </form>
+    </section>
   </div>
 </template>
 
@@ -379,6 +505,12 @@ onMounted(loadSessions)
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--space-4);
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
   }
 
   &__card {

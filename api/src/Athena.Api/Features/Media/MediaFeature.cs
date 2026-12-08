@@ -9,6 +9,7 @@ public static class MediaFeature
         services.AddSingleton<IMediaStorage, LocalDiskMediaStorage>();
         services.AddScoped<IProfileImages, ProfileImages>();
         services.AddScoped<IProfileAudio, ProfileAudio>();
+        services.AddScoped<IMediaCleanup, MediaCleanup>();
         return services;
     }
 }

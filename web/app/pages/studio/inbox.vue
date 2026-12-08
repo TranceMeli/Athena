@@ -192,9 +192,13 @@ const removeInquiry = (id: string) => run(() => nuxtApp.$api.delete(`/api/me/inq
             class="card inbox__item"
           >
             <p class="inbox__meta">
-              <NuxtLink :to="profilePath(c.authorUsername)">
+              <NuxtLink
+                v-if="c.authorUsername"
+                :to="profilePath(c.authorUsername)"
+              >
                 <strong>{{ c.authorName }}</strong>
               </NuxtLink>
+              <strong v-else>{{ $t('comments.deletedUser') }}</strong>
               <NuxtLink
                 v-if="c.workSlug"
                 :to="workPath(username, c.workSlug)"
@@ -228,14 +232,14 @@ const removeInquiry = (id: string) => run(() => nuxtApp.$api.delete(`/api/me/inq
                 type="button"
                 @click="hide(c.id, c.status !== 'Hidden')"
               >
-                {{ c.status === 'Hidden' ? $t('studio.inbox.show') : $t('comments.hide') }}<span class="visually-hidden"> {{ $t('comments.by', { name: c.authorName }) }}</span>
+                {{ c.status === 'Hidden' ? $t('studio.inbox.show') : $t('comments.hide') }}<span class="visually-hidden"> {{ $t('comments.by', { name: c.authorName || $t('comments.deletedUser') }) }}</span>
               </button>
               <button
                 class="btn btn--outline"
                 type="button"
                 @click="removeComment(c.id)"
               >
-                {{ $t('comments.delete') }}<span class="visually-hidden"> {{ $t('comments.by', { name: c.authorName }) }}</span>
+                {{ $t('comments.delete') }}<span class="visually-hidden"> {{ $t('comments.by', { name: c.authorName || $t('comments.deletedUser') }) }}</span>
               </button>
             </div>
           </li>

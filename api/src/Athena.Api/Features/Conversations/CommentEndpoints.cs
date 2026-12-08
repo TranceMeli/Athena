@@ -125,14 +125,19 @@ public static class CommentEndpoints
             .Take(MaxRoots * 5)
             .ToListAsync(ct);
 
-        var authors = await profiles.FindRefsByUserIdsAsync(all.Select(c => c.AuthorUserId).Distinct().ToList(), ct);
+        var authors = await profiles.FindRefsByUserIdsAsync(all.Where(c => c.AuthorUserId != null).Select(c => c.AuthorUserId!.Value).Distinct().ToList(), ct);
         var me = user.GetUserId();
         var replies = all.Where(c => c.ParentId is not null && c.Status == CommentStatus.Visible).ToLookup(c => c.ParentId!.Value);
 
         CommentDto Map(Comment c, IReadOnlyList<CommentDto> children)
         {
             var deleted = c.Status == CommentStatus.Deleted;
-            authors.TryGetValue(c.AuthorUserId, out var a);
+            ProfileRef? a = null;
+            if (c.AuthorUserId is { } authorId)
+            {
+                authors.TryGetValue(authorId, out a);
+            }
+
             return new CommentDto(
                 c.Id,
                 deleted ? null : a?.Username,
@@ -317,7 +322,7 @@ public static class CommentEndpoints
             .OrderByDescending(c => c.CreatedAt)
             .Take(MaxInbox)
             .ToListAsync(ct);
-        var authors = await profiles.FindRefsByUserIdsAsync(rows.Select(c => c.AuthorUserId).Distinct().ToList(), ct);
+        var authors = await profiles.FindRefsByUserIdsAsync(rows.Where(c => c.AuthorUserId != null).Select(c => c.AuthorUserId!.Value).Distinct().ToList(), ct);
 
         var works = new Dictionary<Guid, PortfolioWork?>();
         foreach (var workId in rows.Where(c => c.WorkId is not null).Select(c => c.WorkId!.Value).Distinct())
@@ -327,7 +332,12 @@ public static class CommentEndpoints
 
         var items = rows.Select(c =>
         {
-            authors.TryGetValue(c.AuthorUserId, out var a);
+            ProfileRef? a = null;
+            if (c.AuthorUserId is { } authorId)
+            {
+                authors.TryGetValue(authorId, out a);
+            }
+
             PortfolioWork? work = null;
             if (c.WorkId is { } w)
             {
@@ -361,7 +371,7 @@ public static class CommentEndpoints
         var open = await db.CommentReports.AsNoTracking().Where(r => r.ResolvedAt == null).ToListAsync(ct);
         var ids = open.Select(r => r.CommentId).Distinct().ToList();
         var comments = await db.Comments.AsNoTracking().Where(c => ids.Contains(c.Id)).ToDictionaryAsync(c => c.Id, ct);
-        var authors = await profiles.FindRefsByUserIdsAsync(comments.Values.Select(c => c.AuthorUserId).Distinct().ToList(), ct);
+        var authors = await profiles.FindRefsByUserIdsAsync(comments.Values.Where(c => c.AuthorUserId != null).Select(c => c.AuthorUserId!.Value).Distinct().ToList(), ct);
         var owners = await profiles.FindRefsByProfileIdsAsync(comments.Values.Select(c => c.ProfileId).Distinct().ToList(), ct);
 
         var result = open.GroupBy(r => r.CommentId)
@@ -369,7 +379,12 @@ public static class CommentEndpoints
             .Select(g =>
             {
                 var c = comments[g.Key];
-                authors.TryGetValue(c.AuthorUserId, out var a);
+                ProfileRef? a = null;
+            if (c.AuthorUserId is { } authorId)
+            {
+                authors.TryGetValue(authorId, out a);
+            }
+
                 owners.TryGetValue(c.ProfileId, out var o);
                 return new AdminReport(c.Id, c.Body, c.Status.ToString(), a?.Username ?? "", o?.Username, g.Count(),
                     g.Select(r => r.Reason).Take(5).ToList(), g.Min(r => r.CreatedAt));

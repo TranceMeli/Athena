@@ -1,6 +1,6 @@
 # Anwendungsfälle
 
-Mermaid kennt kein UML-Anwendungsfalldiagramm, daher als Flussdiagramm: Akteure links, Anwendungsfälle in Bereichen rechts. Gestrichelte Kästen sind geplant (Phase 6 und 7), alle anderen sind gebaut (Stand Phase 5).
+Mermaid kennt kein UML-Anwendungsfalldiagramm, daher als Flussdiagramm: Akteure links, Anwendungsfälle in Bereichen rechts. Alle gezeigten Anwendungsfälle sind gebaut (Stand Phase 6); erweiterte Filter und kuratierte Sammlungen in Entdecken folgen mit Phase 7.
 Rechte werden vererbt: Angemeldete Nutzer können alles, was Besucher können. Künstler können alles, was angemeldete Nutzer können. Jeder Nutzer ist zugleich Künstler mit eigenem Profil.
 
 ```mermaid
@@ -41,7 +41,7 @@ flowchart LR
         UC15("Sammlungen und Serien verwalten, Reihenfolge festlegen")
         UC18("Highlights auf dem Profil wählen")
         UC16("Kommentare und Anfragen im Posteingang, ausblenden, löschen")
-        UC19("Statistiken ansehen")
+        UC19("Zahlen zum eigenen Inhalt ansehen")
     end
 
     subgraph Admin_["Verwaltung"]
@@ -77,8 +77,6 @@ flowchart LR
     UC4 -. "include, Konto nötig" .-> UC3
     UC30 -. "include, Konto nötig" .-> UC3
 
-    classDef planned stroke-dasharray: 5 3
-    class UC19,UC32 planned
 ```
 
 | Bereich | Stand |
@@ -88,5 +86,5 @@ flowchart LR
 | Werke, Sichtbarkeit, Freundes-Link, Entdecken, Zoom, Audio, Upload-Assistent, Einstellungen | gebaut (Phase 3) |
 | Sammlungen, Serien, Highlights, Favoriten, Folgen | gebaut (Phase 4) |
 | Kommentare mit Moderation und Meldungen, Anfragen, Teilen | gebaut (Phase 5), Einbetten bewusst später |
-| Statistiken, Konto löschen, Export | geplant (Phase 6) |
+| Übersicht mit Zahlen (ohne Tracking), Konto löschen, Datenexport, Aufräumjob | gebaut (Phase 6) |
 | Erweiterte Filter | geplant (Phase 7) |

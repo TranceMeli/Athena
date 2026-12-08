@@ -1,4 +1,6 @@
 using System.Text.RegularExpressions;
+using Athena.Api.Common.Authorization;
+using Athena.Api.Common.Contracts;
 
 namespace Athena.Api.Features.Media;
 
@@ -35,6 +37,13 @@ public static partial class MediaEndpoints
             // Audio braucht Range-Anfragen (Vor- und Zurueckspulen, Weiterladen); fuer Bilder schadet es nicht.
             return Results.Stream(stream, contentType, enableRangeProcessing: true);
         }).WithTags("Media");
+
+        app.MapGet("/api/me/media/usage", async (System.Security.Claims.ClaimsPrincipal user, IProfileLookup profiles, IMediaCleanup media, CancellationToken cancellationToken) =>
+        {
+            var userId = user.GetUserId()!.Value;
+            var profile = await profiles.FindRefByUserIdAsync(userId, cancellationToken);
+            return Results.Ok(profile is null ? new MediaUsage(0, 0) : await media.GetUsageAsync(profile.ProfileId, cancellationToken));
+        }).WithTags("Media").RequireAuthorization();
 
         return app;
     }
