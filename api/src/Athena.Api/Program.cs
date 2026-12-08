@@ -2,6 +2,7 @@ using Athena.Api.Common.Configuration;
 using Athena.Api.Common.Email;
 using Athena.Api.Common.RateLimiting;
 using Athena.Api.Common.Security;
+using Athena.Api.Features.Conversations;
 using Athena.Api.Features.Disciplines;
 using Athena.Api.Features.Health;
 using Athena.Api.Features.Identity;
@@ -61,7 +62,9 @@ try
 
     builder.Services.AddSingleton<IEmailSender, DevFileEmailSender>();
     builder.Services.AddAthenaRateLimiting(
-        builder.Configuration.GetValue("Athena:RateLimits:AuthPerMinute", 10));
+        builder.Configuration.GetValue("Athena:RateLimits:AuthPerMinute", 10),
+        builder.Configuration.GetValue("Athena:RateLimits:CommentsPerMinute", 10),
+        builder.Configuration.GetValue("Athena:RateLimits:InquiriesPer10Minutes", 5));
 
     builder.Services.AddAthenaCsrf();
     builder.Services.AddIdentityFeature();
@@ -78,8 +81,9 @@ try
     app.UseExceptionHandler();
     app.UseStatusCodePages();
     app.UseSerilogRequestLogging();
-    app.UseRateLimiter();
     app.UseAuthentication();
+    app.UseRateLimiter(); // nach der Anmeldung, damit die Kommentar-Grenze je Nutzer greift
+
     app.UseAuthorization();
     app.UseAthenaCsrf();
 
@@ -97,6 +101,7 @@ try
     app.MapWorkEndpoints();
     app.MapCollectionEndpoints();
     app.MapSocialEndpoints();
+    app.MapConversationsEndpoints();
 
     app.Run();
 }

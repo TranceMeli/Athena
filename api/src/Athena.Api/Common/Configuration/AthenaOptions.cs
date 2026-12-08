@@ -49,6 +49,12 @@ public sealed class RateLimitOptions
 {
     /// <summary>Erlaubte Anfragen pro Minute und IP an Auth-Endpunkte.</summary>
     public int AuthPerMinute { get; set; } = 10;
+
+    /// <summary>Erlaubte Kommentare pro Minute und Nutzer.</summary>
+    public int CommentsPerMinute { get; set; } = 10;
+
+    /// <summary>Erlaubte Anfragen an Kuenstler pro 10 Minuten und IP.</summary>
+    public int InquiriesPer10Minutes { get; set; } = 5;
 }
 
 public sealed class AuthOptions
@@ -167,6 +173,11 @@ public sealed class AthenaOptionsValidator(string environmentName) : IValidateOp
         if (options.RateLimits.AuthPerMinute is < 1 or > 100_000)
         {
             failures.Add("Athena:RateLimits:AuthPerMinute must be between 1 and 100000.");
+        }
+
+        if (options.RateLimits.CommentsPerMinute is < 1 or > 100_000 || options.RateLimits.InquiriesPer10Minutes is < 1 or > 100_000)
+        {
+            failures.Add("Athena:RateLimits:CommentsPerMinute and InquiriesPer10Minutes must be between 1 and 100000.");
         }
 
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);

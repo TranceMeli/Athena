@@ -6,6 +6,25 @@ namespace Athena.Api.Features.Works;
 
 public sealed class Portfolio(AthenaDbContext db, IProfileLookup profiles, IAccountStatus accounts, TimeProvider time) : IPortfolio
 {
+    public async Task<PortfolioWork?> FindWorkAsync(Guid profileId, string slug, CancellationToken cancellationToken)
+    {
+        var work = await db.CreativeWorks.AsNoTracking()
+            .FirstOrDefaultAsync(w => w.ProfileId == profileId && w.Slug == slug && w.DeletedAt == null, cancellationToken);
+        return await ToPortfolioWorkAsync(work, cancellationToken);
+    }
+
+    public async Task<PortfolioWork?> FindWorkAsync(Guid workId, CancellationToken cancellationToken)
+    {
+        var work = await db.CreativeWorks.AsNoTracking().FirstOrDefaultAsync(w => w.Id == workId && w.DeletedAt == null, cancellationToken);
+        return await ToPortfolioWorkAsync(work, cancellationToken);
+    }
+
+    private async Task<PortfolioWork?> ToPortfolioWorkAsync(CreativeWork? work, CancellationToken cancellationToken) =>
+        work is null
+            ? null
+            : new PortfolioWork(work.Id, work.ProfileId, work.Title, work.Slug,
+                work.IsLive(time.GetUtcNow()) && await AuthorActiveAsync(work.ProfileId, cancellationToken));
+
     public async Task<bool> IsPublicWorkAsync(Guid workId, CancellationToken cancellationToken)
     {
         var now = time.GetUtcNow();

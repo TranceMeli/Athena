@@ -13,6 +13,6 @@ Alle Diagramme sind Mermaid-Blöcke in Markdown. GitHub, VS Code (mit Markdown-V
 | Backend-Module und Verträge | [07-backend-modules.md](07-backend-modules.md) |
 | Upload-Assistent (Zustände, Sequenz) | [08-upload-wizard.md](08-upload-wizard.md) |
 
-Stand: Phase 4. Geplante, noch nicht gebaute Teile sind in den Diagrammen ausdrücklich als „geplant“ gekennzeichnet.
+Stand: Phase 5. Geplante, noch nicht gebaute Teile sind in den Diagrammen ausdrücklich als „geplant“ gekennzeichnet.
 
 Änderungen an Konzept oder Datenmodell zuerst hier nachziehen, damit Diagramme und Code nicht auseinanderlaufen.

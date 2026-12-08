@@ -13,6 +13,12 @@ public sealed class AccountStatus(UserManager<AppUser> users) : IAccountStatus
         return user is { EmailConfirmed: true };
     }
 
+    public async Task<string?> GetEmailAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var user = await users.FindByIdAsync(userId.ToString());
+        return user is { EmailConfirmed: true } ? user.Email : null;
+    }
+
     public async Task<IReadOnlySet<Guid>> FilterActiveAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken)
     {
         if (userIds.Count == 0)

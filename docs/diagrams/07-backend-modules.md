@@ -11,11 +11,12 @@ flowchart TB
         Media["Media<br/>Hochladen, Umwandeln, Ausliefern"]
         Works["Works<br/>Werke, Sammlungen, Serien, Freundes-Links, Highlights"]
         Social["Social<br/>Favoriten, Folgen"]
+        Conversations["Conversations<br/>Kommentare, Meldungen, Anfragen"]
         Health["Health<br/>Systemstatus"]
     end
 
     subgraph Common["Common"]
-        Contracts["Contracts<br/>IMediaStorage, IProfileLookup, IMediaOwnership ..."]
+        Contracts["Contracts<br/>IMediaStorage, IProfileLookup, IPortfolio, IAccountStatus ..."]
         Shared["Gemeinsames<br/>Fehlerformat mit code, Zeit, Sicherheit"]
     end
 
@@ -25,6 +26,7 @@ flowchart TB
     Profiles --> Contracts
     Works --> Contracts
     Social --> Contracts
+    Conversations --> Contracts
     Media --> Contracts
     Identity --> Contracts
     Contracts -.->|"umgesetzt von"| Profiles

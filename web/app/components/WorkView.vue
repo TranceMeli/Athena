@@ -14,6 +14,8 @@ const props = defineProps<{
 }>()
 
 const route = useRoute()
+const auth = useAuth()
+const isOwner = computed(() => auth.user.value?.profile?.username?.toLowerCase() === props.work.author.username.toLowerCase())
 
 // Audio-Werke bekommen einen Player. Der Pfad (auch eines Freundes-Links) dient dem Mini-Player zum Zurueckfinden.
 const track = computed(() => (props.work.audio ? trackFromWork(props.work, props.work.audio, route.path) : null))
@@ -127,6 +129,10 @@ const showViewer = computed(() => props.work.images.length > 0 || props.work.med
             kind="works"
             :title="work.title"
           />
+          <ShareButton
+            :path="workPath(work.author.username, work.slug)"
+            :title="work.title"
+          />
         </div>
       </div>
     </div>
@@ -216,6 +222,22 @@ const showViewer = computed(() => props.work.images.length > 0 || props.work.med
         </ul>
       </section>
     </div>
+
+    <template v-if="!shared">
+      <ClientOnly>
+        <InquiryForm
+          v-if="!isOwner"
+          :username="work.author.username"
+          :display-name="work.author.displayName"
+          :work-slug="work.slug"
+          :work-title="work.title"
+        />
+      </ClientOnly>
+      <CommentSection
+        :username="work.author.username"
+        :slug="work.slug"
+      />
+    </template>
   </article>
 </template>
 

@@ -99,6 +99,9 @@ public interface IAccountStatus
 {
     Task<bool> IsActiveAsync(Guid userId, CancellationToken cancellationToken);
 
+    /// <summary>E-Mail-Adresse des Kontos (fuer Systemmails, z. B. Anfragen an den Kuenstler).</summary>
+    Task<string?> GetEmailAsync(Guid userId, CancellationToken cancellationToken);
+
     /// <summary>Gibt aus den uebergebenen Benutzern die aktiven zurueck (eine Abfrage statt einer je Benutzer).</summary>
     Task<IReadOnlySet<Guid>> FilterActiveAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken);
 }

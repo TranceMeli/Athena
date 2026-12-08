@@ -29,6 +29,8 @@ public static class ProblemCodes
     public const string WrongMediaKind = "wrong_media_kind";
     public const string LimitReached = "limit_reached";
     public const string CannotFollowSelf = "cannot_follow_self";
+    public const string CommentsDisabled = "comments_disabled";
+    public const string InvalidParent = "invalid_parent";
 
     /// <summary>ProblemDetails mit Titel, Status und Code.</summary>
     public static IResult Problem(string title, int statusCode, string code) =>

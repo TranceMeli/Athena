@@ -47,4 +47,4 @@ Merkmale:
 - Das Slug-Segment `c` ist reserviert: `/@name/c/slug` ist eine Sammlung oder Serie, alles andere ein Werk.
 - Fehlende und nicht erlaubte Werke geben dieselbe Antwort (404), damit die Sichtbarkeit nicht erraten werden kann.
 - Nur der Hash des Freundes-Links liegt in der Datenbank. Den Klartext sieht der Besitzer genau einmal beim Erzeugen.
-- Kommentare, Teilen und Einbetten (Phase 5) hängen später unter dem Werk.
+- Unter dem Werk laden Kommentare (`/api/profiles/{username}/works/{slug}/comments`) und das Anfrage-Formular nur im Browser nach. Über einen Freundes-Link erscheinen beide nicht.

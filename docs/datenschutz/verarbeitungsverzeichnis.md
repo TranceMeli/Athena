@@ -77,11 +77,22 @@ Regel: Pull Requests, die Daten, Dienste oder Cookies ändern, aktualisieren die
 | Freundes-Link | Token nur als Hash, widerrufbar, optional befristet. Zeigt auch private Werke der Sammlung. |
 | Speicherdauer | bis zum Löschen durch den Nutzer; Favoriten und Folgen verschwinden mit dem Konto; Sammlungen mit dem Profil (weiches Löschen, Aufräumen in Phase 6) |
 
+## 3d. Kommentare, Meldungen und Anfragen (Phase 5)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | Austausch zwischen Nutzern und Künstlern (Kommentare); Schutz vor Missbrauch (Meldungen); Kontakt für Kauf, Auftrag oder Zusammenarbeit (Anfragen) |
+| Rechtsgrundlage | Kommentare und Meldungen: Vertrag (Art. 6 Abs. 1 lit. b) und berechtigtes Interesse an Moderation (lit. f). Anfragen: Maßnahme auf Anfrage der betroffenen Person (lit. b), Absender ist keine Nutzerin und kein Nutzer |
+| Datenkategorien | Kommentar: Autor (Konto), Text, Zeitpunkt, Ziel, Status; keine IP-Adresse. Meldung: Melder (Konto), Grund. Anfrage: Name, E-Mail-Adresse, Nachricht, Art, Zeitpunkt |
+| Empfänger | Kommentare: öffentlich sichtbar (außer ausgeblendet). Anfragen: nur der Künstler (im Posteingang und per Mail). Meldungen: Admin |
+| Speicherdauer | Kommentare und Meldungen bis zum Löschen oder bis zum Löschen des Kontos oder Profils. Anfragen bis der Künstler sie löscht oder sein Profil verschwindet. Aufräumfristen folgen in Phase 6 |
+| Schutz | Ratenbegrenzung (Kommentare je Nutzer, Anfragen je IP, die IP wird dafür nur im Arbeitsspeicher gezählt), Honeypot gegen Bots, reiner Text (kein HTML) |
+
 ## 4. Systemmails
 
 | Feld | Inhalt |
 |---|---|
-| Zweck | E-Mail-Bestätigung, Passwort zurücksetzen, Sicherheitsbenachrichtigungen |
+| Zweck | E-Mail-Bestätigung, Passwort zurücksetzen, Sicherheitsbenachrichtigungen, Hinweis an den Künstler über eine neue Anfrage (enthält Name, Adresse und Text des Absenders) |
 | Rechtsgrundlage | Vertrag (Art. 6 Abs. 1 lit. b) |
 | Datenkategorien | E-Mail-Adresse, Künstlername (in der Anrede), einmalige Links |
 | Empfänger | E-Mail-Dienst (Auftragsverarbeiter, offen). In der Entwicklung nur Dateien auf dem eigenen Rechner. |
@@ -94,5 +105,4 @@ Siehe [../bauphasen.md](../bauphasen.md), Abschnitt 2.5. Alle aktuellen Einträg
 ## 6. Noch nicht erfasst (kommt mit den Phasen)
 
 - Audio-Uploads (Phase 3c) und Sammlungen (Phase 4)
-- Kommentare und Meldungen (Phase 5)
 - Server-Logs, Backups, Datenexport und Löschung (Phase 6 und 8)

@@ -95,6 +95,11 @@ useHead({ link: [{ rel: 'canonical', href: () => canonical.value }] })
         :display-name="profile.displayName"
       />
 
+      <ShareButton
+        :path="profilePath(profile.username)"
+        :title="profile.displayName"
+      />
+
       <ClientOnly>
         <NuxtLink
           v-if="isOwner"
@@ -252,6 +257,16 @@ useHead({ link: [{ rel: 'canonical', href: () => canonical.value }] })
         {{ $t('profile.noWorks') }}
       </p>
     </section>
+
+    <ClientOnly>
+      <InquiryForm
+        v-if="!isOwner"
+        :username="profile.username"
+        :display-name="profile.displayName"
+      />
+    </ClientOnly>
+
+    <CommentSection :username="profile.username" />
   </article>
 </template>
 

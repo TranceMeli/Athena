@@ -8,7 +8,7 @@ flowchart TB
 
     subgraph Local["Lokal (heute)"]
         Nuxt["Nuxt 4 Dev-Server :3000<br/>öffentlich SSR, /studio und /account SPA"]
-        Api["ASP.NET Core API :8081<br/>Module: Identity, Profiles, Disciplines,<br/>Media, Works, Social"]
+        Api["ASP.NET Core API :8081<br/>Module: Identity, Profiles, Disciplines,<br/>Media, Works, Social, Conversations"]
         Db[("PostgreSQL<br/>Datenbank athena")]
         Media[/"Medien auf Platte<br/>api/src/Athena.Api/.media"/]
         Mail[/"Mails als Dateien<br/>(Entwicklungs-Postfach)"/]

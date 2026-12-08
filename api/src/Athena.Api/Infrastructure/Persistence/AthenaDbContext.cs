@@ -1,3 +1,4 @@
+using Athena.Api.Features.Conversations;
 using Athena.Api.Features.Disciplines;
 using Athena.Api.Features.Identity;
 using Athena.Api.Features.Media;
@@ -49,6 +50,12 @@ public sealed class AthenaDbContext(DbContextOptions<AthenaDbContext> options)
     public DbSet<CollectionItem> CollectionItems => Set<CollectionItem>();
 
     public DbSet<CollectionShareLink> CollectionShareLinks => Set<CollectionShareLink>();
+
+    public DbSet<Comment> Comments => Set<Comment>();
+
+    public DbSet<CommentReport> CommentReports => Set<CommentReport>();
+
+    public DbSet<Inquiry> Inquiries => Set<Inquiry>();
 
     /// <summary>Schluessel fuer Token (E-Mail-Bestaetigung, Passwort-Reset), damit sie Neustarts ueberleben.</summary>
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
@@ -156,6 +163,16 @@ public sealed class AthenaDbContext(DbContextOptions<AthenaDbContext> options)
             .WithMany()
             .HasForeignKey(c => c.ProfileId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        // Kommentare verschwinden mit ihrem Autor, ihrem Profil und ihrem Werk; Meldungen mit dem Melder.
+        builder.Entity<Comment>().HasOne<AppUser>().WithMany().HasForeignKey(c => c.AuthorUserId).OnDelete(DeleteBehavior.Cascade);
+        builder.Entity<Comment>().HasOne<ArtistProfile>().WithMany().HasForeignKey(c => c.ProfileId).OnDelete(DeleteBehavior.Cascade);
+        builder.Entity<Comment>().HasOne<CreativeWork>().WithMany().HasForeignKey(c => c.WorkId).OnDelete(DeleteBehavior.Cascade);
+        builder.Entity<CommentReport>().HasOne<AppUser>().WithMany().HasForeignKey(r => r.ReporterUserId).OnDelete(DeleteBehavior.Cascade);
+
+        // Anfragen gehoeren zum Profil des Kuenstlers; das Werk darf verschwinden, die Anfrage bleibt.
+        builder.Entity<Inquiry>().HasOne<ArtistProfile>().WithMany().HasForeignKey(i => i.ProfileId).OnDelete(DeleteBehavior.Cascade);
+        builder.Entity<Inquiry>().HasOne<CreativeWork>().WithMany().HasForeignKey(i => i.WorkId).OnDelete(DeleteBehavior.SetNull);
 
         builder.Entity<WorkImage>()
             .HasOne<MediaAsset>()

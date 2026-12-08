@@ -30,6 +30,9 @@ public sealed class ProfileLookup(AthenaDbContext db) : IProfileLookup
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public Task<bool> AreCommentsEnabledAsync(Guid profileId, CancellationToken cancellationToken) =>
+        db.ArtistProfiles.AsNoTracking().AnyAsync(p => p.Id == profileId && p.CommentsEnabled, cancellationToken);
+
     public Task<ProfileRef?> FindRefByProfileIdAsync(Guid profileId, CancellationToken cancellationToken) =>
         db.ArtistProfiles
             .AsNoTracking()
@@ -44,6 +47,14 @@ public sealed class ProfileLookup(AthenaDbContext db) : IProfileLookup
             .Where(p => profileIds.Contains(p.Id))
             .Select(p => new ProfileRef(p.Id, p.UserId, p.Username, p.DisplayName))
             .ToDictionaryAsync(p => p.ProfileId, cancellationToken);
+
+    public async Task<IReadOnlyDictionary<Guid, ProfileRef>> FindRefsByUserIdsAsync(
+        IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken) =>
+        await db.ArtistProfiles
+            .AsNoTracking()
+            .Where(p => userIds.Contains(p.UserId))
+            .Select(p => new ProfileRef(p.Id, p.UserId, p.Username, p.DisplayName))
+            .ToDictionaryAsync(p => p.UserId, cancellationToken);
 
     public async Task<IReadOnlyList<ProfileRef>> FindRefsByUsernamesAsync(
         IReadOnlyCollection<string> usernames, CancellationToken cancellationToken)

@@ -1,6 +1,6 @@
 # Domänenmodell
 
-Entitäten und Beziehungen von ATHENA, so wie sie in der Datenbank stehen (Stand Phase 4). Enums stehen als Text im Kommentar der jeweiligen Spalte, `text_array` ist eine PostgreSQL-Textliste.
+Entitäten und Beziehungen von ATHENA, so wie sie in der Datenbank stehen (Stand Phase 5). Enums stehen als Text im Kommentar der jeweiligen Spalte, `text_array` ist eine PostgreSQL-Textliste.
 
 Regeln, die das Diagramm nicht ausdrückt:
 
@@ -184,21 +184,20 @@ erDiagram
     }
 ```
 
-## Geplant (Phase 5 und 6)
+## Kommentare, Meldungen und Anfragen (Phase 5)
 
-Noch nicht gebaut. Der Entwurf steht hier, damit das Datenmodell zu den Plänen passt.
-
-- `Comment`: genau eines von `profile_id` und `work_id` ist gesetzt (CHECK). Antworten nur auf Kommentare ohne `parent_id` (zwei Ebenen). Keine IP-Speicherung.
-- `Report`: Meldung eines Kommentars durch einen Nutzer.
-- `Inquiry`: Anfrage an einen Künstler (Kauf, Auftrag, Zusammenarbeit), E-Mail wird nur an den Künstler weitergegeben.
+- `Comment`: `profile_id` ist immer das Profil, dem das Ziel gehört; `work_id` ist leer bei Kommentaren auf dem Profil. Antworten nur auf Hauptkommentare (`parent_id` leer, eine Ebene). Gelöscht heißt `status = Deleted` und leerer Text. Keine IP-Speicherung. `seen_by_owner_at` leer = neu im Posteingang.
+- `CommentReport`: Meldung eines sichtbaren Kommentars durch einen Nutzer, je Nutzer und Kommentar einmal. `resolved_at` setzt der Admin.
+- `Inquiry`: Anfrage eines Besuchers an einen Künstler. Wird das Werk gelöscht, bleibt die Anfrage (Verweis wird leer).
 
 ```mermaid
 erDiagram
-    User |o--o{ Comment : "schreibt"
-    ArtistProfile |o--o{ Comment : "Profilkommentar"
-    CreativeWork |o--o{ Comment : "Werkkommentar"
+    User ||--o{ Comment : "schreibt"
+    ArtistProfile ||--o{ Comment : "Ziel Profil oder Werk"
+    CreativeWork |o--o{ Comment : "Ziel Werk"
     Comment |o--o{ Comment : "Antwort"
-    Comment ||--o{ Report : "gemeldet"
+    Comment ||--o{ CommentReport : "gemeldet"
+    User ||--o{ CommentReport : "meldet"
     ArtistProfile ||--o{ Inquiry : "erhält"
     CreativeWork |o--o{ Inquiry : "bezieht sich auf"
 
@@ -208,17 +207,19 @@ erDiagram
         uuid profile_id FK
         uuid work_id FK
         uuid parent_id FK
-        string body
+        string body "reiner Text, max 2000"
         string status "Visible, Hidden, Deleted"
-        datetime seen_by_owner_at
+        datetime created_at
         datetime edited_at
+        datetime seen_by_owner_at
     }
-    Report {
+    CommentReport {
         uuid id PK
         uuid comment_id FK
         uuid reporter_user_id FK
-        string reason
+        string reason "max 500"
         datetime created_at
+        datetime resolved_at
     }
     Inquiry {
         uuid id PK

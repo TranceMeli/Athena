@@ -15,10 +15,16 @@ public interface IProfileLookup
     /// <summary>Sucht ein Profil nach Benutzername (Gross-/Kleinschreibung egal). Prueft nicht, ob das Konto aktiv ist.</summary>
     Task<ProfileRef?> FindRefByUsernameAsync(string username, CancellationToken cancellationToken);
 
+    /// <summary>Hat der Kuenstler Kommentare auf Profil und Werken eingeschaltet?</summary>
+    Task<bool> AreCommentsEnabledAsync(Guid profileId, CancellationToken cancellationToken);
+
     Task<ProfileRef?> FindRefByProfileIdAsync(Guid profileId, CancellationToken cancellationToken);
 
     Task<IReadOnlyDictionary<Guid, ProfileRef>> FindRefsByProfileIdsAsync(
         IReadOnlyCollection<Guid> profileIds, CancellationToken cancellationToken);
+
+    Task<IReadOnlyDictionary<Guid, ProfileRef>> FindRefsByUserIdsAsync(
+        IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<ProfileRef>> FindRefsByUsernamesAsync(
         IReadOnlyCollection<string> usernames, CancellationToken cancellationToken);

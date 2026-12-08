@@ -159,7 +159,8 @@
   "common": {
     "opensInNewTab": "(opens in a new tab)",
     "loading": "Loading …",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "save": "Save"
   },
   "errorPage": {
     "notFoundTitle": "Page not found",
@@ -262,7 +263,8 @@
       "label": "Studio sections",
       "profile": "Profile",
       "works": "Works",
-      "collections": "Collections"
+      "collections": "Collections",
+      "inbox": "Inbox"
     },
     "works": {
       "title": "Works",
@@ -612,6 +614,23 @@
         "intro": "It disappears immediately, including its private link. Your works stay.",
         "start": "Delete this {kind}"
       }
+    },
+    "inbox": {
+      "title": "Inbox",
+      "intro": "Messages from visitors and comments on your profile and works.",
+      "loadFailed": "The inbox could not be loaded.",
+      "inquiries": "Inquiries",
+      "comments": "Comments",
+      "noInquiries": "No inquiries yet.",
+      "noComments": "No comments yet.",
+      "unread": "{count} new",
+      "new": "New",
+      "markRead": "Mark as read",
+      "hidden": "Hidden",
+      "show": "Show again",
+      "shown": "The comment is visible again.",
+      "onProfile": "On your profile",
+      "inquiryDeleted": "The inquiry was deleted."
     }
   },
   "works": {
@@ -770,5 +789,67 @@
     "noFollowing": "You do not follow anyone yet. Use Follow on an artist's profile.",
     "noLatest": "No new work from the artists you follow.",
     "loadFailed": "Your favorites could not be loaded."
+  },
+  "comments": {
+    "title": "Comments",
+    "write": "Write a comment",
+    "post": "Post comment",
+    "postReply": "Post reply",
+    "save": "Save",
+    "signIn": "Sign in to join the conversation.",
+    "empty": "No comments yet.",
+    "off": "The artist has turned comments off.",
+    "loadFailed": "Comments could not be loaded.",
+    "reply": "Reply",
+    "yourReply": "Your reply",
+    "to": "to {name}",
+    "by": "by {name}",
+    "edit": "Edit",
+    "edited": "(edited)",
+    "delete": "Delete",
+    "hide": "Hide",
+    "report": "Report",
+    "reportReason": "Why are you reporting this comment?",
+    "sendReport": "Send report",
+    "deleted": "The comment was deleted.",
+    "hiddenDone": "The comment is hidden.",
+    "reported": "Thank you. We will take a look.",
+    "deletedPlaceholder": "This comment was deleted."
+  },
+  "inquiry": {
+    "title": "Get in touch with {name}",
+    "open": "Send an inquiry",
+    "about": "About: {title}",
+    "sent": "Your message was sent.",
+    "kind": "What is it about?",
+    "name": "Your name",
+    "email": "Your email address",
+    "emailHint": "Only {name} sees your address, to reply to you.",
+    "message": "Message",
+    "send": "Send message",
+    "kinds": {
+      "Purchase": "Buying a work",
+      "Commission": "A commission",
+      "Collaboration": "Working together",
+      "Other": "Something else"
+    }
+  },
+  "share": {
+    "button": "Share",
+    "copied": "Link copied.",
+    "failed": "The link could not be copied."
+  },
+  "admin": {
+    "forbidden": "This area is only for administrators.",
+    "reports": {
+      "title": "Reported comments",
+      "intro": "Comments that visitors reported. Decide what happens with each one.",
+      "loadFailed": "The reports could not be loaded.",
+      "none": "There is nothing to review.",
+      "on": "on {name}",
+      "count": "{count} report | {count} reports",
+      "dismiss": "Dismiss",
+      "done": "Done."
+    }
   }
 }

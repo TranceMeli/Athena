@@ -1,6 +1,6 @@
 # Anwendungsfälle
 
-Mermaid kennt kein UML-Anwendungsfalldiagramm, daher als Flussdiagramm: Akteure links, Anwendungsfälle in Bereichen rechts. Gestrichelte Kästen sind geplant (Phase 5 bis 7), alle anderen sind gebaut (Stand Phase 4).
+Mermaid kennt kein UML-Anwendungsfalldiagramm, daher als Flussdiagramm: Akteure links, Anwendungsfälle in Bereichen rechts. Gestrichelte Kästen sind geplant (Phase 6 und 7), alle anderen sind gebaut (Stand Phase 5).
 Rechte werden vererbt: Angemeldete Nutzer können alles, was Besucher können. Künstler können alles, was angemeldete Nutzer können. Jeder Nutzer ist zugleich Künstler mit eigenem Profil.
 
 ```mermaid
@@ -22,7 +22,7 @@ flowchart LR
         UC6("Anzeige-Einstellungen: Modus, Bewegung, Textgröße, Kontrast")
         UC4("Kommentieren und antworten")
         UC7("Anfrage an Künstler senden")
-        UC8("Teilen und Einbetten")
+        UC8("Teilen (Einbetten später)")
     end
 
     subgraph Account["Konto"]
@@ -40,13 +40,13 @@ flowchart LR
         UC14("Freundes-Link für Werk oder Sammlung erzeugen und widerrufen")
         UC15("Sammlungen und Serien verwalten, Reihenfolge festlegen")
         UC18("Highlights auf dem Profil wählen")
-        UC16("Kommentare moderieren")
-        UC19("Statistiken und Anfragen ansehen")
+        UC16("Kommentare und Anfragen im Posteingang, ausblenden, löschen")
+        UC19("Statistiken ansehen")
     end
 
     subgraph Admin_["Verwaltung"]
         UC20("Disziplinen pflegen")
-        UC21("Gemeldete Inhalte moderieren")
+        UC21("Gemeldete Kommentare entscheiden")
     end
 
     Guest --> UC1
@@ -78,7 +78,7 @@ flowchart LR
     UC30 -. "include, Konto nötig" .-> UC3
 
     classDef planned stroke-dasharray: 5 3
-    class UC4,UC7,UC8,UC16,UC19,UC21,UC32 planned
+    class UC19,UC32 planned
 ```
 
 | Bereich | Stand |
@@ -87,6 +87,6 @@ flowchart LR
 | Profil, Disziplinen, Bilder, öffentliche Profilseite | gebaut (Phase 2) |
 | Werke, Sichtbarkeit, Freundes-Link, Entdecken, Zoom, Audio, Upload-Assistent, Einstellungen | gebaut (Phase 3) |
 | Sammlungen, Serien, Highlights, Favoriten, Folgen | gebaut (Phase 4) |
-| Kommentare, Anfragen, Teilen und Einbetten | geplant (Phase 5) |
+| Kommentare mit Moderation und Meldungen, Anfragen, Teilen | gebaut (Phase 5), Einbetten bewusst später |
 | Statistiken, Konto löschen, Export | geplant (Phase 6) |
-| Meldungen moderieren, erweiterte Filter | geplant (Phase 6 und 7) |
+| Erweiterte Filter | geplant (Phase 7) |
