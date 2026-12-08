@@ -1,30 +1,50 @@
-# Werk aufrufen: Sichtbarkeit, Freundes-Link, SSR
+# Ein Werk ansehen
 
-Die API verrät bei nicht erlaubtem Zugriff nicht, ob ein Werk existiert (immer 404).
+Vier Wege führen zu einem Werk: die öffentliche Adresse, der Freundes-Link des Werks, der Freundes-Link einer Sammlung und der Besitzer selbst im Studio-Vorschaumodus. Die öffentliche Seite wird serverseitig gerendert (SSR) und liefert Open-Graph-Daten.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Besucher
+    actor B as Besucher
     participant N as Nuxt (SSR)
-    participant API as Works-API
-    participant DB as PostgreSQL
+    participant A as API
+    participant D as PostgreSQL
 
-    Besucher->>N: GET /@miravalen/works/nebel-ueber-dem-hafen (optional ?share=TOKEN)
-    N->>API: GET /api/works/profil/slug (Cookies des Besuchers weitergeleitet)
-    API->>DB: Werk laden (ohne Soft Delete)
-
-    alt Besucher ist Besitzer oder Admin
-        API-->>N: 200 Vollansicht mit Studio-Aktionen
-    else Public und publish_at leer oder erreicht
-        API-->>N: 200 öffentlich
-    else Private und gültiger ShareLink-Token
-        API->>DB: Hash des Tokens suchen (nicht widerrufen, nicht abgelaufen, Ziel passt)
-        API-->>N: 200 nur ansehen, Kommentieren nicht möglich
-    else Entwurf, geplant, Private ohne Link oder ungültiger Link
-        API-->>N: 404 ohne Hinweis auf die Existenz
+    B->>N: GET /@name/slug
+    N->>A: GET /api/profiles/name/works/slug
+    A->>D: Werk laden (nicht gelöscht, Profil passt)
+    A->>A: Sichtbarkeit prüfen, publish_at gegen die Uhr
+    alt Öffentlich oder Datum erreicht
+        A->>D: Bilder, Audio, Serie und Nachbarn laden
+        A-->>N: 200 mit Werk, Serie (Position, Vorher, Nachher)
+        N-->>B: HTML mit Open-Graph-Tags
+        B->>A: Bilder und Audio über /api/media (Range bei Audio)
+    else Privat, Entwurf ohne Datum oder gelöscht
+        A-->>N: 404 (Besitzer sieht sein Werk über den Studio-Weg)
+        N-->>B: 404-Seite, nichts verrät, dass es das Werk gibt
     end
 
-    N-->>Besucher: fertiges HTML mit Titel und Open-Graph-Tags. Bei Link-Zugriff: noindex und Referrer-Policy no-referrer
-    Besucher->>Besucher: Bilder und Audio von der Medien-Domain laden
+    B->>N: GET /s/TOKEN (Freundes-Link eines Werks)
+    N->>A: GET /api/shared/TOKEN
+    A->>D: SHA-256 des Tokens suchen, Ablauf und Widerruf prüfen
+    alt Link gültig
+        A-->>N: 200 mit dem Werk
+        N-->>B: HTML mit noindex und ohne Referrer
+    else Unbekannt, widerrufen oder abgelaufen
+        A-->>N: 404
+        N-->>B: 404-Seite
+    end
+
+    B->>N: GET /sc/TOKEN/slug (Freundes-Link einer Sammlung)
+    N->>A: GET /api/shared/collections/TOKEN/works/slug
+    A->>D: Link prüfen, Werk muss in der Sammlung liegen
+    A-->>N: 200 auch für ein privates Werk (Entwürfe nie)
+    N-->>B: HTML mit noindex
 ```
+
+Merkmale:
+
+- Das Slug-Segment `c` ist reserviert: `/@name/c/slug` ist eine Sammlung oder Serie, alles andere ein Werk.
+- Fehlende und nicht erlaubte Werke geben dieselbe Antwort (404), damit die Sichtbarkeit nicht erraten werden kann.
+- Nur der Hash des Freundes-Links liegt in der Datenbank. Den Klartext sieht der Besitzer genau einmal beim Erzeugen.
+- Kommentare, Teilen und Einbetten (Phase 5) hängen später unter dem Werk.

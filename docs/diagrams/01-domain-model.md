@@ -1,38 +1,41 @@
 # Domänenmodell
 
-Entitäten und Beziehungen von ATHENA. Enums stehen als Text im Kommentar der jeweiligen Spalte.
+Entitäten und Beziehungen von ATHENA, so wie sie in der Datenbank stehen (Stand Phase 4). Enums stehen als Text im Kommentar der jeweiligen Spalte, `text_array` ist eine PostgreSQL-Textliste.
 
 Regeln, die das Diagramm nicht ausdrückt:
 
-- `Comment`: genau eines von `profile_id` / `work_id` ist gesetzt (CHECK). Antworten nur auf Kommentare ohne `parent_id` (maximal 2 Ebenen).
-- `ShareLink`: genau eines von `work_id` / `collection_id` (CHECK). Gespeichert wird nur der Hash des Tokens.
-- `ExternalLink`: genau eines von `profile_id` / `work_id` (CHECK).
-- `CreativeWork.featured_order`: 1 bis 3, je Profil eindeutig.
+- `CreativeWork`: `publish_at` gibt es nur bei `visibility = Draft` (CHECK). `featured_order` ist 1 bis 3 und je Profil eindeutig (nur wenn gesetzt). `slug` ist je Profil eindeutig, klein geschrieben und folgt dem Titel, bis `has_been_public` gesetzt ist. Der Slug `c` ist reserviert (Sammlungen liegen unter `/@name/c/…`). Die Disziplin ist nur ein Verweis über `discipline_slug` (Disziplinen sind Daten, aber kein Fremdschlüssel).
+- `media_kind = Audio`: genau eine Audiodatei (`audio_asset_id`), Cover sind normale `WorkImage`. Ein Audio-Werk kann erst `Public` werden, wenn die Datei da ist.
+- `WorkCollection`: `kind` ist `Collection` (freie Auswahl) oder `Series` (feste Reihe). Ein Werk gehört höchstens zu einer Serie (wird beim Speichern geprüft), aber zu beliebig vielen Sammlungen.
+- Freundes-Links (`WorkShareLink`, `CollectionShareLink`): gespeichert wird nur der Hash des Tokens. Ein Werk oder eine Sammlung hat höchstens einen aktiven Link, ein neuer widerruft den alten.
+- `Favorite`: `kind` ist `Work` oder `Collection`, `target_id` verweist auf das jeweilige Ziel (zwei Ziele, daher kein Fremdschlüssel; veraltete Einträge werden beim Lesen ignoriert). Favoriten und Folgen sieht nur der Nutzer selbst, es gibt keine Zähler.
+- Soft Delete (`deleted_at`) bei Werken und Sammlungen; endgültiges Entfernen kommt mit den Aufräumjobs (Phase 6).
 
 ```mermaid
 erDiagram
     User ||--|| ArtistProfile : "besitzt"
-    User ||--o{ RefreshToken : "hat"
+    User ||--o{ RefreshToken : "hat Sitzungen"
+    User ||--o{ Favorite : "merkt"
+    User ||--o{ Follow : "folgt"
+    ArtistProfile ||--o{ Follow : "wird gefolgt"
+    ArtistProfile ||--o{ ExternalLink : "verlinkt"
     ArtistProfile ||--o{ ArtistDiscipline : "übt aus"
     Discipline ||--o{ ArtistDiscipline : "zugeordnet"
-    Discipline ||--|{ MediumType : "enthält"
-    MediumType ||--o{ MetadataField : "definiert"
-    ArtistProfile ||--o{ CreativeWork : "veröffentlicht"
-    ArtistProfile ||--o{ Collection : "besitzt"
     ArtistProfile ||--o{ MediaAsset : "lädt hoch"
-    ArtistProfile |o--o{ ExternalLink : "verlinkt"
-    CreativeWork |o--o{ ExternalLink : "verlinkt"
-    MediumType ||--o{ CreativeWork : "typisiert"
-    CreativeWork ||--o{ MediaAsset : "enthält"
-    MediaAsset ||--o{ MediaVariant : "hat"
-    Collection ||--o{ CollectionWork : "ordnet"
-    CreativeWork ||--o{ CollectionWork : "gehört zu"
-    User |o--o{ Comment : "schreibt"
-    ArtistProfile |o--o{ Comment : "Profilkommentar"
-    CreativeWork |o--o{ Comment : "Werkkommentar"
-    Comment |o--o{ Comment : "Antwort"
-    CreativeWork |o--o{ ShareLink : "teilbar über"
-    Collection |o--o{ ShareLink : "teilbar über"
+    MediaAsset ||--|{ MediaVariant : "hat"
+    ArtistProfile }o--o| MediaAsset : "Avatar und Banner"
+    ArtistProfile ||--o{ CreativeWork : "veröffentlicht"
+    Discipline ||..o{ CreativeWork : "discipline_slug"
+    CreativeWork ||--o{ WorkImage : "zeigt"
+    MediaAsset ||--o| WorkImage : "Bilddatei"
+    CreativeWork }o--o| MediaAsset : "Audiodatei"
+    CreativeWork ||--o{ WorkShareLink : "teilbar über"
+    ArtistProfile ||--o{ WorkCollection : "kuratiert"
+    WorkCollection ||--o{ CollectionItem : "ordnet"
+    CreativeWork ||--o{ CollectionItem : "gehört zu"
+    WorkCollection ||--o{ CollectionShareLink : "teilbar über"
+    Favorite }o..o| CreativeWork : "Ziel Werk"
+    Favorite }o..o| WorkCollection : "Ziel Sammlung"
 
     User {
         uuid id PK
@@ -69,7 +72,6 @@ erDiagram
     ExternalLink {
         uuid id PK
         uuid profile_id FK
-        uuid work_id FK
         string label
         string url "nur https"
         int sort_order
@@ -81,75 +83,125 @@ erDiagram
         int sort_order
         bool is_active
     }
-    MediumType {
-        uuid id PK
-        uuid discipline_id FK
-        string slug
-        string name_key
-        string media_kind "Image, Audio, Video, Text"
-        bool is_active
-    }
-    MetadataField {
-        uuid id PK
-        uuid medium_type_id FK
-        string key
-        string label_key
-        string data_type "Text, Number, Date, Year, Enum"
-        jsonb options
-        int sort_order
-    }
     ArtistDiscipline {
         uuid profile_id PK
         uuid discipline_id PK
         int sort_order
     }
-    CreativeWork {
-        uuid id PK
-        uuid profile_id FK
-        uuid medium_type_id FK
-        string title
-        string slug
-        string description
-        string visibility "Draft, Public, Private"
-        datetime publish_at
-        bool is_featured
-        int featured_order "1 bis 3"
-        bool comments_enabled
-        jsonb metadata
-        datetime deleted_at
-    }
     MediaAsset {
         uuid id PK
         uuid owner_profile_id FK
-        string role "Avatar, Banner (später Werkbilder)"
-        string content_type "image/webp"
+        string role "Avatar, Banner, Work, Audio"
+        string content_type "image/webp, audio/mpeg, audio/wav"
+        int duration_seconds "nur Audio"
         datetime created_at
     }
     MediaVariant {
         uuid id PK
         uuid asset_id FK
-        string name "s, m, l"
+        string name "s, m, l oder audio"
         string storage_key UK
         int width
         int height
         long size_bytes
     }
-    Collection {
+    CreativeWork {
         uuid id PK
         uuid profile_id FK
         string title
-        string slug
+        string slug "je Profil eindeutig"
         string description
-        uuid cover_asset_id
+        string discipline_slug
+        int year
+        string medium "Technik, Freitext"
+        string dimensions "Freitext"
+        string license "all-rights-reserved, cc-by, ..."
+        string media_kind "Image, Audio"
+        string genre "nur Audio"
+        text_array credits "nur Audio"
+        string transcript "nur Audio"
+        uuid audio_asset_id FK
+        text_array tags
         string visibility "Draft, Public, Private"
-        datetime publish_at
+        datetime publish_at "nur bei Draft"
+        bool has_been_public
+        int featured_order "1 bis 3, Highlight"
+        datetime created_at
+        datetime updated_at
         datetime deleted_at
     }
-    CollectionWork {
+    WorkImage {
+        uuid id PK
+        uuid work_id FK
+        uuid asset_id FK
+        int position "erstes Bild ist das Titelbild"
+        string alt_text
+    }
+    WorkShareLink {
+        uuid id PK
+        uuid work_id FK
+        string token_hash UK
+        datetime created_at
+        datetime expires_at
+        datetime revoked_at
+    }
+    WorkCollection {
+        uuid id PK
+        uuid profile_id FK
+        string kind "Collection, Series"
+        string title
+        string slug "je Profil eindeutig"
+        string description
+        string visibility "Draft, Public, Private"
+        datetime publish_at "nur bei Draft"
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+    CollectionItem {
         uuid collection_id PK
         uuid work_id PK
         int position
     }
+    CollectionShareLink {
+        uuid id PK
+        uuid collection_id FK
+        string token_hash UK
+        datetime created_at
+        datetime expires_at
+        datetime revoked_at
+    }
+    Favorite {
+        uuid user_id PK
+        string kind PK "Work, Collection"
+        uuid target_id PK
+        datetime created_at
+    }
+    Follow {
+        uuid user_id PK
+        uuid profile_id PK
+        datetime created_at
+    }
+```
+
+## Geplant (Phase 5 und 6)
+
+Noch nicht gebaut. Der Entwurf steht hier, damit das Datenmodell zu den Plänen passt.
+
+- `Comment`: genau eines von `profile_id` und `work_id` ist gesetzt (CHECK). Antworten nur auf Kommentare ohne `parent_id` (zwei Ebenen). Keine IP-Speicherung.
+- `Report`: Meldung eines Kommentars durch einen Nutzer.
+- `Inquiry`: Anfrage an einen Künstler (Kauf, Auftrag, Zusammenarbeit), E-Mail wird nur an den Künstler weitergegeben.
+
+```mermaid
+erDiagram
+    User |o--o{ Comment : "schreibt"
+    ArtistProfile |o--o{ Comment : "Profilkommentar"
+    CreativeWork |o--o{ Comment : "Werkkommentar"
+    Comment |o--o{ Comment : "Antwort"
+    Comment ||--o{ Report : "gemeldet"
+    ArtistProfile ||--o{ Inquiry : "erhält"
+    CreativeWork |o--o{ Inquiry : "bezieht sich auf"
+
     Comment {
         uuid id PK
         uuid author_user_id FK
@@ -161,12 +213,22 @@ erDiagram
         datetime seen_by_owner_at
         datetime edited_at
     }
-    ShareLink {
+    Report {
         uuid id PK
+        uuid comment_id FK
+        uuid reporter_user_id FK
+        string reason
+        datetime created_at
+    }
+    Inquiry {
+        uuid id PK
+        uuid profile_id FK
         uuid work_id FK
-        uuid collection_id FK
-        string token_hash UK
-        datetime expires_at
-        datetime revoked_at
+        string kind "Purchase, Commission, Collaboration, Other"
+        string sender_name
+        string sender_email
+        string message
+        datetime created_at
+        datetime read_at
     }
 ```

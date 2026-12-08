@@ -1,46 +1,39 @@
-# Lebenszyklus und Sichtbarkeit eines Werks
+# Sichtbarkeit von Werken und Sammlungen
 
-Geplant ist kein eigener Zustand: `visibility = Public` mit `publish_at` in der Zukunft. Sichtbar ist ein Werk, wenn es Public ist und `publish_at` leer oder erreicht ist (Abfrage prüft `publish_at <= jetzt`, kein Hintergrundjob).
-Ein Freundes-Link erlaubt nur Ansehen, nie Kommentieren.
+Werke, Sammlungen und Serien haben dieselben drei Zustände: Entwurf, Öffentlich, Privat. „Geplant“ ist kein eigener Zustand, sondern ein Entwurf mit `publish_at`. Ob ein Entwurf schon öffentlich ist, wird bei jeder Abfrage ausgewertet (`publish_at <= jetzt`), es gibt keinen Hintergrundjob.
 
 ```mermaid
 stateDiagram-v2
-    direction LR
+    [*] --> Draft : Anlegen
+    Draft --> Public : Veröffentlichen
+    Draft --> Private : Auf privat setzen
+    Public --> Private : Verbergen
+    Private --> Public : Veröffentlichen
+    Public --> Draft : Zurück in den Entwurf
+    Private --> Draft : Zurück in den Entwurf
+    Draft --> Draft : Datum setzen oder entfernen
+    Draft --> [*] : Löschen (weich)
+    Public --> [*] : Löschen (weich)
+    Private --> [*] : Löschen (weich)
 
-    [*] --> Draft : Werk angelegt
-
-    Draft : Entwurf
-    Draft : nur Besitzer und Admin
-
-    state "Public, geplant" as Scheduled
-    Scheduled : publish_at liegt in der Zukunft
-    Scheduled : noch nicht sichtbar
-
-    state "Public, live" as Live
-    Live : für alle sichtbar und auffindbar
-    Live : Kommentare nur mit Konto und comments_enabled
-
-    state "Privat: nur Besitzer, optional mit Freundes-Link" as Private {
-        direction LR
-        [*] --> LinkInactive
-        LinkInactive : Link inaktiv
-        LinkActive : Link aktiv (Token, noindex)
-        LinkInactive --> LinkActive : Link erzeugen
-        LinkActive --> LinkInactive : widerrufen oder abgelaufen
+    state Draft {
+        [*] --> Ohne_Datum
+        Ohne_Datum --> Mit_Datum : publish_at setzen
+        Mit_Datum --> Ohne_Datum : publish_at entfernen
+        Mit_Datum --> Sichtbar : publish_at erreicht
     }
-
-    Deleted : Soft Delete (deleted_at)
-
-    Draft --> Live : veröffentlichen ohne Datum
-    Draft --> Scheduled : veröffentlichen mit Datum
-    Scheduled --> Live : publish_at erreicht
-    Scheduled --> Draft : Planung zurückziehen
-    Live --> Private : zurückziehen
-    Private --> Live : wieder veröffentlichen
-    Live --> Draft : in Entwurf zurücksetzen
-    Private --> Draft : in Entwurf zurücksetzen
-    Draft --> Deleted : löschen
-    Live --> Deleted : löschen
-    Private --> Deleted : löschen
-    Deleted --> [*]
 ```
+
+| Zustand | Wer sieht es | Anmerkung |
+|---|---|---|
+| Entwurf ohne Datum | nur der Besitzer | nicht auffindbar |
+| Entwurf mit Datum | nur der Besitzer, ab `publish_at` alle | gilt als öffentlich, sobald das Datum erreicht ist |
+| Öffentlich | alle, in Entdecken und Suche | `has_been_public` wird gesetzt; danach ändert sich der Slug nicht mehr |
+| Privat | Besitzer; mit Freundes-Link auch Besucher | `noindex`, kein Referrer; Link ist widerrufbar und kann ablaufen |
+
+Weitere Regeln:
+
+- Ein Audio-Werk braucht eine Audiodatei, bevor es öffentlich oder geplant werden kann.
+- Eine Sammlung zeigt Besuchern nur ihre öffentlichen Werke. Eine leere Sammlung steht nicht in Listen.
+- Der Freundes-Link einer Sammlung zeigt auch die privaten Werke darin (Entwürfe nie). Jedes Werk öffnet sich dann unter `/sc/<token>/<slug>`.
+- Gelöschte Werke und Sammlungen sind sofort überall unsichtbar; der Link liefert 404.

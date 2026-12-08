@@ -1,54 +1,54 @@
-# Authentifizierung: Login, Refresh-Rotation, Logout
+# Anmeldung, Sitzung und Token-Erneuerung
 
-JWT als Access Token (kurz) und zufälliges Refresh Token (nur als Hash gespeichert), beide in HttpOnly-Cookies.
-Ein bereits benutztes Refresh Token außerhalb der Gnadenfrist gilt als Diebstahlsindiz und widerruft die ganze Familie.
+Stand Phase 1. Zwei HttpOnly-Cookies: `athena_at` (JWT, 15 Minuten) und `athena_rt` (undurchsichtiges Refresh-Token, nur als Hash in der Datenbank). Jede Sitzung ist eine Token-Familie (`family_id`) und läuft höchstens 90 Tage ab `session_started_at`.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Nutzer
-    participant B as Browser (Nuxt Client)
-    participant API as ASP.NET Core API
-    participant DB as PostgreSQL
+    actor U as Nutzer
+    participant W as Browser (Nuxt)
+    participant A as API
+    participant D as PostgreSQL
 
-    rect rgb(240, 240, 255)
-    Note over Nutzer,DB: Login
-    B->>API: GET /api/auth/csrf
-    API-->>B: Anti-Forgery-Token
-    Nutzer->>B: E-Mail und Passwort
-    B->>API: POST /api/auth/login (X-XSRF-TOKEN, credentials include)
-    API->>DB: Identity prüfen (Hash, Lockout, E-Mail bestätigt)
-    API->>DB: RefreshToken speichern (neue FamilyId, TokenHash)
-    API-->>B: 200 + Set-Cookie at (JWT, 10-15 min) + Set-Cookie rt (Path /api/auth)
-    end
+    U->>W: E-Mail und Passwort eingeben
+    W->>A: POST /api/auth/login (Origin und X-XSRF-TOKEN)
+    A->>A: Ratenbegrenzung, Origin-Liste, Passwort prüfen
+    A->>D: Neue Familie, Refresh-Token als Hash speichern
+    A-->>W: Set-Cookie athena_at (15 min) und athena_rt (HttpOnly, SameSite)
+    Note over W,A: Der Browser sendet die Cookies bei jeder Anfrage mit.
 
-    Note over B,API: Normaler Aufruf
-    B->>API: Anfrage mit Cookie at
-    API->>API: Signatur, Issuer, Audience, Ablauf prüfen. CSRF-Header bei Schreibzugriffen prüfen
-    API-->>B: 200
+    W->>A: GET /api/me (athena_at)
+    A->>D: Ist die Sitzung noch aktiv? (nicht widerrufen)
+    A-->>W: 200 mit Nutzerdaten
 
-    Note over B,DB: Access Token abgelaufen
-    B->>API: Anfrage mit abgelaufenem at
-    API-->>B: 401
-    B->>API: POST /api/auth/refresh (rt-Cookie, CSRF-Header). Parallele Requests warten auf diesen einen Aufruf
-    API->>DB: Token per Hash suchen
-
+    Note over W,A: Das JWT ist abgelaufen.
+    W->>A: GET /api/me/works
+    A-->>W: 401
+    W->>A: POST /api/auth/refresh (athena_rt)
+    A->>D: Token per Hash suchen
     alt Token gültig und noch nicht benutzt
-        API->>DB: altes Token als benutzt markieren, neues Token (gleiche FamilyId) speichern
-        API-->>B: 200 + neue Cookies at und rt
-    else bereits benutzt, innerhalb Gnadenfrist (ca. 10 s)
-        API-->>B: 200 + aktuelles Token der Familie (mehrere Tabs)
-    else bereits benutzt, nach Gnadenfrist (Diebstahlsverdacht)
-        API->>DB: gesamte FamilyId widerrufen
-        API-->>B: 401 + Cookies löschen
-        B-->>Nutzer: Weiterleitung zum Login
-    else abgelaufen oder widerrufen
-        API-->>B: 401 + Cookies löschen
+        A->>D: Als benutzt markieren, Nachfolger in derselben Familie anlegen
+        A-->>W: Neue Cookies athena_at und athena_rt
+        W->>A: Ursprüngliche Anfrage wiederholen
+        A-->>W: 200
+    else Token wurde kürzlich benutzt (Gnadenfrist 10 s)
+        A-->>W: Neue Cookies ohne Widerruf, z. B. bei zwei Tabs gleichzeitig
+    else Token wurde später erneut vorgelegt (Wiederverwendung)
+        A->>D: Ganze Familie widerrufen
+        A-->>W: 401, Cookies löschen, neu anmelden
+    else Sitzung älter als 90 Tage oder widerrufen
+        A-->>W: 401, neu anmelden
     end
 
-    Note over B,DB: Logout und Sitzung widerrufen
-    B->>API: POST /api/auth/logout (CSRF-Header)
-    API->>DB: Familie widerrufen
-    API-->>B: 204 + Cookies löschen
-    Note right of API: Überall abmelden widerruft alle Sitzungen. Jede authentifizierte Anfrage prüft zusätzlich, ob die Sitzung (sid im Token) noch aktiv ist, ein Widerruf wirkt daher sofort. Passwort ändern beendet alle anderen Sitzungen, Passwort zurücksetzen alle.
+    U->>W: Abmelden oder Sitzung in der Kontoübersicht beenden
+    W->>A: POST /api/auth/logout
+    A->>D: Familie widerrufen
+    A-->>W: Cookies löschen
 ```
+
+Schutzmaßnahmen im Überblick:
+
+- Schreibende Anfragen brauchen den Header `X-XSRF-TOKEN` und einen erlaubten `Origin`.
+- Die Sitzung wird bei jeder Anfrage gegen die Datenbank geprüft. Ein beendete Sitzung wirkt deshalb sofort, nicht erst nach Ablauf des JWT.
+- Passwort ändern, E-Mail ändern und Rollenwechsel erneuern den Security Stamp und beenden die übrigen Sitzungen.
+- Anmeldung, Registrierung, Passwort-Reset und Refresh sind ratenbegrenzt.
