@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Athena.Api.Common.Authorization;
 using Athena.Api.Common.Configuration;
+using Athena.Api.Common.Contracts;
 using Athena.Api.Common.Email;
 using Athena.Api.Common.RateLimiting;
 using Microsoft.AspNetCore.Identity;
@@ -64,6 +65,7 @@ public static class AccountEndpoints
         UserManager<AppUser> users,
         SessionService sessions,
         IEmailSender mail,
+        IAuditLog audit,
         ILoggerFactory loggerFactory,
         CancellationToken cancellationToken)
     {
@@ -97,6 +99,7 @@ public static class AccountEndpoints
         await users.SetLockoutEndDateAsync(user, null);
         await sessions.RevokeAllAsync(user.Id, exceptSessionId: null, cancellationToken);
 
+        await audit.RecordAsync(user.Id, "password_reset", null, cancellationToken);
         await AuthEndpoints.TrySendAsync(
             mail, AuthEmails.PasswordChanged(user.Email!), loggerFactory.CreateLogger("Athena.Auth"), cancellationToken);
 
@@ -109,6 +112,7 @@ public static class AccountEndpoints
         UserManager<AppUser> users,
         SessionService sessions,
         IEmailSender mail,
+        IAuditLog audit,
         ILoggerFactory loggerFactory,
         CancellationToken cancellationToken)
     {
@@ -142,6 +146,7 @@ public static class AccountEndpoints
         // Alle anderen Geraete abmelden, die aktuelle Sitzung bleibt bestehen.
         await sessions.RevokeAllAsync(user.Id, principal.GetSessionId(), cancellationToken);
 
+        await audit.RecordAsync(user.Id, "password_changed", null, cancellationToken);
         await AuthEndpoints.TrySendAsync(
             mail, AuthEmails.PasswordChanged(user.Email!), loggerFactory.CreateLogger("Athena.Auth"), cancellationToken);
 
@@ -217,6 +222,7 @@ public static class AccountEndpoints
         ConfirmEmailChangeRequest request,
         UserManager<AppUser> users,
         IEmailSender mail,
+        IAuditLog audit,
         ILoggerFactory loggerFactory,
         CancellationToken cancellationToken)
     {
@@ -242,6 +248,7 @@ public static class AccountEndpoints
         // Anmeldename und E-Mail-Adresse bleiben identisch.
         await users.SetUserNameAsync(user, newEmail);
 
+        await audit.RecordAsync(user.Id, "email_changed", null, cancellationToken);
         await AuthEndpoints.TrySendAsync(
             mail, AuthEmails.EmailChanged(oldEmail, newEmail!), loggerFactory.CreateLogger("Athena.Auth"), cancellationToken);
 

@@ -199,6 +199,7 @@ public class ConversationsApiTests(ApiFixture fixture) : IClassFixture<ApiFixtur
 
         var adminClient = fixture.NewClient();
         Assert.True((await adminClient.PostAsync("/api/auth/login", new { email = adminUser.Email, password = adminUser.Password })).IsSuccessStatusCode);
+        await Totp.EnableAsync(adminClient); // Admin-Endpunkte verlangen die Zwei-Faktor-Anmeldung
 
         var reports = await Json(await adminClient.GetAsync("/api/admin/reports"));
         var mine = reports.EnumerateArray().Single(r => r.GetProperty("commentId").GetGuid() == rude);

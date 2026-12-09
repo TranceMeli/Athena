@@ -9,4 +9,6 @@ export async function waitForHydration(page: Page) {
 export async function open(page: Page, path: string) {
   await page.goto(path)
   await waitForHydration(page)
+  // Die Entwicklungsanzeige von Nuxt ("1 warning") liegt unten rechts ueber Links der Fusszeile und faengt dort Klicks ab.
+  await page.addStyleTag({ content: 'nuxt-error-overlay-badge, devframes-onboard { display: none !important }' })
 }

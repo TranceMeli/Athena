@@ -17,6 +17,14 @@ public sealed class ProfileAudio(
 
     public async Task<AudioSaveResult> SaveAsync(Guid ownerProfileId, Stream content, CancellationToken cancellationToken)
     {
+        var used = await db.MediaVariants.AsNoTracking()
+            .Where(v => db.MediaAssets.Any(a => a.Id == v.AssetId && a.OwnerProfileId == ownerProfileId))
+            .SumAsync(v => (long?)v.SizeBytes, cancellationToken) ?? 0;
+        if (used >= Storage.MaxBytesPerProfile)
+        {
+            return new AudioSaveResult(null, AudioError.QuotaExceeded);
+        }
+
         var upload = Path.Combine(Path.GetTempPath(), "athena-upload-" + Guid.NewGuid().ToString("N"));
         var cleaned = upload + ".clean";
         try

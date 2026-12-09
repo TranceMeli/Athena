@@ -51,7 +51,10 @@ public static class IdentityFeature
             .Configure<IOptions<AthenaOptions>, AuthCookies, TimeProvider>(ConfigureJwt);
 
         services.AddAuthorization(options =>
-            options.AddPolicy(AuthPolicies.Admin, policy => policy.RequireRole(Roles.Admin)));
+            options.AddPolicy(AuthPolicies.Admin, policy => policy.RequireRole(Roles.Admin).AddRequirements(new AdminMfaRequirement())));
+        services.AddScoped<IAuthorizationHandler, AdminMfaHandler>();
+        services.AddScoped<IAuditLog, AuditLog>();
+        services.AddHostedService<AuditPurgeService>();
         services.AddSingleton<IAuthorizationHandler, OwnerAuthorizationHandler>();
 
         return services;

@@ -1,0 +1,45 @@
+import { test, type Page } from '@playwright/test'
+import { apiPost, apiUploadImage, signedInUser } from '../e2e/accounts'
+import { open } from '../e2e/helpers'
+
+const out = '../docs/screenshots'
+
+/** Screenshot ohne die Nuxt-DevTools-Anzeige unten rechts. */
+async function shot(page: Page, name: string, fullPage = false) {
+  await page.addStyleTag({ content: 'nuxt-error-overlay-badge, devframes-onboard, #nuxt-devtools-anchor { display: none !important }' })
+  await page.screenshot({ path: `${out}/${name}.png`, fullPage })
+}
+
+test('Screenshots fuer docs/tests.md', async ({ page }) => {
+  await open(page, '/')
+  await shot(page, 'home')
+
+  await open(page, '/login')
+  await shot(page, 'login')
+
+  const user = await signedInUser(page)
+  const ids: string[] = []
+  for (const [title, discipline] of [['Morning harbour', 'photography'], ['Blue study', 'photography'], ['Night walk', 'photography']] as const) {
+    const created = await apiPost<{ work: { id: string } }>(page, '/api/me/works', { title, discipline, visibility: 'public' })
+    ids.push(created.body.work.id)
+    await apiUploadImage(page, created.body.work.id, 1200, 800)
+  }
+  await apiPost(page, '/api/me/works', { title: 'Private sketch', discipline: 'photography', visibility: 'private' })
+
+  await open(page, '/account')
+  await shot(page, 'account', true)
+  await open(page, '/studio')
+  await shot(page, 'studio-overview')
+  await open(page, '/studio/works')
+  await shot(page, 'studio-works')
+  await open(page, '/studio/works/new')
+  await shot(page, 'upload-wizard')
+  await open(page, '/studio/inbox')
+  await shot(page, 'studio-inbox')
+  await open(page, `/@${user.username}`)
+  await shot(page, 'profile')
+  await open(page, '/')
+  await shot(page, 'discover')
+  await open(page, '/preferences')
+  await shot(page, 'preferences')
+})

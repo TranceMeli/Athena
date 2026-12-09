@@ -18,6 +18,12 @@ public sealed class ProfileImages(
     public async Task<ImageSaveResult> SaveAsync(
         Guid ownerProfileId, ProfileImageKind kind, Stream content, CancellationToken cancellationToken)
     {
+        // Werkbilder zaehlen gegen den Speicher des Profils; Avatar und Banner werden ersetzt und sind klein.
+        if (kind == ProfileImageKind.Work && await IsStorageFullAsync(ownerProfileId, cancellationToken))
+        {
+            return new ImageSaveResult(null, ImageError.QuotaExceeded);
+        }
+
         var maxBytes = kind switch
         {
             ProfileImageKind.Avatar => Storage.MaxAvatarBytes,
@@ -101,6 +107,11 @@ public sealed class ProfileImages(
             .GroupBy(v => v.AssetId)
             .ToDictionary(g => g.Key, g => ToInfo(g.Key, g));
     }
+
+    private async Task<bool> IsStorageFullAsync(Guid profileId, CancellationToken cancellationToken) =>
+        await db.MediaVariants.AsNoTracking()
+            .Where(v => db.MediaAssets.Any(a => a.Id == v.AssetId && a.OwnerProfileId == profileId))
+            .SumAsync(v => (long?)v.SizeBytes, cancellationToken) >= Storage.MaxBytesPerProfile;
 
     public async Task DeleteAsync(Guid assetId, CancellationToken cancellationToken)
     {

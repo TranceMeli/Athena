@@ -13,7 +13,7 @@ public sealed record ConfirmEmailRequest(Guid? UserId, string? Token);
 
 public sealed record ResendConfirmationRequest(string? Email);
 
-public sealed record LoginRequest(string? Email, string? Password);
+public sealed record LoginRequest(string? Email, string? Password, string? Code = null);
 
 public sealed record ForgotPasswordRequest(string? Email);
 

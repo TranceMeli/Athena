@@ -2,6 +2,8 @@
 import { absoluteUrl, excerpt, pickVariant } from '~/utils/profile'
 import { collectionPath, type CollectionData } from '~/utils/collections'
 
+definePageMeta({ wide: true })
+
 const route = useRoute()
 const { t } = useI18n()
 const config = useRuntimeConfig()

@@ -3,7 +3,7 @@ import { collectionPath, type DiscoverCollection } from '~/utils/collections'
 import { workPath, type DiscoverPage, type DiscoverWork } from '~/utils/works'
 
 /** Meine Favoriten und die Kuenstler, denen ich folge. Privat: nur im Browser und nur fuer den angemeldeten Nutzer. */
-definePageMeta({ middleware: 'auth' })
+definePageMeta({ wide: true, middleware: 'auth' })
 
 const { t } = useI18n()
 const nuxtApp = useNuxtApp()

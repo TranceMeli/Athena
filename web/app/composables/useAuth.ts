@@ -26,8 +26,8 @@ export function useAuth() {
     }
   }
 
-  async function login(email: string, password: string): Promise<Me> {
-    const me = await nuxtApp.$api.post<Me>('/api/auth/login', { email, password })
+  async function login(email: string, password: string, code?: string): Promise<Me> {
+    const me = await nuxtApp.$api.post<Me>('/api/auth/login', { email, password, code: code || undefined })
     // Das CSRF-Token ist an den Anmeldezustand gebunden und muss neu geholt werden.
     nuxtApp.$api.resetCsrf()
     sessionHint.set()

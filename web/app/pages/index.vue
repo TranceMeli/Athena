@@ -10,6 +10,8 @@ import {
   type DiscoverWork
 } from '~/utils/works'
 
+definePageMeta({ wide: true })
+
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
@@ -99,30 +101,11 @@ const statusText = computed(() => (items.value.length ? t('discover.count', item
         :value="filters.discipline"
       >
 
-      <div
-        class="discover__chips"
-        role="group"
-        :aria-label="$t('discover.byMedium')"
-      >
-        <button
-          type="button"
-          class="filter-chip"
-          :aria-pressed="!filters.discipline"
-          @click="apply({ discipline: '' })"
-        >
-          {{ $t('discover.all') }}
-        </button>
-        <button
-          v-for="discipline in disciplines ?? []"
-          :key="discipline.slug"
-          type="button"
-          class="filter-chip"
-          :aria-pressed="filters.discipline === discipline.slug"
-          @click="apply({ discipline: discipline.slug })"
-        >
-          {{ $t(discipline.nameKey) }}
-        </button>
-      </div>
+      <MediumFilter
+        :disciplines="disciplines ?? []"
+        :selected="filters.discipline"
+        @select="slug => apply({ discipline: slug })"
+      />
 
       <div class="discover__row">
         <div class="field discover__search">
@@ -282,12 +265,6 @@ const statusText = computed(() => (items.value.length ? t('discover.count', item
     gap: var(--space-4);
   }
 
-  &__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
   &__row {
     display: flex;
     flex-wrap: wrap;
@@ -302,7 +279,7 @@ const statusText = computed(() => (items.value.length ? t('discover.count', item
 
   &__grid {
     column-gap: var(--space-5);
-    column-width: 260px;
+    column-width: 400px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -327,34 +304,6 @@ const statusText = computed(() => (items.value.length ? t('discover.count', item
     flex-direction: column;
     align-items: center;
     gap: var(--space-3);
-  }
-}
-
-.filter-chip {
-  min-height: var(--tap-target);
-  padding-inline: var(--space-5);
-  border: 1px solid var(--accent-line);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--accent-text);
-  font: inherit;
-  font-weight: 500;
-  cursor: pointer;
-
-  &:hover {
-    background: var(--surface2);
-  }
-
-  &[aria-pressed='true'] {
-    border-color: var(--accent-text);
-    background: var(--chip-selected);
-    color: var(--text);
-    font-weight: 600;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent-text);
-    outline-offset: 2px;
   }
 }
 </style>

@@ -111,3 +111,14 @@ for (const theme of ['dark', 'light'] as const) {
     expect(results.violations).toEqual([])
   })
 }
+
+test('The medium buttons form one row; the arrow reveals the media that do not fit', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 800 })
+  await open(page, '/')
+  const last = page.getByRole('button', { name: 'Writing and literature', exact: true })
+  await expect(last).not.toBeInViewport()
+  await page.getByRole('button', { name: 'Show more media' }).click()
+  await page.getByRole('button', { name: 'Show more media' }).click().catch(() => undefined)
+  await expect(last).toBeInViewport()
+  await expect(page.getByRole('button', { name: 'Show previous media' })).toBeVisible()
+})

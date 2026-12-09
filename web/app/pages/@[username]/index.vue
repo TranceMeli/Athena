@@ -3,6 +3,8 @@ import { absoluteUrl, excerpt, pickVariant, profilePath, type Profile } from '~/
 import { collectionPath, highlightsOf, type CollectionSummary } from '~/utils/collections'
 import { workPath, type WorkSummary } from '~/utils/works'
 
+definePageMeta({ wide: true })
+
 const route = useRoute()
 const { t } = useI18n()
 const config = useRuntimeConfig()

@@ -394,7 +394,7 @@ public static class CommentEndpoints
         return Results.Ok(result);
     }
 
-    private static async Task<IResult> ResolveReport(Guid commentId, ResolveReportRequest request, AthenaDbContext db, TimeProvider time, CancellationToken ct)
+    private static async Task<IResult> ResolveReport(Guid commentId, ResolveReportRequest request, ClaimsPrincipal admin, AthenaDbContext db, IAuditLog audit, TimeProvider time, CancellationToken ct)
     {
         var action = request.Action?.ToLowerInvariant();
         if (action is not ("hide" or "delete" or "dismiss"))
@@ -421,6 +421,7 @@ public static class CommentEndpoints
         await db.CommentReports.Where(r => r.CommentId == commentId && r.ResolvedAt == null)
             .ExecuteUpdateAsync(s => s.SetProperty(r => r.ResolvedAt, now), ct);
         await db.SaveChangesAsync(ct);
+        await audit.RecordAsync(admin.GetUserId(), "report_resolved", $"{action}:{commentId}", ct);
         return Results.NoContent();
     }
 

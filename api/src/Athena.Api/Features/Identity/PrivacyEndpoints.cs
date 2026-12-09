@@ -23,6 +23,7 @@ public static class PrivacyEndpoints
             .RequireRateLimiting(RateLimitingExtensions.AuthPolicy);
 
         group.MapGet("/export", Export);
+        group.MapGet("/export/media", ExportMedia);
         group.MapDelete("/account", DeleteAccount);
         return app;
     }
@@ -67,6 +68,32 @@ public static class PrivacyEndpoints
         return Results.File(bytes, "application/json", "athena-export.json");
     }
 
+    /// <summary>Alle eigenen Mediendateien als ZIP. Wird beim Erzeugen direkt an den Browser geschrieben (nicht im Speicher gesammelt).</summary>
+    private static async Task<IResult> ExportMedia(
+        ClaimsPrincipal principal, IProfileLookup profiles, IMediaArchive archive, CancellationToken cancellationToken)
+    {
+        var profile = await profiles.FindRefByUserIdAsync(principal.GetUserId()!.Value, cancellationToken);
+        if (profile is null)
+        {
+            return Results.NotFound();
+        }
+
+        // ZipArchive schreibt synchron: erst in eine Temp-Datei (die beim Schliessen verschwindet), dann asynchron an den Browser.
+        var temp = new FileStream(Path.Combine(Path.GetTempPath(), "athena-export-" + Guid.NewGuid().ToString("N")), FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 81920, FileOptions.DeleteOnClose | FileOptions.Asynchronous);
+        try
+        {
+            await archive.WriteZipAsync(profile.ProfileId, temp, cancellationToken);
+            temp.Position = 0;
+        }
+        catch
+        {
+            await temp.DisposeAsync();
+            throw;
+        }
+
+        return Results.Stream(temp, "application/zip", "athena-files.zip");
+    }
+
     /// <summary>
     /// Konto endgueltig loeschen. Verlangt das Passwort. Zuerst gehen die Mediendateien, dann das Konto
     /// (Profil, Werke, Sammlungen, Favoriten, Sitzungen verschwinden per Kaskade). Kommentare auf fremden Seiten bleiben anonymisiert.
@@ -78,6 +105,7 @@ public static class PrivacyEndpoints
         UserManager<AppUser> users,
         IProfileLookup profiles,
         IMediaCleanup media,
+        IAuditLog audit,
         AuthCookies cookies,
         IEmailSender mail,
         ILoggerFactory loggerFactory,
@@ -113,6 +141,7 @@ public static class PrivacyEndpoints
             return Results.Problem(title: "The account could not be deleted.", statusCode: StatusCodes.Status500InternalServerError);
         }
 
+        await audit.RecordAsync(userId, "account_deleted", null, cancellationToken);
         cookies.Clear(http.Response);
         await AuthEndpoints.TrySendAsync(mail, AuthEmails.AccountDeleted(email), loggerFactory.CreateLogger("Athena.Auth"), cancellationToken);
         return Results.NoContent();

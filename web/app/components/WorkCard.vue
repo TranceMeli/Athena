@@ -25,6 +25,17 @@ defineProps<{
         sizes="(min-width: 900px) 320px, (min-width: 560px) 45vw, 100vw"
         :prefer="['m', 's', 'l']"
       />
+      <span
+        v-if="work.cover"
+        class="work-card__badge"
+      >
+        <MediumIcon :slug="work.discipline.slug" />
+      </span>
+      <MediumIcon
+        v-else
+        class="work-card__icon"
+        :slug="work.discipline.slug"
+      />
     </span>
     <span :class="['work-card__body', { 'work-card__body--audio': work.audio }]">
       <span class="work-card__title">{{ work.title }}</span>
@@ -55,7 +66,10 @@ defineProps<{
   }
 
   &__media {
-    display: block;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     aspect-ratio: 4 / 3;
     background: linear-gradient(135deg, var(--surface2), var(--accent-line));
 
@@ -65,6 +79,36 @@ defineProps<{
       height: 100%;
       object-fit: cover;
     }
+  }
+
+  // Mit Titelbild: kleine Marke oben links, damit das Medium auf einen Blick erkennbar ist.
+  &__badge {
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--accent-line);
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--surface2), var(--accent-line));
+    color: var(--accent-text);
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  // Werke ohne Titelbild zeigen das Symbol ihres Mediums auf dem Farbverlauf.
+  &__icon {
+    width: 28%;
+    max-width: 96px;
+    height: auto;
+    color: var(--accent-text);
+    opacity: 0.85;
   }
 
   &__body {

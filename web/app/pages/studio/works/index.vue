@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { workStatus, type OwnerWorkListItem } from '~/utils/works'
 
-definePageMeta({ middleware: 'auth' })
+definePageMeta({ wide: true, middleware: 'auth' })
 
 const { t } = useI18n()
 const nuxtApp = useNuxtApp()
@@ -93,7 +93,6 @@ onMounted(async () => {
 <style lang="scss" scoped>
 .studio {
   display: flex;
-  max-width: 1056px;
   flex-direction: column;
   gap: var(--space-5);
   margin-inline: auto;

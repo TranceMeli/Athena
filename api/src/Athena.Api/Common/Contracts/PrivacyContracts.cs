@@ -25,3 +25,18 @@ public interface IUserDataSource
 
     Task<object?> ExportAsync(Guid userId, CancellationToken cancellationToken);
 }
+
+/// <summary>Vertrag des Media-Moduls: alle Dateien eines Profils als ZIP schreiben (Datenexport).</summary>
+public interface IMediaArchive
+{
+    Task WriteZipAsync(Guid profileId, Stream output, CancellationToken cancellationToken);
+}
+
+/// <summary>
+/// Protokoll sicherheitsrelevanter Ereignisse (Passwort- und E-Mail-Aenderung, MFA, Admin-Aktionen, Kontoloeschung).
+/// Es speichert nur Ereignisname, Zeit, auslosende Konto-Id und eine kurze Angabe ohne personenbezogene Daten.
+/// </summary>
+public interface IAuditLog
+{
+    Task RecordAsync(Guid? actorUserId, string name, string? detail, CancellationToken cancellationToken);
+}

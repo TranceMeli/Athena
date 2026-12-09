@@ -37,6 +37,9 @@ public sealed class StorageOptions
     public int MaxWorkImageBytes { get; set; } = 15 * 1024 * 1024;
 
     public int MaxAudioBytes { get; set; } = 100 * 1024 * 1024;
+
+    /// <summary>Gesamtspeicher je Profil in Bytes. Ist er erreicht, werden keine neuen Dateien mehr angenommen.</summary>
+    public long MaxBytesPerProfile { get; set; } = 2L * 1024 * 1024 * 1024;
 }
 
 public sealed class MailOptions
@@ -54,6 +57,9 @@ public sealed class RetentionOptions
 
     /// <summary>Tage, nach denen ein leerer Entwurf "Untitled work" ohne Inhalt entfernt wird.</summary>
     public int AbandonedDraftDays { get; set; } = 30;
+
+    /// <summary>Tage, die Eintraege des Sicherheitsprotokolls aufbewahrt werden.</summary>
+    public int AuditDays { get; set; } = 365;
 }
 
 public sealed class RateLimitOptions
@@ -179,6 +185,11 @@ public sealed class AthenaOptionsValidator(string environmentName) : IValidateOp
         if (options.Storage.MaxAudioBytes is < 100_000 or > 500_000_000)
         {
             failures.Add("Athena:Storage:MaxAudioBytes must be between 100000 and 500000000.");
+        }
+
+        if (options.Storage.MaxBytesPerProfile is < 1_000_000 or > 1_000_000_000_000)
+        {
+            failures.Add("Athena:Storage:MaxBytesPerProfile must be between 1000000 and 1000000000000.");
         }
 
         if (options.RateLimits.AuthPerMinute is < 1 or > 100_000)

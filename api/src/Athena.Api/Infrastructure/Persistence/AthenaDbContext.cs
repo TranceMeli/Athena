@@ -51,6 +51,8 @@ public sealed class AthenaDbContext(DbContextOptions<AthenaDbContext> options)
 
     public DbSet<CollectionShareLink> CollectionShareLinks => Set<CollectionShareLink>();
 
+    public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
+
     public DbSet<Comment> Comments => Set<Comment>();
 
     public DbSet<CommentReport> CommentReports => Set<CommentReport>();

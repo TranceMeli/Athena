@@ -543,6 +543,10 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         // Die Rolle steht im Access Token: erst nach erneutem Login (oder Refresh) gilt sie.
         var again = fixture.NewClient();
         await Login(again, user);
+
+        // Admin-Endpunkte verlangen zusaetzlich die Zwei-Faktor-Anmeldung.
+        Assert.Equal(HttpStatusCode.Forbidden, (await again.GetAsync("/api/admin/ping")).StatusCode);
+        await Totp.EnableAsync(again);
         Assert.Equal(HttpStatusCode.OK, (await again.GetAsync("/api/admin/ping")).StatusCode);
     }
 }

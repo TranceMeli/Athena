@@ -2,11 +2,13 @@
 // Mit Mini-Player unten braucht die Seite Luft, damit er nichts verdeckt.
 const player = usePlayer()
 const route = useRoute()
+// Galerie-Seiten (Meta wide) nutzen die volle Breite grosser Bildschirme, Formulare und Text bleiben schmal.
+const wide = computed(() => route.meta.wide === true)
 const miniVisible = computed(() => Boolean(player.track.value) && route.path !== player.track.value?.path)
 </script>
 
 <template>
-  <div :class="['shell', { 'shell--mini': miniVisible }]">
+  <div :class="['shell', { 'shell--mini': miniVisible, 'shell--wide': wide }]">
     <a
       class="skip-link"
       href="#main"
@@ -49,6 +51,10 @@ const miniVisible = computed(() => Boolean(player.track.value) && route.path !==
 
 <style lang="scss" scoped>
 .shell {
+  &--wide {
+    --content-max: var(--content-max-wide);
+  }
+
   display: flex;
   min-height: 100vh;
   flex-direction: column;

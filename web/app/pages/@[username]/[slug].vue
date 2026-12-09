@@ -2,6 +2,8 @@
 import { absoluteUrl, excerpt, pickVariant } from '~/utils/profile'
 import { workPath, type Work } from '~/utils/works'
 
+definePageMeta({ wide: true })
+
 const route = useRoute()
 const { t } = useI18n()
 const config = useRuntimeConfig()

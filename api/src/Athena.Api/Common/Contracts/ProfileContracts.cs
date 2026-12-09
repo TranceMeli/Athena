@@ -42,6 +42,9 @@ public enum ImageError
     TooSmall,
     DimensionsTooLarge,
     Corrupt,
+
+    /// <summary>Der Speicher des Profils ist voll.</summary>
+    QuotaExceeded,
 }
 
 public sealed record ImageSaveResult(ImageInfo? Image, ImageError Error)
@@ -74,6 +77,7 @@ public enum AudioError
     TooLarge,
     Corrupt,
     TooShort,
+    QuotaExceeded,
 }
 
 public sealed record AudioSaveResult(AudioInfo? Audio, AudioError Error)

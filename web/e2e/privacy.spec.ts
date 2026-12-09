@@ -1,6 +1,7 @@
+import { createHmac } from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { apiPost, password, signedInUser } from './accounts'
+import { apiPost, login, password, signedInUser } from './accounts'
 import { open } from './helpers'
 
 test('The studio overview counts the own content and says that nothing is tracked', async ({ page }) => {
@@ -77,3 +78,37 @@ for (const theme of ['dark', 'light'] as const) {
     await check('account')
   })
 }
+
+function totp(base32: string): string {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
+  let bits = ''
+  for (const c of base32.replace(/\s/g, '').toUpperCase()) {
+    bits += alphabet.indexOf(c).toString(2).padStart(5, '0')
+  }
+  const key = Buffer.from(bits.match(/.{8}/g)!.map(b => Number.parseInt(b, 2)))
+  const counter = Buffer.alloc(8)
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)))
+  const hash = createHmac('sha1', key).update(counter).digest()
+  const offset = hash[hash.length - 1]! & 0x0f
+  const value = ((hash[offset]! & 0x7f) << 24) | (hash[offset + 1]! << 16) | (hash[offset + 2]! << 8) | hash[offset + 3]!
+  return String(value % 1_000_000).padStart(6, '0')
+}
+
+test('Two-step verification is set up in the account and then asked for at sign-in', async ({ page }) => {
+  const user = await signedInUser(page)
+  await open(page, '/account')
+  await page.getByRole('button', { name: 'Set up two-step verification' }).click()
+  const key = (await page.locator('#mfa-title ~ form code').first().textContent())!
+  await page.getByLabel('Code').fill(totp(key))
+  await page.getByRole('button', { name: 'Turn on' }).click()
+  await expect(page.getByText('Save these recovery codes now.')).toBeVisible()
+  await expect(page.locator('.account__codes li')).toHaveCount(10)
+
+  await page.getByRole('banner').getByRole('button', { name: 'Sign out' }).click()
+  await login(page, user)
+  const form = page.getByRole('region', { name: 'Sign in', exact: true })
+  await expect(form.getByLabel('Authentication code')).toBeVisible()
+  await form.getByLabel('Authentication code').fill(totp(key))
+  await form.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page).toHaveURL(/\/account/)
+})

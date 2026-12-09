@@ -60,6 +60,8 @@
       "submit": "Sign in",
       "pending": "Signing in …",
       "forgot": "Forgot your password?",
+      "code": "Authentication code",
+      "codeHint": "Enter the 6-digit code from your authenticator app, or a recovery code.",
       "notConfirmed": "Please confirm your email address first. We sent you a link.",
       "resend": "Resend confirmation email",
       "resent": "If an unconfirmed account exists for this address, we have sent the email again."
@@ -140,10 +142,23 @@
       "empty": "No active sessions.",
       "loadFailed": "Sessions could not be loaded."
     },
+    "mfa": {
+      "title": "Two-step verification",
+      "intro": "Protect your account with a code from an authenticator app. Optional for artists.",
+      "introAdmin": "Administrator accounts need two-step verification to use the admin area.",
+      "start": "Set up two-step verification",
+      "scan": "Add this key to your authenticator app (time-based, 6 digits), then enter the code it shows.",
+      "code": "Code",
+      "enable": "Turn on",
+      "disable": "Turn off",
+      "on": "Two-step verification is on. Recovery codes left: {count}.",
+      "recoveryIntro": "Save these recovery codes now. Each works once if you lose your device. They are not shown again."
+    },
     "data": {
       "title": "Your data",
       "intro": "Download everything ATHENA stores about you as one JSON file: account, profile, works, collections, comments, favorites and inquiries. Password hashes are never included.",
       "download": "Download my data",
+      "downloadFiles": "Download my files (ZIP)",
       "failed": "The download did not work. Please try again."
     },
     "delete": {
@@ -724,6 +739,8 @@
     "intro": "Photography, painting, digital art, music and more. Browse new work and filter by medium.",
     "filters": "Filter works",
     "byMedium": "Filter by medium",
+    "mediaPrevious": "Show previous media",
+    "mediaNext": "Show more media",
     "all": "All",
     "search": "Search",
     "searchPlaceholder": "Title, technique or description",
@@ -875,6 +892,16 @@
   },
   "admin": {
     "forbidden": "This area is only for administrators.",
+    "mfaNeeded": "Turn on two-step verification in your account to use the admin area.",
+    "audit": {
+      "title": "Security log",
+      "intro": "Security-relevant events of the last year. No IP addresses or email addresses are stored.",
+      "empty": "Nothing logged yet.",
+      "when": "When",
+      "event": "Event",
+      "account": "Account",
+      "loadFailed": "The log could not be loaded."
+    },
     "reports": {
       "title": "Reported comments",
       "intro": "Comments that visitors reported. Decide what happens with each one.",

@@ -105,7 +105,7 @@ function chunk(type: string, data: Buffer): Buffer {
 }
 
 /** Erzeugt ein gueltiges PNG (einfarbig mit einem hellen Streifen) ohne zusaetzliche Pakete. */
-export function pngBuffer(width: number, height: number, [r, g, b]: [number, number, number] = [70, 130, 180]): Buffer {
+export function pngBuffer(width: number, height: number, [r, g, b]: [number, number, number] = [122, 34, 120]): Buffer {
   const rowLength = width * 3 + 1
   const raw = Buffer.alloc(rowLength * height)
   for (let y = 0; y < height; y++) {

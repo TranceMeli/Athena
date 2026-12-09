@@ -12,14 +12,15 @@ const nuxtApp = useNuxtApp()
 useHead({ title: () => `${t('auth.login.title')} – ${t('app.name')}` })
 
 // ---------- Anmelden ----------
-const login = reactive({ email: '', password: '' })
+const login = reactive({ email: '', password: '', code: '' })
 const loginForm = useFormSubmit()
 const resendState = ref<'idle' | 'sent'>('idle')
+const needsCode = computed(() => ['mfa_required', 'invalid_mfa_code'].includes(loginForm.error.value?.code ?? ''))
 const needsConfirmation = computed(() => loginForm.error.value?.code === 'email_not_confirmed')
 
 async function onLogin() {
   resendState.value = 'idle'
-  const me = await loginForm.run(() => auth.login(login.email, login.password))
+  const me = await loginForm.run(() => auth.login(login.email, login.password, login.code.trim()))
   if (me) {
     await navigateTo(safeRedirect(route.query.redirect, '/account'))
   }
@@ -127,6 +128,29 @@ async function onRegister() {
                 type="password"
                 name="password"
                 autocomplete="current-password"
+                required
+                :aria-describedby="describedBy"
+                :aria-invalid="invalid"
+              >
+            </template>
+          </FormField>
+
+          <FormField
+            v-if="needsCode"
+            id="login-code"
+            :label="$t('auth.login.code')"
+            :hint="$t('auth.login.codeHint')"
+            :error="loginForm.fieldError('code')"
+          >
+            <template #default="{ describedBy, invalid }">
+              <input
+                id="login-code"
+                v-model="login.code"
+                class="input"
+                type="text"
+                name="code"
+                inputmode="numeric"
+                autocomplete="one-time-code"
                 required
                 :aria-describedby="describedBy"
                 :aria-invalid="invalid"

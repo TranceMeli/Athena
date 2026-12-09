@@ -31,6 +31,9 @@ public static class ProblemCodes
     public const string CannotFollowSelf = "cannot_follow_self";
     public const string CommentsDisabled = "comments_disabled";
     public const string InvalidParent = "invalid_parent";
+    public const string StorageLimitReached = "storage_limit_reached";
+    public const string MfaRequired = "mfa_required";
+    public const string InvalidMfaCode = "invalid_mfa_code";
 
     /// <summary>ProblemDetails mit Titel, Status und Code.</summary>
     public static IResult Problem(string title, int statusCode, string code) =>
@@ -44,6 +47,7 @@ public static class ProblemCodes
     {
         var (code, text) = error switch
         {
+            ImageError.QuotaExceeded => (StorageLimitReached, "Your storage is full. Delete files you no longer need."),
             ImageError.Unsupported => (ImageUnsupported, "Only JPEG, PNG and WebP images are supported."),
             ImageError.TooLarge => (ImageTooLarge, "The image file is too large."),
             ImageError.TooSmall => (ImageTooSmall, "The image is too small."),
@@ -61,6 +65,7 @@ public static class ProblemCodes
     {
         var (code, text) = error switch
         {
+            AudioError.QuotaExceeded => (StorageLimitReached, "Your storage is full. Delete files you no longer need."),
             AudioError.Unsupported => (AudioUnsupported, "Only MP3 and WAV files are supported."),
             AudioError.TooLarge => (AudioTooLarge, "The audio file is too large."),
             AudioError.TooShort => (AudioTooShort, "The audio file is too short."),

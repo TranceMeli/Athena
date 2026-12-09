@@ -119,6 +119,71 @@ async function onExport() {
   }
 }
 
+/** Laedt alle eigenen Dateien als ZIP herunter. */
+async function onExportMedia() {
+  exportBusy.value = true
+  exportError.value = false
+  try {
+    const response = await fetch('/api/me/export/media', { credentials: 'include' })
+    if (!response.ok) {
+      throw new Error(String(response.status))
+    }
+    const url = URL.createObjectURL(await response.blob())
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'athena-files.zip'
+    link.click()
+    URL.revokeObjectURL(url)
+  } catch {
+    exportError.value = true
+  } finally {
+    exportBusy.value = false
+  }
+}
+
+// ---------- Zwei-Faktor-Anmeldung ----------
+interface MfaStatus { enabled: boolean, recoveryCodesLeft: number, isAdmin: boolean }
+const mfa = ref<MfaStatus | null>(null)
+const mfaSetup = ref<{ key: string, uri: string } | null>(null)
+const mfaRecoveryCodes = ref<string[]>([])
+const mfaForm = useFormSubmit()
+const mfaCode = ref('')
+const mfaPassword = ref('')
+
+async function loadMfa() {
+  try {
+    mfa.value = await nuxtApp.$api.get<MfaStatus>('/api/me/mfa/status')
+  } catch {
+    mfa.value = null
+  }
+}
+
+async function startMfa() {
+  mfaSetup.value = await mfaForm.run(() => nuxtApp.$api.post<{ key: string, uri: string }>('/api/me/mfa/setup')) ?? null
+}
+
+async function enableMfa() {
+  const result = await mfaForm.run(() => nuxtApp.$api.post<{ recoveryCodes: string[] }>('/api/me/mfa/enable', { code: mfaCode.value }))
+  if (result) {
+    mfaRecoveryCodes.value = result.recoveryCodes
+    mfaSetup.value = null
+    mfaCode.value = ''
+    await loadMfa()
+  }
+}
+
+async function disableMfa() {
+  const ok = await mfaForm.run(() => nuxtApp.$api.post('/api/me/mfa/disable', { password: mfaPassword.value, code: mfaCode.value }).then(() => true))
+  if (ok !== undefined || !mfaForm.error.value) {
+    mfaCode.value = ''
+    mfaPassword.value = ''
+    mfaRecoveryCodes.value = []
+    await loadMfa()
+  }
+}
+
+onMounted(() => { void loadMfa() })
+
 // ---------- Konto loeschen ----------
 const deleteForm = useFormSubmit()
 const deletion = reactive({ password: '', confirm: false })
@@ -406,6 +471,134 @@ async function onDeleteAccount() {
 
     <section
       class="card account__card"
+      aria-labelledby="mfa-title"
+    >
+      <h2 id="mfa-title">
+        {{ $t('account.mfa.title') }}
+      </h2>
+      <p class="muted">
+        {{ mfa?.isAdmin ? $t('account.mfa.introAdmin') : $t('account.mfa.intro') }}
+      </p>
+      <AlertMessage
+        v-if="mfaForm.message.value"
+        variant="error"
+      >
+        {{ mfaForm.message.value }}
+      </AlertMessage>
+
+      <template v-if="mfaRecoveryCodes.length">
+        <AlertMessage variant="success">
+          {{ $t('account.mfa.recoveryIntro') }}
+        </AlertMessage>
+        <ul class="account__codes">
+          <li
+            v-for="code in mfaRecoveryCodes"
+            :key="code"
+          >
+            <code>{{ code }}</code>
+          </li>
+        </ul>
+      </template>
+
+      <template v-if="mfa && !mfa.enabled">
+        <div v-if="!mfaSetup">
+          <button
+            type="button"
+            class="btn btn--outline"
+            :disabled="mfaForm.disabled.value"
+            @click="startMfa"
+          >
+            {{ $t('account.mfa.start') }}
+          </button>
+        </div>
+        <form
+          v-else
+          class="account__form"
+          @submit.prevent="enableMfa"
+        >
+          <p>{{ $t('account.mfa.scan') }}</p>
+          <p><code>{{ mfaSetup.key }}</code></p>
+          <FormField
+            id="mfa-enable-code"
+            :label="$t('account.mfa.code')"
+            :error="mfaForm.fieldError('code')"
+          >
+            <template #default="{ describedBy, invalid }">
+              <input
+                id="mfa-enable-code"
+                v-model="mfaCode"
+                class="input"
+                type="text"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                required
+                :aria-describedby="describedBy"
+                :aria-invalid="invalid"
+              >
+            </template>
+          </FormField>
+          <button
+            type="submit"
+            class="btn btn--primary"
+            :disabled="mfaForm.disabled.value"
+          >
+            {{ $t('account.mfa.enable') }}
+          </button>
+        </form>
+      </template>
+
+      <form
+        v-else-if="mfa"
+        class="account__form"
+        @submit.prevent="disableMfa"
+      >
+        <p>{{ $t('account.mfa.on', { count: mfa.recoveryCodesLeft }) }}</p>
+        <FormField
+          id="mfa-disable-password"
+          :label="$t('fields.password')"
+        >
+          <template #default="{ describedBy }">
+            <input
+              id="mfa-disable-password"
+              v-model="mfaPassword"
+              class="input"
+              type="password"
+              autocomplete="current-password"
+              required
+              :aria-describedby="describedBy"
+            >
+          </template>
+        </FormField>
+        <FormField
+          id="mfa-disable-code"
+          :label="$t('account.mfa.code')"
+          :error="mfaForm.fieldError('code')"
+        >
+          <template #default="{ describedBy, invalid }">
+            <input
+              id="mfa-disable-code"
+              v-model="mfaCode"
+              class="input"
+              type="text"
+              autocomplete="one-time-code"
+              required
+              :aria-describedby="describedBy"
+              :aria-invalid="invalid"
+            >
+          </template>
+        </FormField>
+        <button
+          type="submit"
+          class="btn btn--outline"
+          :disabled="mfaForm.disabled.value"
+        >
+          {{ $t('account.mfa.disable') }}
+        </button>
+      </form>
+    </section>
+
+    <section
+      class="card account__card"
       aria-labelledby="data-title"
     >
       <h2 id="data-title">
@@ -420,7 +613,7 @@ async function onDeleteAccount() {
       >
         {{ $t('account.data.failed') }}
       </AlertMessage>
-      <div>
+      <div class="account__actions">
         <button
           type="button"
           class="btn btn--outline"
@@ -428,6 +621,14 @@ async function onDeleteAccount() {
           @click="onExport"
         >
           {{ $t('account.data.download') }}
+        </button>
+        <button
+          type="button"
+          class="btn btn--outline"
+          :disabled="exportBusy"
+          @click="onExportMedia"
+        >
+          {{ $t('account.data.downloadFiles') }}
         </button>
       </div>
     </section>
@@ -505,6 +706,21 @@ async function onDeleteAccount() {
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--space-4);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  &__codes {
+    display: grid;
+    padding: 0;
+    margin: 0;
+    gap: var(--space-2);
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    list-style: none;
   }
 
   &__form {

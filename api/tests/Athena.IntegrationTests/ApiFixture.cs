@@ -44,6 +44,9 @@ public partial class ApiFixture : IAsyncLifetime
     /// <summary>Erlaubte Auth-Anfragen pro Minute. Tests mit Limit-Pruefung ueberschreiben das.</summary>
     protected virtual string AuthRateLimit => "100000";
 
+    /// <summary>Speichergrenze je Profil in Bytes; null = Standard. Tests zur Speichergrenze setzen einen kleinen Wert.</summary>
+    protected virtual string? MaxBytesPerProfile => null;
+
     public CapturingEmailSender Emails { get; } = new();
 
     /// <summary>Eigener Medienordner pro Fixture (wird beim Aufraeumen geloescht).</summary>
@@ -79,6 +82,10 @@ public partial class ApiFixture : IAsyncLifetime
             builder.UseSetting("ConnectionStrings:Default", _database.ConnectionString);
             builder.UseSetting("Athena:Auth:SigningKey", SigningKey);
             builder.UseSetting("Athena:RateLimits:AuthPerMinute", AuthRateLimit);
+            if (MaxBytesPerProfile is not null)
+            {
+                builder.UseSetting("Athena:Storage:MaxBytesPerProfile", MaxBytesPerProfile);
+            }
             builder.UseSetting("Athena:PublicOrigin", "http://localhost:8080");
             builder.UseSetting("Athena:AllowedOrigins:0", "http://localhost:3000");
             builder.UseSetting("Athena:Storage:LocalPath", MediaDirectory);

@@ -65,6 +65,21 @@ public static class SessionEndpoints
             return InvalidCredentials();
         }
 
+        // Zwei-Faktor: Das Passwort stimmt. Ohne Code meldet die API das, damit das Formular das Feld zeigt; ein falscher Code zaehlt als Fehlversuch.
+        if (user.TwoFactorEnabled && user.EmailConfirmed)
+        {
+            if (string.IsNullOrWhiteSpace(request.Code))
+            {
+                return ProblemCodes.Problem("Enter the code from your authenticator app.", StatusCodes.Status401Unauthorized, ProblemCodes.MfaRequired);
+            }
+
+            if (!await MfaEndpoints.VerifyAsync(users, user, request.Code))
+            {
+                await users.AccessFailedAsync(user);
+                return ProblemCodes.Problem("The code is not correct.", StatusCodes.Status401Unauthorized, ProblemCodes.InvalidMfaCode);
+            }
+        }
+
         await users.ResetAccessFailedCountAsync(user);
 
         if (!user.EmailConfirmed)
