@@ -9,7 +9,7 @@ const props = defineProps<{
 const hintId = computed(() => `${props.id}-hint`)
 const errorId = computed(() => `${props.id}-error`)
 
-/** Verweist das Eingabefeld auf Hinweis und Fehlertext (fuer Screenreader). */
+/** Points the input field to the hint and error text (for screen readers). */
 const describedBy = computed(() =>
   [props.hint ? hintId.value : null, props.error ? errorId.value : null].filter(Boolean).join(' ') || undefined
 )

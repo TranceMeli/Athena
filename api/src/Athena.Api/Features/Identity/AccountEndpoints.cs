@@ -9,7 +9,7 @@ using Microsoft.Extensions.Options;
 
 namespace Athena.Api.Features.Identity;
 
-/// <summary>Passwort vergessen/aendern und E-Mail-Adresse aendern. Sensible Aenderungen verlangen das aktuelle Passwort.</summary>
+/// <summary>Forgot/change password and change email address. Sensitive changes require the current password.</summary>
 public static class AccountEndpoints
 {
     public static IEndpointRouteBuilder MapAccountEndpoints(this IEndpointRouteBuilder app)
@@ -27,7 +27,7 @@ public static class AccountEndpoints
         return app;
     }
 
-    /// <summary>Antwortet immer mit 202, egal ob es ein Konto gibt.</summary>
+    /// <summary>Always answers 202, whether or not an account exists.</summary>
     private static async Task<IResult> ForgotPassword(
         ForgotPasswordRequest request,
         UserManager<AppUser> users,
@@ -94,7 +94,7 @@ public static class AccountEndpoints
                 : Results.ValidationProblem(IdentityErrorMapper.ToErrors(result.Errors, "newPassword"));
         }
 
-        // Ein zurueckgesetztes Passwort beendet alle Sitzungen und hebt eine Sperre auf.
+        // A reset password ends all sessions and lifts a lockout.
         await users.ResetAccessFailedCountAsync(user);
         await users.SetLockoutEndDateAsync(user, null);
         await sessions.RevokeAllAsync(user.Id, exceptSessionId: null, cancellationToken);
@@ -143,7 +143,7 @@ public static class AccountEndpoints
             return Results.ValidationProblem(IdentityErrorMapper.ToErrors(result.Errors, "newPassword"));
         }
 
-        // Alle anderen Geraete abmelden, die aktuelle Sitzung bleibt bestehen.
+        // Sign out all other devices, the current session stays.
         await sessions.RevokeAllAsync(user.Id, principal.GetSessionId(), cancellationToken);
 
         await audit.RecordAsync(user.Id, "password_changed", null, cancellationToken);
@@ -154,8 +154,8 @@ public static class AccountEndpoints
     }
 
     /// <summary>
-    /// Startet die Aenderung der E-Mail-Adresse. Der Link geht an die NEUE Adresse; erst die Bestaetigung
-    /// aendert das Konto. Antwortet immer mit 202, auch wenn die Adresse schon vergeben ist.
+    /// Starts the change of the email address. The link goes to the NEW address; only the confirmation
+    /// changes the account. Always answers 202, even if the address is already taken.
     /// </summary>
     private static async Task<IResult> ChangeEmail(
         ChangeEmailRequest request,
@@ -245,7 +245,7 @@ public static class AccountEndpoints
             return AuthEndpoints.InvalidLink();
         }
 
-        // Anmeldename und E-Mail-Adresse bleiben identisch.
+        // Login name and email address stay identical.
         await users.SetUserNameAsync(user, newEmail);
 
         await audit.RecordAsync(user.Id, "email_changed", null, cancellationToken);
@@ -255,7 +255,7 @@ public static class AccountEndpoints
         return Results.NoContent();
     }
 
-    /// <summary>Prueft das aktuelle Passwort. Falsche Eingaben zaehlen als Fehlversuch (Sperre bei zu vielen).</summary>
+    /// <summary>Checks the current password. Wrong input counts as a failed attempt (lockout after too many).</summary>
     internal static async Task<bool> VerifyCurrentPasswordAsync(UserManager<AppUser> users, AppUser user, string password)
     {
         if (await users.IsLockedOutAsync(user))

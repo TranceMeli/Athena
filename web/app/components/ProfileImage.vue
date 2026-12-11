@@ -2,17 +2,17 @@
 import { pickVariant, srcSet, type ImageInfo } from '~/utils/profile'
 
 /**
- * Responsives Profilbild: waehlt eine passende Variante als src und liefert alle Varianten als srcset,
- * damit der Browser je nach Anzeigegroesse und Bildschirm das kleinste ausreichende Bild laedt.
- * Ohne alt-Text gilt das Bild als dekorativ oder wird vom umgebenden Text beschrieben (alt="").
+ * Responsive profile image: picks a suitable variant as src and provides all variants as srcset,
+ * so that the browser loads the smallest sufficient image depending on display size and screen.
+ * Without alt text the image counts as decorative or is described by the surrounding text (alt="").
  */
 const props = defineProps<{
   image: ImageInfo
-  /** Anzeigegroesse fuer den Browser, z. B. "128px" oder "100vw". */
+  /** Display size for the browser, e.g. "128px" or "100vw". */
   sizes: string
-  /** Bevorzugte Variante fuer das src-Attribut (Fallback ohne srcset). */
+  /** Preferred variant for the src attribute (fallback without srcset). */
   prefer?: string[]
-  /** Beschreibung fuer Screenreader (Werkbilder). */
+  /** Description for screen readers (work images). */
   alt?: string | null
 }>()
 

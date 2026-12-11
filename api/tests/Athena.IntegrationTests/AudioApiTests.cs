@@ -105,7 +105,7 @@ public class AudioApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Contains("nosniff", file.Headers.GetValues("X-Content-Type-Options"));
         var bytes = await file.Content.ReadAsByteArrayAsync();
         Assert.Equal("RIFF", Encoding.ASCII.GetString(bytes, 0, 4));
-        Assert.DoesNotContain(TestAudio.Secret, Encoding.ASCII.GetString(bytes)); // Metadaten sind weg
+        Assert.DoesNotContain(TestAudio.Secret, Encoding.ASCII.GetString(bytes)); // metadata is gone
         Assert.Equal(audio.GetProperty("sizeBytes").GetInt64(), bytes.Length);
     }
 
@@ -188,7 +188,7 @@ public class AudioApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.NotFound, (await fixture.NewClient().GetAsync(first)).StatusCode);
     }
 
-    // ---------- Veroeffentlichen ----------
+    // ---------- Publishing ----------
 
     [DatabaseFact]
     public async Task An_audio_work_cannot_be_public_before_the_file_exists()

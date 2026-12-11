@@ -17,8 +17,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Serilog;
 
-// Einfacher Logger fuer Fehler beim Start. Bewusst kein Bootstrap-Logger: der laesst sich nur einmal
-// pro Prozess "einfrieren" und liess parallel gestartete Hosts (Integrationstests) gelegentlich scheitern.
+// Simple logger for errors during startup. Deliberately no bootstrap logger: it can be "frozen"
+// only once per process and occasionally made hosts started in parallel (integration tests) fail.
 Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateLogger();
 
 try
@@ -35,7 +35,7 @@ try
         .WriteTo.Console(),
         preserveStaticLogger: true);
 
-    // Konfiguration validieren und beim Start abbrechen, wenn sie fehlt oder unsicher ist.
+    // Validate the configuration and abort at startup if it is missing or unsafe.
     builder.Services.AddSingleton<IValidateOptions<AthenaOptions>>(sp =>
         new AthenaOptionsValidator(sp.GetRequiredService<IHostEnvironment>().EnvironmentName));
     builder.Services.AddOptions<AthenaOptions>()
@@ -55,7 +55,7 @@ try
         .UseNpgsql(connectionString)
         .UseSnakeCaseNamingConvention());
 
-    // Schluessel fuer E-Mail-/Reset-Token in der Datenbank, damit sie Neustarts und mehrere Instanzen ueberleben.
+    // Key for the email/reset token in the database, so that they survive restarts and several instances.
     builder.Services.AddDataProtection()
         .SetApplicationName("athena")
         .PersistKeysToDbContext<AthenaDbContext>();
@@ -84,7 +84,7 @@ try
     app.UseStatusCodePages();
     app.UseSerilogRequestLogging();
     app.UseAuthentication();
-    app.UseRateLimiter(); // nach der Anmeldung, damit die Kommentar-Grenze je Nutzer greift
+    app.UseRateLimiter(); // after authentication, so that the comment limit per user applies
 
     app.UseAuthorization();
     app.UseAthenaCsrf();
@@ -119,5 +119,5 @@ finally
 
 return 0;
 
-// Fuer WebApplicationFactory in den Integrationstests sichtbar machen.
+// Make visible for WebApplicationFactory in the integration tests.
 public partial class Program;

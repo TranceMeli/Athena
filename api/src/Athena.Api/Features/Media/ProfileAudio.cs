@@ -29,7 +29,7 @@ public sealed class ProfileAudio(
         var cleaned = upload + ".clean";
         try
         {
-            // Der Upload landet zuerst in einer Temp-Datei (mit Obergrenze), nie komplett im Speicher.
+            // The upload first lands in a temp file (with an upper limit), never completely in memory.
             if (!await CopyLimitedAsync(content, upload, Storage.MaxAudioBytes, cancellationToken))
             {
                 return new AudioSaveResult(null, AudioError.TooLarge);
@@ -132,7 +132,7 @@ public sealed class ProfileAudio(
         db.MediaAssets.Remove(asset);
         await db.SaveChangesAsync(cancellationToken);
 
-        // Datei erst nach dem Datenbankeintrag loeschen: schlimmstenfalls bleibt eine verwaiste Datei, nie ein toter Verweis.
+        // Delete the file only after the database entry: at worst an orphaned file remains, never a dead reference.
         foreach (var variant in asset.Variants)
         {
             await TryDeleteFileAsync(variant.StorageKey);
@@ -164,11 +164,11 @@ public sealed class ProfileAudio(
         }
         catch (IOException)
         {
-            // Temp-Dateien raeumt das Betriebssystem spaeter weg.
+            // The operating system cleans up temp files later.
         }
     }
 
-    /// <summary>Kopiert in eine Datei, hoechstens maxBytes. Ist der Inhalt groesser, wird false zurueckgegeben.</summary>
+    /// <summary>Copies into a file, at most maxBytes. If the content is larger, false is returned.</summary>
     private static async Task<bool> CopyLimitedAsync(Stream content, string path, long maxBytes, CancellationToken cancellationToken)
     {
         await using var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1 << 16, useAsync: true);

@@ -2,7 +2,7 @@
 import { trackFromSummary } from '~/utils/player'
 import { formatDuration, type DiscoverWork, type WorkSummary } from '~/utils/works'
 
-/** Vorschau-Knopf fuer Audio-Werke in Listen. Steht neben dem Link der Kachel (nie darin) und startet nur nach einem Klick. */
+/** Preview button for audio works in lists. Sits next to the link of the tile (never inside it) and starts only after a click. */
 const props = defineProps<{
   work: WorkSummary | DiscoverWork
   artist: string

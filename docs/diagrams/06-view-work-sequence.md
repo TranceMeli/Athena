@@ -1,50 +1,50 @@
-# Ein Werk ansehen
+# Viewing a work
 
-Vier Wege führen zu einem Werk: die öffentliche Adresse, der Freundes-Link des Werks, der Freundes-Link einer Sammlung und der Besitzer selbst im Studio-Vorschaumodus. Die öffentliche Seite wird serverseitig gerendert (SSR) und liefert Open-Graph-Daten.
+Four routes lead to a work: the public address, the friend link of the work, the friend link of a collection, and the owner themselves in studio preview mode. The public page is rendered on the server (SSR) and delivers Open Graph data.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor B as Besucher
+    actor B as Visitor
     participant N as Nuxt (SSR)
     participant A as API
     participant D as PostgreSQL
 
     B->>N: GET /@name/slug
     N->>A: GET /api/profiles/name/works/slug
-    A->>D: Werk laden (nicht gelöscht, Profil passt)
-    A->>A: Sichtbarkeit prüfen, publish_at gegen die Uhr
-    alt Öffentlich oder Datum erreicht
-        A->>D: Bilder, Audio, Serie und Nachbarn laden
-        A-->>N: 200 mit Werk, Serie (Position, Vorher, Nachher)
-        N-->>B: HTML mit Open-Graph-Tags
-        B->>A: Bilder und Audio über /api/media (Range bei Audio)
-    else Privat, Entwurf ohne Datum oder gelöscht
-        A-->>N: 404 (Besitzer sieht sein Werk über den Studio-Weg)
-        N-->>B: 404-Seite, nichts verrät, dass es das Werk gibt
+    A->>D: Load the work (not deleted, profile matches)
+    A->>A: Check visibility, publish_at against the clock
+    alt Public or date reached
+        A->>D: Load images, audio, series and neighbors
+        A-->>N: 200 with work, series (position, previous, next)
+        N-->>B: HTML with Open Graph tags
+        B->>A: Images and audio via /api/media (range requests for audio)
+    else Private, draft without a date, or deleted
+        A-->>N: 404 (the owner sees their work through the studio route)
+        N-->>B: 404 page, nothing reveals that the work exists
     end
 
-    B->>N: GET /s/TOKEN (Freundes-Link eines Werks)
+    B->>N: GET /s/TOKEN (friend link of a work)
     N->>A: GET /api/shared/TOKEN
-    A->>D: SHA-256 des Tokens suchen, Ablauf und Widerruf prüfen
-    alt Link gültig
-        A-->>N: 200 mit dem Werk
-        N-->>B: HTML mit noindex und ohne Referrer
-    else Unbekannt, widerrufen oder abgelaufen
+    A->>D: Look up the SHA-256 of the token, check expiry and revocation
+    alt Link valid
+        A-->>N: 200 with the work
+        N-->>B: HTML with noindex and no referrer
+    else Unknown, revoked or expired
         A-->>N: 404
-        N-->>B: 404-Seite
+        N-->>B: 404 page
     end
 
-    B->>N: GET /sc/TOKEN/slug (Freundes-Link einer Sammlung)
+    B->>N: GET /sc/TOKEN/slug (friend link of a collection)
     N->>A: GET /api/shared/collections/TOKEN/works/slug
-    A->>D: Link prüfen, Werk muss in der Sammlung liegen
-    A-->>N: 200 auch für ein privates Werk (Entwürfe nie)
-    N-->>B: HTML mit noindex
+    A->>D: Check the link, the work must be in the collection
+    A-->>N: 200 also for a private work (never drafts)
+    N-->>B: HTML with noindex
 ```
 
-Merkmale:
+Characteristics:
 
-- Das Slug-Segment `c` ist reserviert: `/@name/c/slug` ist eine Sammlung oder Serie, alles andere ein Werk.
-- Fehlende und nicht erlaubte Werke geben dieselbe Antwort (404), damit die Sichtbarkeit nicht erraten werden kann.
-- Nur der Hash des Freundes-Links liegt in der Datenbank. Den Klartext sieht der Besitzer genau einmal beim Erzeugen.
-- Unter dem Werk laden Kommentare (`/api/profiles/{username}/works/{slug}/comments`) und das Anfrage-Formular nur im Browser nach. Über einen Freundes-Link erscheinen beide nicht.
+- The slug segment `c` is reserved: `/@name/c/slug` is a collection or series, everything else is a work.
+- Missing and disallowed works give the same answer (404), so visibility cannot be guessed.
+- Only the hash of the friend link is stored in the database. The owner sees the plain text exactly once, when it is created.
+- Below the work, comments (`/api/profiles/{username}/works/{slug}/comments`) and the inquiry form load only in the browser. Neither appears through a friend link.

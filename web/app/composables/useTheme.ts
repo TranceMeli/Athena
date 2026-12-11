@@ -1,7 +1,7 @@
 /**
- * Aktueller Modus. Der Anfangswert wird im Browser aus dem von nuxt.config.ts gesetzten
- * data-theme am <html> gelesen; die Wahl wird in localStorage gespeichert (kein Cookie).
- * "Wie das Geraet" bedeutet: nichts gespeichert, es gilt die Systemeinstellung.
+ * Current mode. The initial value is read in the browser from the data-theme on <html>
+ * set by nuxt.config.ts; the choice is stored in localStorage (no cookie).
+ * "Like the device" means: nothing stored, the system setting applies.
  */
 export function useTheme() {
   const theme = useState<Theme>('theme', () => 'dark')
@@ -18,7 +18,7 @@ export function useTheme() {
     try {
       localStorage.setItem(THEME_STORAGE_KEY, value)
     } catch {
-      // Speicher nicht verfuegbar (z. B. privater Modus): Wahl gilt nur fuer diese Sitzung.
+      // Storage not available (e.g. private mode): the choice applies only to this session.
     }
   }
 
@@ -38,7 +38,7 @@ export function useTheme() {
       try {
         localStorage.removeItem(THEME_STORAGE_KEY)
       } catch {
-        // siehe oben
+        // see above
       }
       show(resolveTheme(null, window.matchMedia('(prefers-color-scheme: light)').matches))
     } else {

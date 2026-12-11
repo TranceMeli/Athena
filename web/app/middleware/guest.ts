@@ -1,4 +1,4 @@
-/** Fuer Seiten, die nur Abgemeldete sehen sollen (Anmelden, Registrieren). */
+/** For pages that only signed-out users should see (sign in, register). */
 export default defineNuxtRouteMiddleware(() => {
   if (import.meta.server) {
     return

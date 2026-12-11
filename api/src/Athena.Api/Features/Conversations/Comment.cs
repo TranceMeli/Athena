@@ -7,23 +7,23 @@ public enum CommentStatus
 {
     Visible,
 
-    /// <summary>Vom Kuenstler oder Admin ausgeblendet; nur der Kuenstler sieht den Kommentar noch.</summary>
+    /// <summary>Hidden by the artist or admin; only the artist still sees the comment.</summary>
     Hidden,
 
-    /// <summary>Geloescht: der Text ist leer. Der Eintrag bleibt nur, solange er sichtbare Antworten traegt.</summary>
+    /// <summary>Deleted: the text is empty. The entry stays only as long as it has visible replies.</summary>
     Deleted,
 }
 
 /// <summary>
-/// Ein Kommentar auf einem Profil (WorkId leer) oder auf einem Werk. ProfileId ist immer das Profil, dem das Ziel gehoert;
-/// so findet der Kuenstler alle Kommentare mit einer Abfrage. Antworten gibt es nur eine Ebene tief (ParentId zeigt auf einen Hauptkommentar).
-/// Es wird keine IP-Adresse gespeichert.
+/// A comment on a profile (WorkId empty) or on a work. ProfileId is always the profile that owns the target;
+/// that way the artist finds all comments with one query. Replies exist only one level deep (ParentId points to a top-level comment).
+/// No IP address is stored.
 /// </summary>
 public sealed class Comment
 {
     public Guid Id { get; set; }
 
-    /// <summary>Autor. Leer, wenn das Konto geloescht wurde: der Kommentar bleibt anonymisiert ("Deleted user").</summary>
+    /// <summary>Author. Empty if the account was deleted: the comment stays anonymized ("Deleted user").</summary>
     public Guid? AuthorUserId { get; set; }
 
     public Guid ProfileId { get; set; }
@@ -40,11 +40,11 @@ public sealed class Comment
 
     public DateTimeOffset? EditedAt { get; set; }
 
-    /// <summary>Wann der Kuenstler den Kommentar im Posteingang gesehen hat (leer = neu).</summary>
+    /// <summary>When the artist saw the comment in the inbox (empty = new).</summary>
     public DateTimeOffset? SeenByOwnerAt { get; set; }
 }
 
-/// <summary>Meldung eines Kommentars durch einen Nutzer. Je Nutzer und Kommentar hoechstens eine.</summary>
+/// <summary>Report of a comment by a user. At most one per user and comment.</summary>
 public sealed class CommentReport
 {
     public Guid Id { get; set; }
@@ -68,7 +68,7 @@ public enum InquiryKind
     Other,
 }
 
-/// <summary>Anfrage eines Besuchers an einen Kuenstler. Die Absender-Adresse geht nur an den Kuenstler.</summary>
+/// <summary>Inquiry of a visitor to an artist. The sender address goes only to the artist.</summary>
 public sealed class Inquiry
 {
     public Guid Id { get; set; }

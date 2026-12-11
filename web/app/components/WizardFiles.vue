@@ -15,16 +15,16 @@ import {
 import { checkFile, type FileProblem } from '~/utils/wizard'
 
 /**
- * Schritt "Dateien": mehrere Dateien auf einmal (Ablegen oder Auswaehlen), eine Datei nach der anderen hochladen,
- * Reihenfolge per Ziehen oder Schaltflaechen aendern, Titelbild ist das erste Bild.
- * Der Fortschritt wird je Datei angezeigt (Wartend, Laedt, Fertig, Fehler) und insgesamt als Balken.
+ * Step "Files": several files at once (drop or choose), upload one file after the other,
+ * change the order by dragging or with buttons, the cover image is the first image.
+ * The progress is shown per file (Waiting, Uploading, Done, Error) and overall as a bar.
  */
 const props = defineProps<{
   workId: string
   kind: MediaKind
 }>()
 
-/** Bilder und Audiodatei des Werks (v-model), damit der Assistent und die Vorschau sie sofort sehen. */
+/** Images and audio file of the work (v-model), so that the wizard and the preview see them immediately. */
 const images = defineModel<WorkImage[]>('images', { required: true })
 const audio = defineModel<AudioInfo | null>('audio', { required: true })
 
@@ -68,10 +68,10 @@ function addFiles(files: File[]) {
   message.value = null
   notice.value = null
   if (queue.value.every(i => i.state === 'done' || i.state === 'error')) {
-    queue.value = [] // neue Runde: alte, abgeschlossene Eintraege ausblenden
+    queue.value = [] // new round: hide old, finished entries
   }
 
-  // Audio: genau eine Datei (sie ersetzt die vorhandene). Bilder: bis zur Obergrenze.
+  // Audio: exactly one file (it replaces the existing one). Images: up to the upper limit.
   const wanted = isAudio.value ? files.slice(0, 1) : files
   let room = WORK_MAX_IMAGES - images.value.length - queue.value.filter(i => i.state !== 'error').length
 
@@ -141,7 +141,7 @@ function onDropFiles(event: DragEvent) {
   addFiles(Array.from(event.dataTransfer?.files ?? []))
 }
 
-// ---------- Reihenfolge und Entfernen ----------
+// ---------- Order and removal ----------
 
 const dragIndex = ref<number | null>(null)
 

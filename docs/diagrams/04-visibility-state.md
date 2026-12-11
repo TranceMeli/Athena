@@ -1,39 +1,39 @@
-# Sichtbarkeit von Werken und Sammlungen
+# Visibility of works and collections
 
-Werke, Sammlungen und Serien haben dieselben drei Zustände: Entwurf, Öffentlich, Privat. „Geplant“ ist kein eigener Zustand, sondern ein Entwurf mit `publish_at`. Ob ein Entwurf schon öffentlich ist, wird bei jeder Abfrage ausgewertet (`publish_at <= jetzt`), es gibt keinen Hintergrundjob.
+Works, collections and series have the same three states: Draft, Public, Private. "Scheduled" is not a state of its own but a draft with `publish_at`. Whether a draft is already public is evaluated on every query (`publish_at <= now`); there is no background job.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Draft : Anlegen
-    Draft --> Public : Veröffentlichen
-    Draft --> Private : Auf privat setzen
-    Public --> Private : Verbergen
-    Private --> Public : Veröffentlichen
-    Public --> Draft : Zurück in den Entwurf
-    Private --> Draft : Zurück in den Entwurf
-    Draft --> Draft : Datum setzen oder entfernen
-    Draft --> [*] : Löschen (weich)
-    Public --> [*] : Löschen (weich)
-    Private --> [*] : Löschen (weich)
+    [*] --> Draft : Create
+    Draft --> Public : Publish
+    Draft --> Private : Set to private
+    Public --> Private : Hide
+    Private --> Public : Publish
+    Public --> Draft : Back to draft
+    Private --> Draft : Back to draft
+    Draft --> Draft : Set or remove date
+    Draft --> [*] : Delete (soft)
+    Public --> [*] : Delete (soft)
+    Private --> [*] : Delete (soft)
 
     state Draft {
-        [*] --> Ohne_Datum
-        Ohne_Datum --> Mit_Datum : publish_at setzen
-        Mit_Datum --> Ohne_Datum : publish_at entfernen
-        Mit_Datum --> Sichtbar : publish_at erreicht
+        [*] --> Without_date
+        Without_date --> With_date : set publish_at
+        With_date --> Without_date : remove publish_at
+        With_date --> Visible : publish_at reached
     }
 ```
 
-| Zustand | Wer sieht es | Anmerkung |
+| State | Who sees it | Note |
 |---|---|---|
-| Entwurf ohne Datum | nur der Besitzer | nicht auffindbar |
-| Entwurf mit Datum | nur der Besitzer, ab `publish_at` alle | gilt als öffentlich, sobald das Datum erreicht ist |
-| Öffentlich | alle, in Entdecken und Suche | `has_been_public` wird gesetzt; danach ändert sich der Slug nicht mehr |
-| Privat | Besitzer; mit Freundes-Link auch Besucher | `noindex`, kein Referrer; Link ist widerrufbar und kann ablaufen |
+| Draft without a date | only the owner | not discoverable |
+| Draft with a date | only the owner, everyone from `publish_at` on | counts as public as soon as the date is reached |
+| Public | everyone, in Discover and search | `has_been_public` is set; after that the slug no longer changes |
+| Private | the owner; visitors with a friend link | `noindex`, no referrer; the link can be revoked and can expire |
 
-Weitere Regeln:
+Further rules:
 
-- Ein Audio-Werk braucht eine Audiodatei, bevor es öffentlich oder geplant werden kann.
-- Eine Sammlung zeigt Besuchern nur ihre öffentlichen Werke. Eine leere Sammlung steht nicht in Listen.
-- Der Freundes-Link einer Sammlung zeigt auch die privaten Werke darin (Entwürfe nie). Jedes Werk öffnet sich dann unter `/sc/<token>/<slug>`.
-- Gelöschte Werke und Sammlungen sind sofort überall unsichtbar; der Link liefert 404.
+- An audio work needs an audio file before it can become public or scheduled.
+- A collection shows visitors only its public works. An empty collection does not appear in lists.
+- The friend link of a collection also shows the private works in it (never drafts). Each work then opens under `/sc/<token>/<slug>`.
+- Deleted works and collections are invisible everywhere immediately; the link returns 404.

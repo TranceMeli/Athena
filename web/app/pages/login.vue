@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { safeRedirect } from '~/utils/api'
 
-// Anmeldung und Registrierung teilen sich eine Seite (zwei Karten nebeneinander, siehe Mockup).
+// Sign-in and registration share one page (two cards side by side, see the mockup).
 definePageMeta({ middleware: 'guest', alias: ['/register'] })
 
 const { t } = useI18n()

@@ -33,7 +33,7 @@ public class WorksApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
             publishAt,
         };
 
-    /// <summary>Legt ein Werk an und gibt seine Id (und den Slug) zurueck.</summary>
+    /// <summary>Creates a work and returns its id (and the slug).</summary>
     private static async Task<(Guid Id, string Slug)> CreateWork(TestClient client, object? body = null)
     {
         var response = await client.PostAsync("/api/me/works", body ?? Body());
@@ -51,7 +51,7 @@ public class WorksApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         return Path.GetDirectoryName(Path.Combine(fixture.MediaDirectory, key))!;
     }
 
-    // ---------- Anlegen und Bearbeiten ----------
+    // ---------- Create and edit ----------
 
     [DatabaseFact]
     public async Task Own_works_require_login()
@@ -110,7 +110,7 @@ public class WorksApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
     public async Task Updating_changes_the_fields_but_keeps_the_slug()
     {
         var (client, _) = await fixture.CreateLoggedInUserAsync();
-        var (id, slug) = await CreateWork(client, Body(visibility: "public")); // einmal oeffentlich: die Adresse bleibt
+        var (id, slug) = await CreateWork(client, Body(visibility: "public")); // once public: the address stays
 
         var response = await client.PutAsync($"/api/me/works/{id}", Body(title: "Completely New Title", discipline: "digital-art", year: 2023, tags: ["x"]));
 
@@ -140,7 +140,7 @@ public class WorksApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Empty((await Json(await other.GetAsync("/api/me/works"))).EnumerateArray());
     }
 
-    // ---------- Sichtbarkeit ----------
+    // ---------- Visibility ----------
 
     [DatabaseFact]
     public async Task Drafts_and_private_works_are_not_public_but_public_works_are()
@@ -163,7 +163,7 @@ public class WorksApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal("Public Work", body.GetProperty("title").GetString());
         Assert.Equal(user.Username, body.GetProperty("author").GetProperty("username").GetString());
 
-        // Der Besitzer sieht alle drei in seiner Liste.
+        // The owner sees all three in their list.
         var own = await Json(await client.GetAsync("/api/me/works"));
         Assert.Equal(3, own.GetArrayLength());
     }
@@ -281,7 +281,7 @@ public class WorksApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
 
         Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync($"/api/me/works/{id}/images/{a}")).StatusCode);
 
-        Assert.False(Directory.Exists(directory), "Dateien des gelöschten Bildes sollten entfernt sein");
+        Assert.False(Directory.Exists(directory), "Files of the deleted image should be removed");
         var remaining = (await Json(await client.GetAsync($"/api/me/works/{id}"))).GetProperty("work").GetProperty("images");
         Assert.Single(remaining.EnumerateArray());
     }
@@ -328,7 +328,7 @@ public class WorksApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal("image_unsupported", await Code(response));
     }
 
-    // ---------- Freundes-Link ----------
+    // ---------- Friend link ----------
 
     [DatabaseFact]
     public async Task A_share_link_shows_a_private_work_view_only_and_not_indexable()
@@ -353,10 +353,10 @@ public class WorksApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal("Secret Sketch", body.GetProperty("title").GetString());
         Assert.Equal(1, body.GetProperty("images").GetArrayLength());
 
-        // Das Werk bleibt auf der normalen Adresse unsichtbar.
+        // The work stays invisible at the normal address.
         Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync($"/api/profiles/{user.Username}/works/{slug}")).StatusCode);
 
-        // Der Besitzer sieht, dass ein Link aktiv ist, aber nie das Token selbst.
+        // The owner sees that a link is active, but never the token itself.
         var own = await Json(await client.GetAsync($"/api/me/works/{id}"));
         Assert.NotEqual(JsonValueKind.Null, own.GetProperty("shareLink").ValueKind);
         Assert.DoesNotContain(token, await (await client.GetAsync($"/api/me/works/{id}")).Content.ReadAsStringAsync());
@@ -433,7 +433,7 @@ public class WorksApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
-    // ---------- Slug und Titel ----------
+    // ---------- Slug and title ----------
 
     [DatabaseFact]
     public async Task The_slug_follows_the_title_until_the_work_has_been_public()
@@ -448,7 +448,7 @@ public class WorksApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         await client.PutAsync($"/api/me/works/{id}", Body(title: "Blue Hour", visibility: "public"));
         var afterPublic = await Json(await client.PutAsync($"/api/me/works/{id}", Body(title: "Renamed later", visibility: "private")));
 
-        Assert.Equal("blue-hour", afterPublic.GetProperty("work").GetProperty("slug").GetString()); // Adresse bleibt stabil
+        Assert.Equal("blue-hour", afterPublic.GetProperty("work").GetProperty("slug").GetString()); // the address stays stable
         Assert.Equal("Renamed later", afterPublic.GetProperty("work").GetProperty("title").GetString());
     }
 
@@ -475,6 +475,6 @@ public class WorksApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         var retitled = await Json(await client.PutAsync($"/api/me/works/{id}", Body(title: "Much later", publishAt: publishAt)));
 
         Assert.Equal(slug, same.GetProperty("work").GetProperty("slug").GetString());
-        Assert.Equal(slug, retitled.GetProperty("work").GetProperty("slug").GetString()); // geplant gilt als veroeffentlicht
+        Assert.Equal(slug, retitled.GetProperty("work").GetProperty("slug").GetString()); // scheduled counts as published
     }
 }

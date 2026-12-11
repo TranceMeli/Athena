@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athena.Api.Features.Conversations;
 
-/// <summary>Datenexport: selbst geschriebene Kommentare und die Anfragen, die der Kuenstler erhalten hat.</summary>
+/// <summary>Data export: self-written comments and the inquiries the artist has received.</summary>
 public sealed class ConversationsDataSource(AthenaDbContext db, IProfileLookup profiles) : IUserDataSource
 {
     public string Section => "conversations";

@@ -30,7 +30,7 @@ async function onLogout() {
       </nav>
       <span class="header__spacer" />
       <ThemeToggle />
-      <!-- Der Anmeldezustand ist nur im Browser bekannt: erst nach der Hydration anzeigen. -->
+      <!-- The sign-in state is known only in the browser: show it only after hydration. -->
       <ClientOnly>
         <template v-if="user">
           <NuxtLink

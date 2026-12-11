@@ -19,18 +19,18 @@ public static class ClaimsPrincipalExtensions
     public static Guid? GetUserId(this ClaimsPrincipal principal) =>
         Guid.TryParse(principal.FindFirstValue("sub"), out var id) ? id : null;
 
-    /// <summary>Sitzungs-ID (= FamilyId der Refresh Tokens) aus dem Access Token.</summary>
+    /// <summary>Session id (= FamilyId of the refresh tokens) from the access token.</summary>
     public static Guid? GetSessionId(this ClaimsPrincipal principal) =>
         Guid.TryParse(principal.FindFirstValue("sid"), out var id) ? id : null;
 }
 
-/// <summary>Ressourcen mit einem Besitzer (Profil, Werk, Sammlung, ...).</summary>
+/// <summary>Resources with an owner (profile, work, collection, ...).</summary>
 public interface IOwnedResource
 {
     Guid OwnerUserId { get; }
 }
 
-/// <summary>Anforderung "Besitzer der Ressource (oder Admin)". Nutzung: authorizationService.AuthorizeAsync(user, resource, OwnerRequirement.Instance).</summary>
+/// <summary>Requirement "owner of the resource (or admin)". Usage: authorizationService.AuthorizeAsync(user, resource, OwnerRequirement.Instance).</summary>
 public sealed class OwnerRequirement : IAuthorizationRequirement
 {
     public static readonly OwnerRequirement Instance = new();

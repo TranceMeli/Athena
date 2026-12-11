@@ -1,7 +1,7 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 
-// Setzt data-theme am <html>, bevor etwas gerendert wird (kein Flackern).
-// Gleiche Logik wie resolveTheme() in app/utils/theme.ts und preferenceAttributes() in app/utils/preferences.ts.
+// Sets data-theme on <html> before anything is rendered (no flicker).
+// Same logic as resolveTheme() in app/utils/theme.ts and preferenceAttributes() in app/utils/preferences.ts.
 const themeBootScript = `(function(){var d=document.documentElement;try{var s=localStorage.getItem('athena-theme');var t=(s==='light'||s==='dark')?s:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}try{var p=JSON.parse(localStorage.getItem('athena-prefs')||'{}');if(p.reduceMotion===true){d.setAttribute('data-motion','reduce');}if(p.textSize==='large'||p.textSize==='xlarge'){d.setAttribute('data-text-size',p.textSize);}if(p.highContrast===true){d.setAttribute('data-contrast','high');}}catch(e){}})();`
 
 export default defineNuxtConfig({
@@ -26,24 +26,24 @@ export default defineNuxtConfig({
 
   i18n: {
     defaultLocale: 'en',
-    // Englisch ist Standard ohne Praefix (/login). Weitere Sprachen kommen spaeter als Praefix dazu (z. B. /de/login),
-    // die englischen Adressen bleiben dann unveraendert.
+    // English is the default without a prefix (/login). More languages come later as a prefix (e.g. /de/login),
+    // the English addresses then stay unchanged.
     strategy: 'prefix_except_default',
-    // Kein Sprach-Cookie: die Sprache steckt in der Adresse (Datenschutz: kein zusaetzliches Cookie).
+    // No language cookie: the language is in the address (privacy: no additional cookie).
     detectBrowserLanguage: false,
     locales: [{ code: 'en', language: 'en', name: 'English', file: 'en.json' }]
   },
 
   runtimeConfig: {
     public: {
-      // Oeffentliche Adresse der Seite (fuer absolute Links in Vorschauen). Override: NUXT_PUBLIC_SITE_ORIGIN.
+      // Public address of the site (for absolute links in previews). Override: NUXT_PUBLIC_SITE_ORIGIN.
       siteOrigin: 'http://localhost:8080'
     },
-    // Nur serverseitig: Adresse der API fuer SSR-Aufrufe (Override: NUXT_API_INTERNAL_BASE).
+    // Server side only: address of the API for SSR calls (override: NUXT_API_INTERNAL_BASE).
     apiInternalBase: 'http://localhost:8081'
   },
 
-  // Oeffentliche Seiten per SSR, geschuetzte Bereiche als SPA.
+  // Public pages via SSR, protected areas as an SPA.
   routeRules: {
     '/studio': { ssr: false },
     '/studio/**': { ssr: false },
@@ -52,7 +52,7 @@ export default defineNuxtConfig({
   },
 
   nitro: {
-    // Nur in der Entwicklung: /api an die lokale API weiterleiten (in Produktion macht das der Proxy).
+    // Development only: forward /api to the local API (in production the proxy does that).
     devProxy: {
       '/api': { target: 'http://localhost:8081/api', changeOrigin: true }
     }

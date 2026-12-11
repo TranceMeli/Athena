@@ -1,17 +1,17 @@
 import { parseApiError, type ParsedApiError } from '~/utils/api'
 
 /**
- * Gemeinsamer Zustand fuer Formulare: Sendevorgang, Fehler der API und Fehler je Feld.
- * Gibt bei Fehlern undefined zurueck, damit die Seite nur den Erfolgsfall behandeln muss.
+ * Shared state for forms: submitting, errors from the API and errors per field.
+ * Returns undefined on errors, so the page has to handle only the success case.
  */
 export function useFormSubmit() {
   const { t } = useI18n()
   const pending = ref(false)
   const error = ref<ParsedApiError | null>(null)
 
-  // Vor der Hydration sind die Formulare noch nicht "scharf": ein Absenden wuerde den Browser die Seite
-  // neu laden lassen. Die Schaltflaeche bleibt bis dahin gesperrt (und die Formulare sind method="post",
-  // damit Eingaben auch dann nie in der Adresszeile landen).
+  // Before hydration the forms are not "live" yet: a submit would make the browser reload the page.
+  // The button stays disabled until then (and the forms are method="post",
+  // so that input never ends up in the address bar either).
   const hydrated = ref(false)
   onMounted(() => {
     hydrated.value = true
@@ -35,7 +35,7 @@ export function useFormSubmit() {
     return error.value?.fieldErrors[name]?.[0]
   }
 
-  /** Meldung fuer die Fehlerbox: allgemeine Fehler der API oder ein verstaendlicher Standardtext. */
+  /** Message for the error box: general errors from the API or an understandable default text. */
   const message = computed(() => {
     const e = error.value
     if (!e) {

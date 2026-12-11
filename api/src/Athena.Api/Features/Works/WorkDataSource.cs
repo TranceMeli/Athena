@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athena.Api.Features.Works;
 
-/// <summary>Datenexport: alle eigenen Werke und Sammlungen mit Adressen der Mediendateien (ohne Freundes-Link-Tokens, die kennt niemand im Klartext).</summary>
+/// <summary>Data export: all own works and collections with addresses of the media files (without friend link tokens, nobody knows them in plain text).</summary>
 public sealed class WorkDataSource(AthenaDbContext db, IProfileLookup profiles, IProfileImages images, IProfileAudio audio) : IUserDataSource
 {
     public string Section => "works";

@@ -5,7 +5,7 @@ import { open } from './helpers'
 
 interface Created { work: { id: string, slug: string } }
 
-/** Ein zweiter Nutzer in einem eigenen Browser-Kontext. */
+/** A second user in a browser context of their own. */
 async function secondUser(browser: Browser) {
   const page = await (await browser.newContext()).newPage()
   const user = await signedInUser(page)
@@ -23,7 +23,7 @@ test('Visitors can comment and reply, the artist hides and others report', async
   const piece = await publishWork(page, 'Talking piece')
   const fan = await secondUser(browser)
 
-  // Ohne Anmeldung gibt es einen Hinweis statt eines Formulars.
+  // Without a sign-in there is a hint instead of a form.
   const visitor = await (await browser.newContext()).newPage()
   await open(visitor, `/@${artist.username}/${piece.slug}`)
   await expect(visitor.getByRole('link', { name: 'Sign in to join the conversation.' })).toBeVisible()
@@ -35,14 +35,14 @@ test('Visitors can comment and reply, the artist hides and others report', async
   await expect(fan.page.getByText('What a lovely light!')).toBeVisible()
   await expect(fan.page.getByRole('heading', { level: 2, name: /Comments/ })).toContainText('(1)')
 
-  // Der Kuenstler antwortet.
+  // The artist replies.
   await open(page, `/@${artist.username}/${piece.slug}`)
   await page.getByRole('button', { name: /^Reply/ }).click()
   await page.getByLabel('Your reply').fill('Thank you, it was early morning.')
   await page.getByRole('button', { name: 'Post reply' }).click()
   await expect(page.getByText('Thank you, it was early morning.')).toBeVisible()
 
-  // Die Fan-Seite zeigt die Antwort; der Fan kann den eigenen Kommentar bearbeiten.
+  // The fan page shows the reply; the fan can edit their own comment.
   await fan.page.reload()
   await expect(fan.page.getByText('Thank you, it was early morning.')).toBeVisible()
   await fan.page.getByRole('button', { name: 'Edit', exact: true }).click()
@@ -51,7 +51,7 @@ test('Visitors can comment and reply, the artist hides and others report', async
   await expect(fan.page.getByText('What a lovely light, truly!')).toBeVisible()
   await expect(fan.page.getByText('(edited)')).toBeVisible()
 
-  // Ein Dritter meldet den Kommentar.
+  // A third person reports the comment.
   const third = await secondUser(browser)
   await open(third.page, `/@${artist.username}/${piece.slug}`)
   await third.page.getByRole('button', { name: /^Report/ }).first().click()
@@ -60,7 +60,7 @@ test('Visitors can comment and reply, the artist hides and others report', async
   await expect(third.page.getByText('Thank you. We will take a look.')).toBeVisible()
   await third.page.close()
 
-  // Der Kuenstler blendet den Kommentar im Posteingang aus; Besucher sehen ihn nicht mehr.
+  // The artist hides the comment in the inbox; visitors no longer see it.
   await open(page, '/studio/inbox')
   await expect(page.getByRole('heading', { level: 2, name: /Comments/ })).toContainText('1 new')
   await expect(page.getByText('What a lovely light, truly!')).toBeVisible()

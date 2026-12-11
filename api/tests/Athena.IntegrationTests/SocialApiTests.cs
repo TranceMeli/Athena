@@ -95,7 +95,7 @@ public class SocialApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         await fan.PutAsync($"/api/me/favorites/works/{work}");
 
         Assert.Empty((await Favorites(stranger)).Works);
-        Assert.Empty((await Favorites(artist)).Works); // auch der Kuenstler erfaehrt nicht, wer sein Werk gemerkt hat
+        Assert.Empty((await Favorites(artist)).Works); // the artist also does not learn who saved their work
     }
 
     [DatabaseFact]
@@ -128,7 +128,7 @@ public class SocialApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
 
         Assert.Equal(HttpStatusCode.NoContent, (await fan.DeleteAsync($"/api/me/following/{artistUser.Username}")).StatusCode);
         Assert.Empty((await Json(await fan.GetAsync("/api/me/following"))).EnumerateArray());
-        Assert.Empty((await Json(await artist.GetAsync("/api/me/following"))).EnumerateArray()); // der Kuenstler folgt niemandem
+        Assert.Empty((await Json(await artist.GetAsync("/api/me/following"))).EnumerateArray()); // the artist follows nobody
     }
 
     [DatabaseFact]

@@ -1,14 +1,14 @@
 import { pickVariant } from './profile'
 import type { AudioInfo, DiscoverWork, Work, WorkSummary } from '~/utils/works'
 
-/** Ein abspielbarer Titel fuer den globalen Player. */
+/** A playable track for the global player. */
 export interface PlayerTrack {
-  /** Id des Werks (ein Werk hat genau eine Audiodatei). */
+  /** Id of the work (a work has exactly one audio file). */
   id: string
   title: string
   artist: string
   url: string
-  /** Adresse des Werks, damit der Mini-Player dorthin verlinken kann. */
+  /** Address of the work, so that the mini player can link there. */
   path: string
   coverUrl: string | null
   coverAlt: string
@@ -56,7 +56,7 @@ export function trackFromSummary(work: WorkSummary | DiscoverWork, artist: strin
 
 export const PLAYBACK_RATES = [0.75, 1, 1.25, 1.5] as const
 
-/** Sprung in Sekunden, begrenzt auf die Laenge des Titels. */
+/** Jump in seconds, limited to the length of the track. */
 export function clampTime(time: number, duration: number): number {
   if (!Number.isFinite(time)) {
     return 0

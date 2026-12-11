@@ -10,7 +10,7 @@ namespace Athena.Api.Features.Works;
 
 public sealed record CollectionSummary(Guid Id, string Slug, string Kind, string Title, int WorkCount, WorkImageDto? Cover);
 
-/// <summary>Eine Sammlung in einer Liste ueber mehrere Kuenstler (z. B. Favoriten).</summary>
+/// <summary>A collection in a list across several artists (e.g. favorites).</summary>
 public sealed record DiscoverCollection(
     Guid Id, string Slug, string Kind, string Title, int WorkCount, WorkImageDto? Cover, AuthorDto Author);
 
@@ -37,7 +37,7 @@ public sealed record OwnerCollectionListItem(
 
 public sealed record WorkRef(string Slug, string Title);
 
-/// <summary>Stellung eines Werks in seiner Serie (nur oeffentliche Werke der Serie zaehlen).</summary>
+/// <summary>Position of a work in its series (only public works of the series count).</summary>
 public sealed record SeriesRef(string Title, string Slug, int Position, int Total, WorkRef? Previous, WorkRef? Next);
 
 public static class CollectionEndpoints
@@ -78,7 +78,7 @@ public static class CollectionEndpoints
     private static List<CreativeWork> OrderedWorks(WorkCollection collection) =>
         collection.Items.OrderBy(i => i.Position).Select(i => i.Work).Where(w => w.DeletedAt is null).ToList();
 
-    /// <summary>Im Freundes-Link sichtbar: alles ausser nicht freigegebenen Entwuerfen und geloeschten Werken.</summary>
+    /// <summary>Visible in the friend link: everything except unreleased drafts and deleted works.</summary>
     private static bool ShareVisible(CreativeWork work, DateTimeOffset now) =>
         work.DeletedAt is null && (work.Visibility != WorkVisibility.Draft || work.IsLive(now));
 
@@ -100,7 +100,7 @@ public static class CollectionEndpoints
             collection.PublishAt ?? collection.CreatedAt);
     }
 
-    // ---------- Oeffentlich ----------
+    // ---------- Public ----------
 
     private static async Task<IResult> ListPublic(
         string username,
@@ -135,7 +135,7 @@ public static class CollectionEndpoints
             var live = OrderedWorks(collection).Where(w => w.IsLive(now)).ToList();
             if (live.Count == 0)
             {
-                continue; // leere Sammlungen sind oeffentlich nicht sichtbar
+                continue; // empty collections are not publicly visible
             }
 
             result.Add(ToSummary(collection, await presenter.SummariesAsync(live, cancellationToken)));
@@ -173,7 +173,7 @@ public static class CollectionEndpoints
         return Results.Ok(await ToResponseAsync(collection, works, profile, presenter, cancellationToken));
     }
 
-    /// <summary>Sammlungen mehrerer Kuenstler nach Ids (fuer Favoriten). Nur oeffentliche, nicht leere Sammlungen.</summary>
+    /// <summary>Collections of several artists by ids (for favorites). Only public, non-empty collections.</summary>
     private static async Task<IResult> DiscoverCollections(
         string? ids,
         AthenaDbContext db,
@@ -223,7 +223,7 @@ public static class CollectionEndpoints
         return Results.Ok(result);
     }
 
-    // ---------- Freundes-Link ----------
+    // ---------- Friend link ----------
 
     private static void NoIndex(HttpContext context)
     {
@@ -279,7 +279,7 @@ public static class CollectionEndpoints
         return Results.Ok(await ToResponseAsync(collection, works, author, presenter, cancellationToken));
     }
 
-    /// <summary>Ein Werk der Sammlung ueber den Freundes-Link der Sammlung ansehen (auch wenn das Werk privat ist).</summary>
+    /// <summary>View a work of the collection through the friend link of the collection (even if the work is private).</summary>
     private static async Task<IResult> GetSharedWork(
         string token,
         string slug,
@@ -304,7 +304,7 @@ public static class CollectionEndpoints
         return work is null ? Results.NotFound() : Results.Ok(await presenter.DetailAsync(work, author, cancellationToken));
     }
 
-    // ---------- Eigene Sammlungen ----------
+    // ---------- Own collections ----------
 
     private static async Task<IResult> ListOwn(
         ClaimsPrincipal user,
@@ -500,7 +500,7 @@ public static class CollectionEndpoints
         return Results.NoContent();
     }
 
-    /// <summary>Ersetzt die Werke und ihre Reihenfolge. Eine Serie darf kein Werk enthalten, das schon in einer anderen Serie steht.</summary>
+    /// <summary>Replaces the works and their order. A series must not contain a work that is already in another series.</summary>
     private static async Task<IResult> SetWorks(
         Guid id,
         CollectionWorksRequest request,
@@ -551,7 +551,7 @@ public static class CollectionEndpoints
             }
         }
 
-        // Vorhandene Eintraege anpassen statt ersetzen (gleicher Schluessel waere sonst doppelt im Kontext).
+        // Adjust existing entries instead of replacing them (the same key would otherwise be duplicated in the context).
         var existing = collection.Items.ToDictionary(i => i.WorkId);
         foreach (var item in collection.Items.Where(i => !ids.Contains(i.WorkId)).ToList())
         {
@@ -660,8 +660,8 @@ public static class CollectionEndpoints
     // ---------- Serie eines Werks ----------
 
     /// <summary>
-    /// Ist das Werk Teil einer oeffentlichen Serie, gibt es seine Stellung und die Nachbarn zurueck
-    /// (nur oeffentliche Werke der Serie zaehlen), sonst null.
+    /// If the work is part of a public series, returns its position and the neighbors
+    /// (only public works of the series count), otherwise null.
     /// </summary>
     public static async Task<SeriesRef?> SeriesOfAsync(AthenaDbContext db, CreativeWork work, DateTimeOffset now, CancellationToken cancellationToken)
     {
@@ -698,7 +698,7 @@ public static class CollectionEndpoints
 
     public sealed record FeaturedRequest(Guid[]? WorkIds);
 
-    /// <summary>Setzt die Highlights des Profils (bis zu drei, in dieser Reihenfolge). Alle anderen Werke sind keine Highlights mehr.</summary>
+    /// <summary>Sets the highlights of the profile (up to three, in this order). All other works are no longer highlights.</summary>
     private static async Task<IResult> SetFeatured(
         FeaturedRequest request,
         ClaimsPrincipal user,
@@ -727,7 +727,7 @@ public static class CollectionEndpoints
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["workIds"] = ["One of the works does not exist."] });
         }
 
-        // Zuerst alles freigeben, dann neu vergeben: der Index auf (Profil, Platz) verbietet doppelte Plaetze auch zwischendurch.
+        // First release everything, then assign anew: the index on (profile, position) forbids duplicate positions even in between.
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         foreach (var work in works.Where(w => w.FeaturedOrder is not null))
         {

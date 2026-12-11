@@ -9,7 +9,7 @@ const nuxtApp = useNuxtApp()
 const auth = useAuth()
 useHead({ title: () => `${t('account.title')} – ${t('app.name')}` })
 
-// Wird der Nutzer anderswo abgemeldet (Sitzung beendet), verlaesst die Seite den geschuetzten Bereich.
+// If the user is signed out elsewhere (session ended), the page leaves the protected area.
 const accountDeleted = ref(false)
 watch(() => auth.user.value, async (user) => {
   if (!user && !accountDeleted.value) {
@@ -20,7 +20,7 @@ watch(() => auth.user.value, async (user) => {
 const dateFormat = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }))
 const formatDate = (iso: string) => dateFormat.value.format(new Date(iso))
 
-// ---------- E-Mail aendern ----------
+// ---------- Change email ----------
 const emailForm = useFormSubmit()
 const email = reactive({ newEmail: '', currentPassword: '' })
 const emailRequested = ref(false)
@@ -35,7 +35,7 @@ async function onChangeEmail() {
   }
 }
 
-// ---------- Passwort aendern ----------
+// ---------- Change password ----------
 const passwordForm = useFormSubmit()
 const password = reactive({ currentPassword: '', newPassword: '' })
 const passwordChanged = ref(false)
@@ -47,11 +47,11 @@ async function onChangePassword() {
     passwordChanged.value = true
     password.currentPassword = ''
     password.newPassword = ''
-    await loadSessions() // alle anderen Sitzungen wurden beendet
+    await loadSessions() // all other sessions were ended
   }
 }
 
-// ---------- Sitzungen ----------
+// ---------- Sessions ----------
 const sessions = ref<SessionInfo[]>([])
 const sessionsLoaded = ref(false)
 const sessionsError = ref(false)
@@ -97,7 +97,7 @@ onMounted(loadSessions)
 const exportBusy = ref(false)
 const exportError = ref(false)
 
-/** Laedt die JSON-Datei mit allen eigenen Daten herunter (die API antwortet nur angemeldet, Cookies gehen mit). */
+/** Downloads the JSON file with all own data (the API answers only when signed in, cookies are sent along). */
 async function onExport() {
   exportBusy.value = true
   exportError.value = false
@@ -119,7 +119,7 @@ async function onExport() {
   }
 }
 
-/** Laedt alle eigenen Dateien als ZIP herunter. */
+/** Downloads all own files as a ZIP. */
 async function onExportMedia() {
   exportBusy.value = true
   exportError.value = false
@@ -141,7 +141,7 @@ async function onExportMedia() {
   }
 }
 
-// ---------- Zwei-Faktor-Anmeldung ----------
+// ---------- Two-step verification ----------
 interface MfaStatus { enabled: boolean, recoveryCodesLeft: number, isAdmin: boolean }
 const mfa = ref<MfaStatus | null>(null)
 const mfaSetup = ref<{ key: string, uri: string } | null>(null)
@@ -184,7 +184,7 @@ async function disableMfa() {
 
 onMounted(() => { void loadMfa() })
 
-// ---------- Konto loeschen ----------
+// ---------- Delete account ----------
 const deleteForm = useFormSubmit()
 const deletion = reactive({ password: '', confirm: false })
 

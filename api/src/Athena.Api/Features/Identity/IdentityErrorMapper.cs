@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Athena.Api.Features.Identity;
 
-/// <summary>Uebersetzt Identity-Fehler in Validierungsfehler fuer die API-Antwort (deutsche Texte).</summary>
+/// <summary>Translates Identity errors into validation errors for the API response (English texts).</summary>
 public static class IdentityErrorMapper
 {
     public static Dictionary<string, string[]> ToErrors(IEnumerable<IdentityError> identityErrors, string passwordField = "password") =>

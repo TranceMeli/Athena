@@ -1,4 +1,4 @@
-/** Anzeige-Einstellungen (Barrierefreiheit). Gespeichert nur im Browser (localStorage), nie auf dem Server. */
+/** Display preferences (accessibility). Stored only in the browser (localStorage), never on the server. */
 
 export type TextSize = 'default' | 'large' | 'xlarge'
 export type ThemeMode = 'system' | 'light' | 'dark'
@@ -17,7 +17,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   highContrast: false
 }
 
-/** Liest gespeicherte Einstellungen; beschaedigte oder fremde Werte ergeben die Standardwerte. */
+/** Reads stored preferences; damaged or foreign values result in the defaults. */
 export function parsePreferences(raw: string | null | undefined): Preferences {
   if (!raw) {
     return { ...DEFAULT_PREFERENCES }
@@ -38,12 +38,12 @@ export function serializePreferences(prefs: Preferences): string {
   return JSON.stringify(prefs)
 }
 
-/** Gespeicherte Moduswahl: nichts gespeichert heisst "wie das Geraet". */
+/** Stored mode choice: nothing stored means "like the device". */
 export function themeModeFromStored(stored: string | null | undefined): ThemeMode {
   return stored === 'light' || stored === 'dark' ? stored : 'system'
 }
 
-/** Attribute am <html>-Element (CSS in base.scss reagiert darauf). Standardwerte setzen kein Attribut. */
+/** Attributes on the <html> element (CSS in base.scss reacts to them). Default values set no attribute. */
 export function preferenceAttributes(prefs: Preferences): Record<string, string | null> {
   return {
     'data-motion': prefs.reduceMotion ? 'reduce' : null,

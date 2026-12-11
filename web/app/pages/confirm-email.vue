@@ -7,7 +7,7 @@ useHead({ title: () => `${t('auth.confirm.title')} – ${t('app.name')}` })
 type State = 'working' | 'done' | 'failed'
 const state = ref<State>('working')
 
-// Neuen Link anfordern, falls der Link abgelaufen ist.
+// Request a new link in case the link has expired.
 const email = ref('')
 const resendForm = useFormSubmit()
 const resent = ref(false)

@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athena.Api.Features.Profiles;
 
-/// <summary>Datenexport: das eigene Profil mit Links und Disziplinen.</summary>
+/// <summary>Data export: the own profile with links and disciplines.</summary>
 public sealed class ProfileDataSource(AthenaDbContext db, IDisciplineCatalog disciplines) : IUserDataSource
 {
     public string Section => "profile";

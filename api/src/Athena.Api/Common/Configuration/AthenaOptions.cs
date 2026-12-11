@@ -8,7 +8,7 @@ public sealed class AthenaOptions
 
     public string PublicOrigin { get; set; } = "http://localhost:8080";
 
-    /// <summary>Weitere erlaubte Origins fuer zustandsaendernde Anfragen (z. B. der Nuxt-Dev-Server). PublicOrigin ist immer erlaubt.</summary>
+    /// <summary>Further allowed origins for state-changing requests (e.g. the Nuxt dev server). PublicOrigin is always allowed.</summary>
     public string[] AllowedOrigins { get; set; } = [];
 
     public AuthOptions Auth { get; set; } = new();
@@ -24,10 +24,10 @@ public sealed class AthenaOptions
 
 public sealed class StorageOptions
 {
-    /// <summary>Ordner fuer Medien in der Entwicklung (relativ zum Content-Root). Spaeter ersetzt durch S3/R2.</summary>
+    /// <summary>Folder for media in development (relative to the content root). Later replaced by S3/R2.</summary>
     public string LocalPath { get; set; } = ".media";
 
-    /// <summary>Oeffentliche Basis-URL der Medien. Leer = ueber die API ausliefern (/api/media/...).</summary>
+    /// <summary>Public base URL of the media. Empty = serve through the API (/api/media/...).</summary>
     public string PublicBaseUrl { get; set; } = "";
 
     public int MaxAvatarBytes { get; set; } = 5 * 1024 * 1024;
@@ -38,7 +38,7 @@ public sealed class StorageOptions
 
     public int MaxAudioBytes { get; set; } = 100 * 1024 * 1024;
 
-    /// <summary>Gesamtspeicher je Profil in Bytes. Ist er erreicht, werden keine neuen Dateien mehr angenommen.</summary>
+    /// <summary>Total storage per profile in bytes. Once it is reached, no new files are accepted.</summary>
     public long MaxBytesPerProfile { get; set; } = 2L * 1024 * 1024 * 1024;
 }
 
@@ -46,31 +46,31 @@ public sealed class MailOptions
 {
     public string From { get; set; } = "noreply@athena.local";
 
-    /// <summary>Ordner (relativ zum Content-Root) fuer den Entwicklungsversand als Dateien.</summary>
+    /// <summary>Folder (relative to the content root) for the development sending as files.</summary>
     public string DevPickupDirectory { get; set; } = ".dev-mail";
 }
 
 public sealed class RetentionOptions
 {
-    /// <summary>Tage, die als geloescht markierte Werke und Sammlungen aufbewahrt werden, bevor sie endgueltig verschwinden.</summary>
+    /// <summary>Days that works and collections marked as deleted are kept before they disappear for good.</summary>
     public int DeletedDays { get; set; } = 30;
 
-    /// <summary>Tage, nach denen ein leerer Entwurf "Untitled work" ohne Inhalt entfernt wird.</summary>
+    /// <summary>Days after which an empty draft "Untitled work" without content is removed.</summary>
     public int AbandonedDraftDays { get; set; } = 30;
 
-    /// <summary>Tage, die Eintraege des Sicherheitsprotokolls aufbewahrt werden.</summary>
+    /// <summary>Days that entries of the security log are kept.</summary>
     public int AuditDays { get; set; } = 365;
 }
 
 public sealed class RateLimitOptions
 {
-    /// <summary>Erlaubte Anfragen pro Minute und IP an Auth-Endpunkte.</summary>
+    /// <summary>Allowed requests per minute and IP to auth endpoints.</summary>
     public int AuthPerMinute { get; set; } = 10;
 
-    /// <summary>Erlaubte Kommentare pro Minute und Nutzer.</summary>
+    /// <summary>Allowed comments per minute and user.</summary>
     public int CommentsPerMinute { get; set; } = 10;
 
-    /// <summary>Erlaubte Anfragen an Kuenstler pro 10 Minuten und IP.</summary>
+    /// <summary>Allowed inquiries to artists per 10 minutes and IP.</summary>
     public int InquiriesPer10Minutes { get; set; } = 5;
 }
 
@@ -82,10 +82,10 @@ public sealed class AuthOptions
     public int AccessTokenMinutes { get; set; } = 15;
     public int RefreshTokenDays { get; set; } = 14;
 
-    /// <summary>Hoechstdauer einer Sitzung seit dem Login, auch bei laufender Erneuerung.</summary>
+    /// <summary>Maximum duration of a session since login, even with ongoing renewal.</summary>
     public int AbsoluteSessionDays { get; set; } = 90;
 
-    /// <summary>Gnadenfrist, in der ein bereits benutztes Refresh Token (parallele Tabs) nicht als Diebstahl gilt.</summary>
+    /// <summary>Grace period in which an already used refresh token (parallel tabs) does not count as theft.</summary>
     public int RefreshGraceSeconds { get; set; } = 10;
 
     public bool CookieSecure { get; set; }
@@ -104,18 +104,18 @@ public sealed class AthenaOptionsValidator(string environmentName) : IValidateOp
         if (!Uri.TryCreate(options.PublicOrigin, UriKind.Absolute, out var origin)
             || (origin.Scheme != Uri.UriSchemeHttp && origin.Scheme != Uri.UriSchemeHttps))
         {
-            failures.Add("Athena:PublicOrigin muss eine absolute http(s)-Adresse sein.");
+            failures.Add("Athena:PublicOrigin must be an absolute http(s) address.");
         }
         else if (isProduction && origin.Scheme != Uri.UriSchemeHttps)
         {
-            failures.Add("In Produktion muss Athena:PublicOrigin https verwenden.");
+            failures.Add("In production Athena:PublicOrigin must use https.");
         }
 
         var auth = options.Auth;
 
         if (string.IsNullOrWhiteSpace(auth.SigningKey) || auth.SigningKey.Length < MinimumSigningKeyLength)
         {
-            failures.Add($"Athena:Auth:SigningKey (JWT_SIGNING_KEY) muss mindestens {MinimumSigningKeyLength} Zeichen lang sein.");
+            failures.Add($"Athena:Auth:SigningKey (JWT_SIGNING_KEY) must be at least {MinimumSigningKeyLength} characters long.");
         }
         else if (isProduction && auth.SigningKey.Contains(DevKeyMarker, StringComparison.OrdinalIgnoreCase))
         {
@@ -124,7 +124,7 @@ public sealed class AthenaOptionsValidator(string environmentName) : IValidateOp
 
         if (isProduction && !auth.CookieSecure)
         {
-            failures.Add("In Produktion muss Athena:Auth:CookieSecure (COOKIE_SECURE) true sein.");
+            failures.Add("In production Athena:Auth:CookieSecure (COOKIE_SECURE) must be true.");
         }
 
         if (auth.AccessTokenMinutes is < 1 or > 60)
@@ -156,7 +156,7 @@ public sealed class AthenaOptionsValidator(string environmentName) : IValidateOp
             }
             else if (isProduction && uri.Scheme != Uri.UriSchemeHttps)
             {
-                failures.Add($"In Produktion muss jeder Eintrag in Athena:AllowedOrigins https verwenden: {allowed}");
+                failures.Add($"In production every entry in Athena:AllowedOrigins must use https: {allowed}");
             }
         }
 

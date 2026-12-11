@@ -244,7 +244,7 @@ describe('safeRedirect', () => {
     '//evil.example',
     '/\\evil.example',
     'javascript:alert(1)',
-    'konto',
+    'account',
     '',
     '/ok\r\nSet-Cookie: x=1'
   ])('rejects %j', (target) => {

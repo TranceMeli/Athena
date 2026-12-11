@@ -1,26 +1,26 @@
-# Backend-Module
+# Backend modules
 
-Die API ist ein modularer Monolith in einem Projekt (`Athena.Api`). Jedes Modul liegt unter `Features/<Name>`. Module greifen nicht aufeinander zu, sondern nur über die Verträge in `Common/Contracts`. Das prüfen die Architektur-Tests (NetArchTest) bei jedem Lauf.
+The API is a modular monolith in one project (`Athena.Api`). Each module lives under `Features/<Name>`. Modules do not access each other directly, only through the contracts in `Common/Contracts`. The architecture tests (NetArchTest) check this on every run.
 
 ```mermaid
 flowchart TB
-    subgraph Features["Features (Module)"]
-        Identity["Identity<br/>Konto, Anmeldung, Sitzungen, Rollen"]
-        Profiles["Profiles<br/>Profil, Links, Bilder-Zuordnung"]
-        Disciplines["Disciplines<br/>Kunstrichtungen als Daten"]
-        Media["Media<br/>Hochladen, Umwandeln, Ausliefern"]
-        Works["Works<br/>Werke, Sammlungen, Serien, Freundes-Links, Highlights"]
-        Social["Social<br/>Favoriten, Folgen"]
-        Conversations["Conversations<br/>Kommentare, Meldungen, Anfragen"]
-        Health["Health<br/>Systemstatus"]
+    subgraph Features["Features (modules)"]
+        Identity["Identity<br/>Account, sign-in, sessions, roles, MFA, security log"]
+        Profiles["Profiles<br/>Profile, links, image assignment"]
+        Disciplines["Disciplines<br/>Art disciplines as data"]
+        Media["Media<br/>Upload, convert, serve"]
+        Works["Works<br/>Works, collections, series, friend links, highlights"]
+        Social["Social<br/>Favorites, follows"]
+        Conversations["Conversations<br/>Comments, reports, inquiries"]
+        Health["Health<br/>System status"]
     end
 
     subgraph Common["Common"]
         Contracts["Contracts<br/>IMediaStorage, IProfileLookup, IPortfolio, IAccountStatus ..."]
-        Shared["Gemeinsames<br/>Fehlerformat mit code, Zeit, Sicherheit"]
+        Shared["Shared<br/>Error format with code, time, security"]
     end
 
-    Infra["Infrastructure<br/>AthenaDbContext, Migrationen, LocalDisk, Mail"]
+    Infra["Infrastructure<br/>AthenaDbContext, migrations, LocalDisk, mail"]
     Db[("PostgreSQL")]
 
     Profiles --> Contracts
@@ -29,18 +29,18 @@ flowchart TB
     Conversations --> Contracts
     Media --> Contracts
     Identity --> Contracts
-    Contracts -.->|"umgesetzt von"| Profiles
-    Contracts -.->|"umgesetzt von"| Media
-    Contracts -.->|"umgesetzt von"| Disciplines
-    Contracts -.->|"umgesetzt von"| Works
+    Contracts -.->|"implemented by"| Profiles
+    Contracts -.->|"implemented by"| Media
+    Contracts -.->|"implemented by"| Disciplines
+    Contracts -.->|"implemented by"| Works
     Features --> Shared
     Features --> Infra
     Infra --> Db
 ```
 
-Regeln:
+Rules:
 
-- Ein Modul kennt nur die Schnittstellen aus `Contracts`, nie die Klassen eines anderen Moduls. Beispiel: Works fragt über einen Vertrag, ob ein Medium dem Profil gehört, ohne Media zu kennen.
-- Fremdschlüssel zwischen Modulen stehen zentral in `AthenaDbContext`, nicht in den Modul-Konfigurationen.
-- Fehler tragen einen stabilen `code`, den das Frontend in Text übersetzt.
-- Zeit kommt immer über `TimeProvider`, damit Tests (z. B. `publish_at`) die Uhr steuern können.
+- A module knows only the interfaces from `Contracts`, never the classes of another module. Example: Works asks through a contract whether a medium belongs to the profile, without knowing Media.
+- Foreign keys between modules are defined centrally in `AthenaDbContext`, not in the module configurations.
+- Errors carry a stable `code` that the frontend translates into text.
+- Time always comes through `TimeProvider`, so tests (for example `publish_at`) can control the clock.

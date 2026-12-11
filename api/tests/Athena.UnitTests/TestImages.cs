@@ -2,7 +2,7 @@ using SkiaSharp;
 
 namespace Athena.UnitTests;
 
-/// <summary>Erzeugt Testbilder zur Laufzeit (keine Binaerdateien im Repo).</summary>
+/// <summary>Generates test images at runtime (no binary files in the repo).</summary>
 internal static class TestImages
 {
     public static byte[] Png(int width, int height, SKColor color) => Encode(Solid(width, height, color), SKEncodedImageFormat.Png);
@@ -11,7 +11,7 @@ internal static class TestImages
 
     public static byte[] Webp(int width, int height, SKColor color) => Encode(Solid(width, height, color), SKEncodedImageFormat.Webp);
 
-    /// <summary>Linke Haelfte rot, rechte Haelfte blau (zum Pruefen von Drehung und Zuschnitt).</summary>
+    /// <summary>Left half red, right half blue (to check rotation and cropping).</summary>
     public static SKBitmap RedBlue(int width, int height)
     {
         var bitmap = new SKBitmap(width, height);
@@ -33,18 +33,18 @@ internal static class TestImages
     }
 
     /// <summary>
-    /// Fuegt einem JPEG einen EXIF-Block (APP1) mit Ausrichtung und einem Marker-Text hinzu, der nach der
-    /// Verarbeitung nirgends mehr vorkommen darf (Stellvertreter fuer GPS- und Kameradaten).
+    /// Adds an EXIF block (APP1) with orientation and a marker text to a JPEG that must no longer appear
+    /// anywhere after processing (stand-in for GPS and camera data).
     /// </summary>
     public static byte[] WithExif(byte[] jpeg, int orientation, string marker)
     {
-        // TIFF-Header (little endian) mit einem IFD-Eintrag "Orientation", danach der Marker-Text.
+        // TIFF-Header (little endian) with an IFD entry "Orientation", after it the marker text.
         var tiff = new List<byte>
         {
             0x49, 0x49, 0x2A, 0x00, 0x08, 0x00, 0x00, 0x00,                                   // "II", 42, Offset des ersten IFD
-            0x01, 0x00,                                                                       // ein Eintrag
+            0x01, 0x00,                                                                       // one entry
             0x12, 0x01, 0x03, 0x00, 0x01, 0x00, 0x00, 0x00, (byte)orientation, 0x00, 0x00, 0x00, // Tag 0x0112, SHORT, 1, Wert
-            0x00, 0x00, 0x00, 0x00,                                                           // kein weiterer IFD
+            0x00, 0x00, 0x00, 0x00,                                                           // no further IFD
         };
         tiff.AddRange(System.Text.Encoding.ASCII.GetBytes(marker));
 
@@ -63,7 +63,7 @@ internal static class TestImages
         return result.ToArray();
     }
 
-    /// <summary>Ein gueltiges 1x1-GIF (Format wird nicht unterstuetzt).</summary>
+    /// <summary>A valid 1x1-GIF (format not supported).</summary>
     public static byte[] Gif() => Convert.FromHexString("47494638396101000100800000000000ffffff21f90401000000002c00000000010001000002024401003b");
 
     private static SKBitmap Solid(int width, int height, SKColor color)

@@ -28,7 +28,7 @@ async function load() {
       nuxtApp.$api.get<InboxResponse>('/api/me/comments/inbox'),
       nuxtApp.$api.get<InquiryListResponse>('/api/me/inquiries')
     ])
-    // Wer den Posteingang oeffnet, hat die Kommentare gesehen; die Hervorhebung bleibt in dieser Ansicht stehen.
+    // Whoever opens the inbox has seen the comments; the highlighting stays in this view.
     if (comments.value.unseen > 0) {
       await nuxtApp.$api.post('/api/me/comments/inbox/seen')
     }

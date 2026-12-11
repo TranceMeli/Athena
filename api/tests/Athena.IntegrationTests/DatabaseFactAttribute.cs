@@ -1,9 +1,9 @@
 namespace Athena.IntegrationTests;
 
 /// <summary>
-/// Ueberspringt Tests, die eine PostgreSQL-Datenbank brauchen, wenn lokal keine erreichbar ist.
-/// In der CI (Umgebungsvariable CI) oder mit REQUIRE_TEST_DB=1 werden sie nie uebersprungen,
-/// sondern schlagen fehl, damit fehlende Datenbanken nicht unbemerkt bleiben.
+/// Skips tests that need a PostgreSQL database if none is reachable locally.
+/// In CI (environment variable CI) or with REQUIRE_TEST_DB=1 they are never skipped,
+/// but fail, so that missing databases do not go unnoticed.
 /// </summary>
 internal static class DatabaseAvailability
 {
@@ -15,7 +15,7 @@ internal static class DatabaseAvailability
             || Environment.GetEnvironmentVariable("REQUIRE_TEST_DB") == "1";
 
         return !mustRun && !Available.Value
-            ? "Keine PostgreSQL-Testdatenbank erreichbar (TEST_DB_CONNECTION)."
+            ? "No PostgreSQL test database reachable (TEST_DB_CONNECTION)."
             : null;
     }
 }

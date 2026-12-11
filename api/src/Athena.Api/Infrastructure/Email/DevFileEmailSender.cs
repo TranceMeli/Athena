@@ -7,8 +7,8 @@ using Microsoft.Extensions.Options;
 namespace Athena.Api.Infrastructure.Email;
 
 /// <summary>
-/// Entwicklungsversand: schreibt jede Mail als Textdatei in einen Ordner und ins Log,
-/// damit Bestaetigungslinks ohne Mailserver sichtbar sind. Ersetzt keinen echten Versand
+/// Development sending: writes every mail as a text file into a folder and into the log,
+/// so that confirmation links are visible without a mail server. Does not replace real sending
 /// (SMTP/Anbieter folgt vor dem ersten Deployment).
 /// </summary>
 public sealed partial class DevFileEmailSender(
@@ -37,7 +37,7 @@ public sealed partial class DevFileEmailSender(
 
         await File.WriteAllTextAsync(path, content, Encoding.UTF8, cancellationToken);
 
-        logger.LogInformation("Entwicklungs-Mail an {To}: {Subject} (Datei: {Path})", message.To, message.Subject, path);
+        logger.LogInformation("Development mail to {To}: {Subject} (file: {Path})", message.To, message.Subject, path);
     }
 
     [GeneratedRegex("[^a-z0-9@._-]")]

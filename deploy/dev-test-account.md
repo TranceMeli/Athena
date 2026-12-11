@@ -1,23 +1,23 @@
-# Test-Konto für die lokale Entwicklung
+# Test account for local development
 
-**Nur für die lokale Entwicklung.** Das Konto existiert nur in der Entwicklungsdatenbank auf diesem Rechner. Diese Zugangsdaten niemals in einer Produktions- oder Staging-Umgebung verwenden.
+**For local development only.** The account exists only in the development database on this machine. Never use these credentials in a production or staging environment.
 
-| Feld | Wert |
+| Field | Value |
 |---|---|
-| E-Mail-Adresse | `test@example.com` |
-| Passwort | `Athena-Dev-7k2Qm9xP` |
-| Benutzername | `testartist` |
-| Künstlername | Test Artist |
-| Rolle | `User` |
+| Email address | `test@example.com` |
+| Password | `Athena-Dev-7k2Qm9xP` |
+| Username | `testartist` |
+| Artist name | Test Artist |
+| Role | `User` |
 
-Anmelden unter <http://localhost:3000/login>.
+Sign in at <http://localhost:3000/login>.
 
-## Konto (neu) anlegen
+## Creating the account (again)
 
-Falls die Datenbank leer ist oder neu aufgesetzt wurde, legt dieses Skript das Konto an (API muss laufen, Umgebung `Development`):
+If the database is empty or was set up anew, this script creates the account (the API must be running, environment `Development`):
 
 ```powershell
 powershell -File deploy/create-dev-user.ps1
 ```
 
-Das Skript registriert das Konto, bestätigt die E-Mail-Adresse über die Dev-Mail-Datei in `api/src/Athena.Api/.dev-mail` und prüft den Login. Es kann gefahrlos mehrfach laufen.
+The script registers the account, confirms the email address through the dev mail file in `api/src/Athena.Api/.dev-mail` and checks the login. It is safe to run several times.

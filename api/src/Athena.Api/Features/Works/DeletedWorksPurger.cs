@@ -6,11 +6,11 @@ using Microsoft.Extensions.Options;
 
 namespace Athena.Api.Features.Works;
 
-public sealed record PurgeResult(int Works, int Collections, int Drafts);
+public sealed record PurgeResult(int Works, int Collections, int Drafts, int Media);
 
 /// <summary>
-/// Raeumt auf: als geloescht markierte Werke und Sammlungen verschwinden nach der Aufbewahrungsfrist endgueltig (samt Mediendateien),
-/// ebenso leere, liegengebliebene Entwuerfe "Untitled work" ohne jeden Inhalt.
+/// Cleans up: works and collections marked as deleted disappear for good after the retention period (including media files),
+/// as do empty, abandoned drafts "Untitled work" without any content and media that is used nowhere.
 /// </summary>
 public sealed class DeletedWorksPurger(AthenaDbContext db, IMediaCleanup media, TimeProvider time, IOptions<AthenaOptions> options)
 {
@@ -41,13 +41,16 @@ public sealed class DeletedWorksPurger(AthenaDbContext db, IMediaCleanup media, 
         db.WorkCollections.RemoveRange(collections);
         await db.SaveChangesAsync(cancellationToken);
 
-        // Dateien erst nach den Datenbankeintraegen (siehe MediaCleanup): schlimmstenfalls bleibt eine verwaiste Datei.
+        // Files only after the database entries (see MediaCleanup): at worst an orphaned file remains.
         await media.DeleteAssetsAsync(assetIds, cancellationToken);
-        return new PurgeResult(deleted.Count, collections.Count, abandoned.Count);
+
+        // Uploads that were never assigned to a work or profile (abort, error); one day of grace for uploads in progress.
+        var orphans = await media.DeleteUnreferencedAsync(now.AddDays(-1), cancellationToken);
+        return new PurgeResult(deleted.Count, collections.Count, abandoned.Count, orphans);
     }
 }
 
-/// <summary>Startet das Aufraeumen einmal am Tag (und kurz nach dem Start).</summary>
+/// <summary>Starts the cleanup once a day (and shortly after startup).</summary>
 public sealed class PurgeBackgroundService(IServiceScopeFactory scopes, ILogger<PurgeBackgroundService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -62,9 +65,9 @@ public sealed class PurgeBackgroundService(IServiceScopeFactory scopes, ILogger<
                 {
                     await using var scope = scopes.CreateAsyncScope();
                     var result = await scope.ServiceProvider.GetRequiredService<DeletedWorksPurger>().PurgeAsync(stoppingToken);
-                    if (result.Works + result.Collections + result.Drafts > 0)
+                    if (result.Works + result.Collections + result.Drafts + result.Media > 0)
                     {
-                        logger.LogInformation("Purged {Works} works, {Collections} collections and {Drafts} abandoned drafts.", result.Works, result.Collections, result.Drafts);
+                        logger.LogInformation("Purged {Works} works, {Collections} collections, {Drafts} abandoned drafts and {Media} unused media.", result.Works, result.Collections, result.Drafts, result.Media);
                     }
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)

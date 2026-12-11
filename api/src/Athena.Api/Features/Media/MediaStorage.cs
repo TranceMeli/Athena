@@ -3,15 +3,15 @@ using Microsoft.Extensions.Options;
 
 namespace Athena.Api.Features.Media;
 
-/// <summary>Ablage fuer Mediendateien. Entwicklung: lokaler Ordner, spaeter S3-kompatibel (R2) hinter derselben Schnittstelle.</summary>
+/// <summary>Storage for media files. Development: local folder, later S3-compatible (R2) behind the same interface.</summary>
 public interface IMediaStorage
 {
     Task SaveAsync(string key, byte[] content, CancellationToken cancellationToken);
 
-    /// <summary>Speichert einen Datenstrom (grosse Dateien wie Audio), ohne ihn komplett in den Speicher zu laden.</summary>
+    /// <summary>Stores a data stream (large files like audio) without loading it completely into memory.</summary>
     Task SaveAsync(string key, Stream content, CancellationToken cancellationToken);
 
-    /// <summary>Oeffnet die Datei zum Lesen oder gibt null zurueck, wenn es sie nicht gibt.</summary>
+    /// <summary>Opens the file for reading or returns null if it does not exist.</summary>
     Task<Stream?> OpenReadAsync(string key, CancellationToken cancellationToken);
 
     Task DeleteAsync(string key, CancellationToken cancellationToken);
@@ -35,7 +35,7 @@ public sealed class LocalDiskMediaStorage : IMediaStorage
         var path = ResolvePath(key);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 
-        // Erst in eine Temp-Datei schreiben, dann umbenennen: nie halb geschriebene Dateien ausliefern.
+        // First write into a temp file, then rename: never serve half-written files.
         var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         await File.WriteAllBytesAsync(temp, content, cancellationToken);
         File.Move(temp, path, overwrite: true);
@@ -76,7 +76,7 @@ public sealed class LocalDiskMediaStorage : IMediaStorage
         return Task.CompletedTask;
     }
 
-    /// <summary>Loest den Schluessel zu einem Pfad auf und stellt sicher, dass er im Medienordner bleibt (kein Path Traversal).</summary>
+    /// <summary>Resolves the key to a path and makes sure it stays in the media folder (no path traversal).</summary>
     private string ResolvePath(string key)
     {
         var full = Path.GetFullPath(Path.Combine(_root, key));

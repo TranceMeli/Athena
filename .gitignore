@@ -1,4 +1,4 @@
-# Geheimnisse und lokale Konfiguration
+# Secrets and local configuration
 .env
 .env.*
 !.env.example
@@ -27,10 +27,10 @@ tools/
 
 *.log
 
-# Entwicklungs-Mails (Bestaetigungslinks), siehe DevFileEmailSender
+# Development mails (confirmation links), see DevFileEmailSender
 .dev-mail/
 
-# Lokal gespeicherte Medien (Entwicklung), siehe LocalDiskMediaStorage
+# Locally stored media (development), see LocalDiskMediaStorage
 .media/
 
 # Editor / OS

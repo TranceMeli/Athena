@@ -24,7 +24,7 @@ public static class WorkEndpoints
     private const int MaxListed = 60;
     private const int DiscoverDefaultPage = 24;
     private const int DiscoverMaxPage = 48;
-    private const int TokenLength = 43; // 32 Zufallsbytes, base64url ohne Auffuellung
+    private const int TokenLength = 43; // 32 random bytes, base64url without padding
 
     public static IEndpointRouteBuilder MapWorkEndpoints(this IEndpointRouteBuilder app)
     {
@@ -62,11 +62,11 @@ public static class WorkEndpoints
         public long? MaxRequestBodySize { get; } = maxRequestBodySize;
     }
 
-    // ---------- Oeffentlich ----------
+    // ---------- Public ----------
 
     /// <summary>
-    /// Entdecken: oeffentliche Werke aller Kuenstler, filterbar nach Disziplin, Jahr und Text, sortierbar.
-    /// Nur wirklich oeffentliche Werke aktiver Konten, keine personalisierte Auswertung.
+    /// Discover: public works of all artists, filterable by discipline, year and text, sortable.
+    /// Only truly public works of active accounts, no personalized analysis.
     /// </summary>
     private static async Task<IResult> Discover(
         string? discipline,
@@ -95,7 +95,7 @@ public static class WorkEndpoints
                 && (w.Visibility == WorkVisibility.Public
                     || (w.Visibility == WorkVisibility.Draft && w.PublishAt != null && w.PublishAt <= now)));
 
-        // Auswahl nach Ids (Favoriten) oder Kuenstlern (Neues von Gefolgten); bleibt auf oeffentliche Werke beschraenkt.
+        // Selection by ids (favorites) or artists (news from followed ones); stays restricted to public works.
         var idList = (ids ?? "")
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(s => Guid.TryParse(s, out var g) ? g : (Guid?)null)
@@ -152,7 +152,7 @@ public static class WorkEndpoints
         return Results.Ok(new DiscoverPage(items, hasMore));
     }
 
-    /// <summary>Macht aus Benutzereingaben ein LIKE-Muster ohne Platzhalter (% _ und der Escape-Backslash selbst).</summary>
+    /// <summary>Turns user input into a LIKE pattern without wildcards (% _ and the escape backslash itself).</summary>
     internal static string EscapeLike(string text) =>
         text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
 
@@ -221,7 +221,7 @@ public static class WorkEndpoints
         return Results.Ok(await presenter.DetailAsync(work, profile, cancellationToken, series));
     }
 
-    /// <summary>Freundes-Link: nur ansehen. Antwort ist nicht cachebar und nicht indexierbar, das Token geht nicht in Referrer.</summary>
+    /// <summary>Friend link: view only. The response is not cacheable and not indexable, the token does not go into referrers.</summary>
     private static async Task<IResult> GetShared(
         string token,
         HttpContext context,
@@ -274,7 +274,7 @@ public static class WorkEndpoints
         return profile is not null && await accounts.IsActiveAsync(profile.UserId, cancellationToken) ? profile : null;
     }
 
-    // ---------- Eigene Werke ----------
+    // ---------- Own works ----------
 
     private static async Task<IResult> ListOwn(
         ClaimsPrincipal user,
@@ -378,7 +378,7 @@ public static class WorkEndpoints
         }
         catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation })
         {
-            // Zwei gleichzeitige Anfragen mit demselben Titel: der Client versucht es einfach nochmals.
+            // Two simultaneous requests with the same title: the client just tries again.
             return ProblemCodes.Problem("Please try again.", StatusCodes.Status409Conflict, ProblemCodes.Conflict);
         }
 
@@ -432,7 +432,7 @@ public static class WorkEndpoints
             return AudioRequired();
         }
 
-        // Solange das Werk nie veroeffentlicht war, folgt der Slug dem Titel.
+        // As long as the work was never published, the slug follows the title.
         if (!work.HasBeenPublic && !string.Equals(value.Title, work.Title, StringComparison.Ordinal))
         {
             var baseSlug = SlugGenerator.Create(value.Title);
@@ -451,7 +451,7 @@ public static class WorkEndpoints
         return Results.Ok(await presenter.OwnerDetailAsync(work, profile, now, cancellationToken));
     }
 
-    /// <summary>Weiches Loeschen: das Werk verschwindet sofort, Freundes-Links werden widerrufen. Endgueltig nach der Aufbewahrungsfrist (Phase 6).</summary>
+    /// <summary>Soft delete: the work disappears immediately, friend links are revoked. Removed for good after the retention period (Phase 6).</summary>
     private static async Task<IResult> Delete(
         Guid id,
         ClaimsPrincipal user,
@@ -548,7 +548,7 @@ public static class WorkEndpoints
         return Results.Ok(saved.Audio);
     }
 
-    /// <summary>Entfernt die Audiodatei. Ein oeffentliches Werk ohne Datei waere leer: es wird wieder zum Entwurf.</summary>
+    /// <summary>Removes the audio file. A public work without a file would be empty: it becomes a draft again.</summary>
     private static async Task<IResult> DeleteAudio(
         Guid id,
         ClaimsPrincipal user,
@@ -701,7 +701,7 @@ public static class WorkEndpoints
             return Results.NotFound();
         }
 
-        // Die Liste muss genau die vorhandenen Bilder enthalten (jedes einmal).
+        // The list must contain exactly the existing images (each once).
         var ids = request.ImageIds ?? [];
         if (ids.Length != work.Images.Count
             || ids.Distinct().Count() != ids.Length
@@ -747,9 +747,9 @@ public static class WorkEndpoints
         return Results.NoContent();
     }
 
-    // ---------- Freundes-Link ----------
+    // ---------- Friend link ----------
 
-    /// <summary>Erzeugt einen neuen Link und widerruft den bisherigen. Das Token wird nur hier ausgegeben, gespeichert ist nur sein Hash.</summary>
+    /// <summary>Creates a new link and revokes the previous one. The token is output only here, only its hash is stored.</summary>
     private static async Task<IResult> CreateShareLink(
         Guid id,
         [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] ShareLinkRequest? request,
@@ -869,7 +869,7 @@ public static class WorkEndpoints
         return userId is null ? null : await profiles.FindRefByUserIdAsync(userId.Value, cancellationToken);
     }
 
-    /// <summary>Nur Werke des eigenen Profils: fremde Werke sind "nicht gefunden" (kein Hinweis, dass es sie gibt).</summary>
+    /// <summary>Only works of your own profile: other people's works are "not found" (no hint that they exist).</summary>
     private static Task<CreativeWork?> FindOwnWorkAsync(
         AthenaDbContext db, ProfileRef profile, Guid id, bool tracking, CancellationToken cancellationToken)
     {

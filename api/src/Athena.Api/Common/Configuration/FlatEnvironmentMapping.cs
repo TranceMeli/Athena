@@ -2,7 +2,7 @@ namespace Athena.Api.Common.Configuration;
 
 /// <summary>
 /// Bildet die flachen Umgebungsvariablen aus deploy/.env.example auf die
-/// hierarchischen Konfigurationsschluessel der Anwendung ab.
+/// hierarchical configuration keys of the application.
 /// Gesetzte Variablen haben Vorrang vor appsettings*.json.
 /// </summary>
 public static class FlatEnvironmentMapping

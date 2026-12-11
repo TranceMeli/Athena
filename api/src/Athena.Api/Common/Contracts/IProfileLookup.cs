@@ -2,20 +2,20 @@ namespace Athena.Api.Common.Contracts;
 
 public sealed record ProfileSummary(string Username, string DisplayName);
 
-/// <summary>Profil-Verweis fuer andere Module: Ids und Anzeigedaten, ohne die Profil-Entitaet zu kennen.</summary>
+/// <summary>Profile reference for other modules: ids and display data, without knowing the profile entity.</summary>
 public sealed record ProfileRef(Guid ProfileId, Guid UserId, string Username, string DisplayName);
 
-/// <summary>Lesender Vertrag: andere Module erfahren das Profil eines Benutzers, ohne das Profiles-Modul zu kennen.</summary>
+/// <summary>Read-only contract: other modules learn the profile of a user without knowing the Profiles module.</summary>
 public interface IProfileLookup
 {
     Task<ProfileSummary?> FindByUserIdAsync(Guid userId, CancellationToken cancellationToken);
 
     Task<ProfileRef?> FindRefByUserIdAsync(Guid userId, CancellationToken cancellationToken);
 
-    /// <summary>Sucht ein Profil nach Benutzername (Gross-/Kleinschreibung egal). Prueft nicht, ob das Konto aktiv ist.</summary>
+    /// <summary>Finds a profile by username (case-insensitive). Does not check whether the account is active.</summary>
     Task<ProfileRef?> FindRefByUsernameAsync(string username, CancellationToken cancellationToken);
 
-    /// <summary>Hat der Kuenstler Kommentare auf Profil und Werken eingeschaltet?</summary>
+    /// <summary>Has the artist switched on comments on the profile and works?</summary>
     Task<bool> AreCommentsEnabledAsync(Guid profileId, CancellationToken cancellationToken);
 
     Task<ProfileRef?> FindRefByProfileIdAsync(Guid profileId, CancellationToken cancellationToken);

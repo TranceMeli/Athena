@@ -9,7 +9,7 @@ namespace Athena.IntegrationTests;
 
 public sealed class SmallStorageFixture : ApiFixture
 {
-    protected override string? MaxBytesPerProfile => "1000000"; // 1 MB, das Minimum
+    protected override string? MaxBytesPerProfile => "1000000"; // 1 MB, the minimum
 }
 
 public class MfaAndAuditApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
@@ -36,7 +36,7 @@ public class MfaAndAuditApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(10, recovery.Length);
         Assert.Equal(10, (await Json(await client.GetAsync("/api/me/mfa/status"))).GetProperty("recoveryCodesLeft").GetInt32());
 
-        // Anmeldung: ohne Code meldet die API, dass einer noetig ist; ein falscher Code scheitert.
+        // Login: without a code the API reports that one is needed; a wrong code fails.
         var fresh = fixture.NewClient();
         var login = new { email = user.Email, password = user.Password };
         var missing = await fresh.PostAsync("/api/auth/login", login);
@@ -52,7 +52,7 @@ public class MfaAndAuditApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.OK, (await viaRecovery.PostAsync("/api/auth/login", new { login.email, login.password, code = recovery[0] })).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await fixture.NewClient().PostAsync("/api/auth/login", new { login.email, login.password, code = recovery[0] })).StatusCode);
 
-        // Ausschalten braucht Passwort und Code.
+        // Switching off needs the password and a code.
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsync("/api/me/mfa/disable", new { password = "wrong-password-123", code = Totp.Code(key) })).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync("/api/me/mfa/disable", new { password = user.Password, code = Totp.Code(key) })).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await fixture.NewClient().PostAsync("/api/auth/login", login)).StatusCode);
@@ -65,7 +65,7 @@ public class MfaAndAuditApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.Unauthorized, (await fixture.NewClient().GetAsync("/api/admin/audit")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/admin/audit")).StatusCode);
 
-        var changed = await client.PostAsync("/api/auth/change-password", new { currentPassword = user.Password, newPassword = "ein-anderes-passwort-456" });
+        var changed = await client.PostAsync("/api/auth/change-password", new { currentPassword = user.Password, newPassword = "another-password-456" });
         Assert.Equal(HttpStatusCode.NoContent, changed.StatusCode);
 
         await using (var scope = fixture.Services.CreateAsyncScope())
@@ -75,14 +75,14 @@ public class MfaAndAuditApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         }
 
         var admin = fixture.NewClient();
-        Assert.True((await admin.PostAsync("/api/auth/login", new { email = user.Email, password = "ein-anderes-passwort-456" })).IsSuccessStatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await admin.GetAsync("/api/admin/audit")).StatusCode); // ohne Zwei-Faktor
+        Assert.True((await admin.PostAsync("/api/auth/login", new { email = user.Email, password = "another-password-456" })).IsSuccessStatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await admin.GetAsync("/api/admin/audit")).StatusCode); // without two-step verification
         await Totp.EnableAsync(admin);
 
         var events = (await Json(await admin.GetAsync("/api/admin/audit"))).EnumerateArray().ToList();
         Assert.Contains(events, e => e.GetProperty("name").GetString() == "password_changed" && e.GetProperty("actorUserId").GetGuid() == user.Id);
         Assert.Contains(events, e => e.GetProperty("name").GetString() == "mfa_enabled" && e.GetProperty("actorUserId").GetGuid() == user.Id);
-        Assert.DoesNotContain(user.Email, JsonSerializer.Serialize(events)); // keine E-Mail im Protokoll
+        Assert.DoesNotContain(user.Email, JsonSerializer.Serialize(events)); // no email in the log
     }
 
     [DatabaseFact]
@@ -111,7 +111,7 @@ public class StorageLimitApiTests(SmallStorageFixture fixture) : IClassFixture<S
         var work = JsonDocument.Parse(await (await client.PostAsync("/api/me/works", new { title = "Heavy sound", discipline = "music-audio", mediaKind = "audio", visibility = "draft" })).Content.ReadAsStringAsync())
             .RootElement.GetProperty("work").GetProperty("id").GetGuid();
 
-        // Rund 1,1 MB Audio fuellt den Speicher (Grenze 1 MB).
+        // About 1.1 MB of audio fills the storage (limit 1 MB).
         var first = await client.PostFileAsync($"/api/me/works/{work}/audio", "file", "a.wav", "audio/wav", TestAudio.Wav(70, withMetadata: false));
         Assert.True(first.IsSuccessStatusCode);
 

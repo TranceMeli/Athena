@@ -12,7 +12,7 @@ const auth = useAuth()
 
 const username = computed(() => String(route.params.username ?? ''))
 
-// Oeffentliche Seite: wird auf dem Server gerendert (HTML mit Inhalt fuer Suchmaschinen und Link-Vorschauen).
+// Public page: rendered on the server (HTML with content for search engines and link previews).
 const { data, error } = await useApiFetch<Profile>(() => `/api/profiles/${encodeURIComponent(username.value)}`)
 
 if (error.value || !data.value) {
@@ -26,14 +26,14 @@ if (error.value || !data.value) {
 
 const profile = computed(() => data.value as Profile)
 
-// Veroeffentlichte Werke (serverseitig geladen). Ein Fehler hier laesst das Profil trotzdem erscheinen.
+// Published works (loaded on the server). An error here still lets the profile appear.
 const { data: worksData } = await useApiFetch<WorkSummary[]>(
   () => `/api/profiles/${encodeURIComponent(username.value)}/works`
 )
 const works = computed(() => worksData.value ?? [])
 const highlights = computed(() => highlightsOf(works.value))
 
-// Sammlungen und Serien (leere sind oeffentlich nicht sichtbar).
+// Collections and series (empty ones are not publicly visible).
 const { data: collectionsData } = await useApiFetch<CollectionSummary[]>(
   () => `/api/profiles/${encodeURIComponent(username.value)}/collections`
 )
@@ -41,7 +41,7 @@ const seriesList = computed(() => (collectionsData.value ?? []).filter(c => c.ki
 const collectionList = computed(() => (collectionsData.value ?? []).filter(c => c.kind === 'Collection'))
 const isOwner = computed(() => auth.user.value?.profile?.username === profile.value.username)
 
-// Titel, Beschreibung und Vorschaubild fuer Suchergebnisse und das Teilen von Links.
+// Title, description and preview image for search results and sharing links.
 const shareImage = computed(() => {
   const variant = pickVariant(profile.value.banner, ['l', 'm']) ?? pickVariant(profile.value.avatar, ['l', 'm'])
   return variant ? absoluteUrl(config.public.siteOrigin, variant.url) : undefined

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Markiert, dass die Seite im Browser "scharf" ist (Hydration abgeschlossen). Die E2E-Tests warten darauf.
+// Marks that the page is "live" in the browser (hydration finished). The E2E tests wait for it.
 onMounted(() => {
   document.documentElement.dataset.hydrated = 'true'
 })

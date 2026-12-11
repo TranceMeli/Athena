@@ -2,8 +2,8 @@
 import { absoluteUrl } from '~/utils/conversations'
 
 /**
- * Teilen: kopiert den oeffentlichen Link, auf Geraeten mit Teilen-Menue (Handy) oeffnet es dieses.
- * Nur fuer oeffentliche Seiten gedacht; ein Freundes-Link wird im Studio erzeugt, nicht hier.
+ * Share: copies the public link, on devices with a share menu (phone) it opens that.
+ * Meant for public pages only; a friend link is created in the studio, not here.
  */
 const props = defineProps<{
   path: string

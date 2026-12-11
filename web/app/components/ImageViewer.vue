@@ -4,13 +4,13 @@ import { MAX_SCALE, MIN_SCALE, percent, pinchScale, toggleScale, zoomIn, zoomOut
 import type { WorkImage } from '~/utils/works'
 
 /**
- * Bildbetrachter fuer Werke: Zoom per Schaltflaeche, Tastatur (+ - 0), Doppelklick und Zwei-Finger-Zoom,
- * Vollbild, Pfeiltasten wechseln das Bild (nicht vergroessert) oder verschieben es (vergroessert).
- * Das Bild wird nie beschnitten. Die Bildbeschreibung steht auch als Text darunter.
+ * Image viewer for works: zoom by button, keyboard (+ - 0), double click and two-finger zoom,
+ * fullscreen, arrow keys switch the image (not zoomed in) or move it (zoomed in).
+ * The image is never cropped. The image description is also shown as text below.
  */
 const props = withDefaults(defineProps<{
   images: WorkImage[]
-  /** Zoom-Leiste und Hinweis zeigen. Bei Cover-Bildern von Audio-Werken ist Zoom unnoetig. */
+  /** Show the zoom bar and hint. For cover images of audio works zoom is unnecessary. */
   zoomable?: boolean
 }>(), { zoomable: true })
 
@@ -64,7 +64,7 @@ function onKeydown(event: KeyboardEvent) {
   event.preventDefault()
 }
 
-// Zwei-Finger-Zoom ueber Pointer-Events.
+// Two-finger zoom through pointer events.
 const pointers = new Map<number, { x: number, y: number }>()
 let pinchStart: { distance: number, scale: number } | null = null
 
@@ -105,7 +105,7 @@ async function toggleFullscreen() {
       await wrap.value?.requestFullscreen()
     }
   } catch {
-    // Vollbild nicht erlaubt: der Betrachter bleibt wie er ist.
+    // Fullscreen not allowed: the viewer stays as it is.
   }
 }
 

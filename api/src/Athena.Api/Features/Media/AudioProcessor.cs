@@ -9,13 +9,13 @@ internal sealed record AudioProcessResult(string Extension, string ContentType, 
 }
 
 /// <summary>
-/// Prueft hochgeladenes Audio und schreibt eine bereinigte Kopie.
+/// Checks uploaded audio and writes a cleaned copy.
 ///
-/// Sicherheit und Datenschutz:
-/// - Das Format wird am Inhalt erkannt (MP3 mit Layer III, WAV), nie am Dateinamen oder Content-Type des Clients.
-/// - Bei MP3 werden alle Frames geprueft und gezaehlt (Dauer, Beschaedigungen); ID3v2-, ID3v1- und APE-Tags
-///   (Kuenstler, Software, Ort, Kommentare, Bilder) werden nicht uebernommen.
-/// - Bei WAV werden nur "fmt " und "data" uebernommen, alle anderen Bloecke (LIST/INFO, bext, ID3, Kommentare) entfallen.
+/// Security and privacy:
+/// - The format is detected from the content (MP3 with Layer III, WAV), never from the file name or content type of the client.
+/// - For MP3 all frames are checked and counted (duration, damage); ID3v2, ID3v1 and APE tags
+///   (artist, software, place, comments, images) are not carried over.
+/// - For WAV only "fmt " and "data" are carried over, all other chunks (LIST/INFO, bext, ID3, comments) are dropped.
 /// </summary>
 internal static class AudioProcessor
 {
@@ -24,7 +24,7 @@ internal static class AudioProcessor
     private static readonly int[] BitrateV1L3 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0];
     private static readonly int[] BitrateV2L3 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 0];
 
-    /// <summary>Liest die Datei am angegebenen Pfad und schreibt die bereinigte Fassung in <paramref name="output"/>.</summary>
+    /// <summary>Reads the file at the given path and writes the cleaned version into <paramref name="output"/>.</summary>
     public static AudioProcessResult Process(string inputPath, Stream output)
     {
         try
@@ -89,7 +89,7 @@ internal static class AudioProcessor
             else if (id.AsSpan().SequenceEqual("data"u8))
             {
                 dataStart = bodyStart;
-                // Ein Datenstrom ohne bekannte Groesse (0 oder 0xFFFFFFFF) reicht bis zum Dateiende.
+                // A data stream of unknown size (0 or 0xFFFFFFFF) extends to the end of the file.
                 dataSize = size == 0 || size == 0xFFFFFFFF || bodyStart + size > length ? length - bodyStart : size;
                 break;
             }
@@ -108,7 +108,7 @@ internal static class AudioProcessor
         var byteRate = BinaryPrimitives.ReadUInt32LittleEndian(fmt.AsSpan(8, 4));
         var bits = BinaryPrimitives.ReadUInt16LittleEndian(fmt.AsSpan(14, 2));
 
-        // PCM, Gleitkomma oder erweitertes Format; alles andere (komprimierte WAV) wird nicht unterstuetzt.
+        // PCM, floating point or extended format; everything else (compressed WAV) is not supported.
         if (formatTag is not (1 or 3 or 0xFFFE)
             || channels is < 1 or > 8
             || sampleRate is < 8000 or > 384000
@@ -170,7 +170,7 @@ internal static class AudioProcessor
 
         Span<byte> buffer = stackalloc byte[10];
 
-        // ID3v2 am Anfang (Groesse als "synchsafe" Zahl, optional mit Footer).
+        // ID3v2 at the start (size as a "synchsafe" number, optionally with a footer).
         input.ReadExactly(buffer);
         if (buffer[..3].SequenceEqual("ID3"u8))
         {
@@ -179,7 +179,7 @@ internal static class AudioProcessor
             start = 10L + size + footer;
         }
 
-        // ID3v1 (128 Bytes) und APEv2 (Footer 32 Bytes) am Ende.
+        // ID3v1 (128 bytes) and APEv2 (32-byte footer) at the end.
         if (end - 128 >= start)
         {
             input.Position = end - 128;
@@ -213,7 +213,7 @@ internal static class AudioProcessor
             return AudioProcessResult.Fail(AudioError.Corrupt);
         }
 
-        // Ersten Frame suchen (nach Tags kann etwas Fuellmaterial stehen); drei Frames in Folge muessen passen.
+        // Look for the first frame (some filler may follow after the tags); three frames in a row must fit.
         var first = FindFirstFrame(input, start, end);
         if (first < 0)
         {
@@ -228,7 +228,7 @@ internal static class AudioProcessor
             var frame = ReadFrame(input, position);
             if (frame is null || position + frame.Value.Length > end)
             {
-                break; // Ende der Audiodaten (Ausschuss oder abgeschnittener letzter Frame)
+                break; // End of the audio data (scrap or a truncated last frame)
             }
 
             frames++;
@@ -286,7 +286,7 @@ internal static class AudioProcessor
         return true;
     }
 
-    /// <summary>Liest den Kopf eines MP3-Frames (nur MPEG Layer III) und berechnet seine Laenge; null bei ungueltigem Kopf.</summary>
+    /// <summary>Reads the header of an MP3 frame (MPEG Layer III only) and computes its length; null for an invalid header.</summary>
     private static Mp3Frame? ReadFrame(FileStream input, long position)
     {
         if (position < 0 || position + 4 > input.Length)

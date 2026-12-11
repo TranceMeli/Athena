@@ -7,9 +7,9 @@ declare module '#app' {
 }
 
 /**
- * Stellt den API-Client bereit (nur im Browser) und klaert vor dem ersten Rendern, ob ein Nutzer angemeldet ist.
- * Seiten mit Anmeldung (/account, /studio) laufen ohnehin als SPA; oeffentliche Seiten werden ohne Nutzerbezug
- * per SSR erzeugt, der Nutzerbereich im Header erscheint erst nach der Hydration (ClientOnly).
+ * Provides the API client (browser only) and clarifies before the first render whether a user is signed in.
+ * Pages that need a sign-in (/account, /studio) run as an SPA anyway; public pages are generated without a user
+ * reference via SSR, the user area in the header appears only after hydration (ClientOnly).
  */
 export default defineNuxtPlugin(async (nuxtApp) => {
   const api = createApiClient({

@@ -3,8 +3,8 @@ import { parseApiError } from '~/utils/api'
 import type { FavoriteKind } from '~/composables/useSocial'
 
 /**
- * Favorit merken oder entfernen. Der Zustand ist privat (nur man selbst sieht seine Favoriten) und es gibt keine Zaehler.
- * Das Beschriftungs-Wort bleibt gleich, der Zustand steht in aria-pressed und im ausgefuellten Herz.
+ * Save or remove a favorite. The state is private (only you see your favorites) and there are no counters.
+ * The label word stays the same, the state is in aria-pressed and in the filled heart.
  */
 const props = defineProps<{
   kind: FavoriteKind

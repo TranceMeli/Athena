@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace Athena.IntegrationTests;
 
-/// <summary>Cookie-Verwaltung, die Tests lesen und gezielt veraendern koennen (anders als der Standard-Handler).</summary>
+/// <summary>Cookie handling that tests can read and deliberately change (unlike the standard handler).</summary>
 public sealed class CookieJarHandler(CookieContainer jar) : DelegatingHandler
 {
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -32,8 +32,8 @@ public sealed class CookieJarHandler(CookieContainer jar) : DelegatingHandler
 }
 
 /// <summary>
-/// HTTP-Client fuer die API mit eigenem Cookie-Speicher. Zustandsaendernde Anfragen holen vorher
-/// automatisch ein CSRF-Token (das an den aktuellen Anmeldezustand gebunden ist).
+/// HTTP client for the API with its own cookie store. State-changing requests first fetch
+/// a CSRF token automatically (which is bound to the current sign-in state).
 /// </summary>
 public sealed class TestClient(HttpClient http, CookieContainer jar)
 {
@@ -45,7 +45,7 @@ public sealed class TestClient(HttpClient http, CookieContainer jar)
 
     public Task<byte[]> GetByteArrayAsync(string path) => http.GetByteArrayAsync(path);
 
-    /// <summary>Beliebige Anfrage ohne CSRF-Token (z. B. GET mit Range-Header).</summary>
+    /// <summary>Any request without a CSRF token (e.g. GET with a Range header).</summary>
     public Task<HttpResponseMessage> SendRawAsync(HttpRequestMessage request) => http.SendAsync(request);
 
     public async Task<HttpResponseMessage> PostAsync(
@@ -58,7 +58,7 @@ public sealed class TestClient(HttpClient http, CookieContainer jar)
         return await SendWithCsrfAsync(request, withCsrf, configure);
     }
 
-    /// <summary>Datei-Upload (multipart/form-data) mit CSRF-Token.</summary>
+    /// <summary>File upload (multipart/form-data) with CSRF token.</summary>
     public async Task<HttpResponseMessage> PostFileAsync(
         string path, string fieldName, string fileName, string contentType, byte[] content, bool withCsrf = true)
     {

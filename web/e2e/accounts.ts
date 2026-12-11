@@ -5,13 +5,13 @@ import { deflateSync } from 'node:zlib'
 import { open } from './helpers'
 
 /**
- * Gemeinsame Hilfen fuer E2E-Tests, die ein Konto brauchen. Sie benoetigen die laufende Umgebung (API in
- * Development, damit die Mails als Dateien im Ordner .dev-mail landen) und legen Testnutzer an
+ * Shared helpers for E2E tests that need an account. They need the running environment (API in
+ * Development, so that the mails end up as files in the folder .dev-mail) and create test users
  * (e2e-<zufall>@example.com).
  */
 const mailDir = process.env.E2E_MAIL_DIR ?? resolve(process.cwd(), '../api/src/Athena.Api/.dev-mail')
 
-export const password = 'ein-langes-passwort-123'
+export const password = 'a-long-password-123'
 
 export type TestUser = ReturnType<typeof uniqueUser>
 
@@ -20,7 +20,7 @@ export function uniqueUser() {
   return { id, email: `e2e-${id}@example.com`, username: `e2e-${id}`, name: `E2E ${id}` }
 }
 
-/** Liest den Link zu einer Seite (z. B. "confirm-email") aus der neuesten Mail an die Adresse. */
+/** Reads the link to a page (e.g. "confirm-email") from the latest mail to the address. */
 export function linkFromMail(email: string, path: string): string | null {
   if (!existsSync(mailDir)) {
     return null
@@ -36,7 +36,7 @@ export function linkFromMail(email: string, path: string): string | null {
   if (!match) {
     return null
   }
-  // Die Mail verweist auf PublicOrigin; im Test gilt die Adresse des Testservers.
+  // The mail points to PublicOrigin; in the test the address of the test server applies.
   const url = new URL(match[0])
   return `${url.pathname}${url.search}`
 }
@@ -67,7 +67,7 @@ export async function login(page: Page, user: TestUser, pw = password) {
   await form.getByRole('button', { name: 'Sign in' }).click()
 }
 
-/** Neues, bestaetigtes und angemeldetes Konto. Danach befindet sich die Seite auf /account. */
+/** New, confirmed and signed-in account. Afterwards the page is on /account. */
 export async function signedInUser(page: Page): Promise<TestUser> {
   const user = uniqueUser()
   await register(page, user)
@@ -104,7 +104,7 @@ function chunk(type: string, data: Buffer): Buffer {
   return Buffer.concat([length, body, crc])
 }
 
-/** Erzeugt ein gueltiges PNG (einfarbig mit einem hellen Streifen) ohne zusaetzliche Pakete. */
+/** Creates a valid PNG (single color with a light stripe) without additional packages. */
 export function pngBuffer(width: number, height: number, [r, g, b]: [number, number, number] = [122, 34, 120]): Buffer {
   const rowLength = width * 3 + 1
   const raw = Buffer.alloc(rowLength * height)
@@ -133,9 +133,9 @@ export function pngBuffer(width: number, height: number, [r, g, b]: [number, num
   ])
 }
 
-// ---------- API-Aufrufe aus der angemeldeten Seite (schnelles Anlegen von Testdaten) ----------
+// ---------- API calls from the signed-in page (quick creation of test data) ----------
 
-/** POST mit JSON an die API, mit CSRF-Token und den Cookies der angemeldeten Seite. */
+/** POST with JSON to the API, with CSRF token and the cookies of the signed-in page. */
 export async function apiPost<T = Record<string, unknown>>(page: Page, path: string, body: unknown): Promise<{ status: number, body: T }> {
   return page.evaluate(async ([url, payload]) => {
     const csrf = await (await fetch('/api/auth/csrf')).json() as { token: string }
@@ -148,7 +148,7 @@ export async function apiPost<T = Record<string, unknown>>(page: Page, path: str
   }, [path, body]) as Promise<{ status: number, body: T }>
 }
 
-/** Laedt ein PNG als Werkbild hoch (Datei-Upload mit CSRF-Token). */
+/** Uploads a PNG as a work image (file upload with CSRF token). */
 export async function apiUploadImage(page: Page, workId: string, width: number, height: number): Promise<number> {
   const base64 = pngBuffer(width, height).toString('base64')
   return page.evaluate(async ([id, data]) => {
@@ -161,7 +161,7 @@ export async function apiUploadImage(page: Page, workId: string, width: number, 
   }, [workId, base64])
 }
 
-/** Erzeugt eine gueltige WAV-Datei (16-bit Mono, 8 kHz, still) mit der angegebenen Laenge. */
+/** Creates a valid WAV file (16-bit mono, 8 kHz, silent) with the given length. */
 export function wavBuffer(seconds: number, sampleRate = 8000): Buffer {
   const data = Buffer.alloc(seconds * sampleRate * 2)
   const header = Buffer.alloc(44)
@@ -180,7 +180,7 @@ export function wavBuffer(seconds: number, sampleRate = 8000): Buffer {
   return Buffer.concat([header, data])
 }
 
-/** PUT mit JSON an die API (wie apiPost, mit CSRF-Token und Cookies der angemeldeten Seite). */
+/** PUT with JSON to the API (like apiPost, with CSRF token and cookies of the signed-in page). */
 export async function apiPut(page: Page, path: string, body: unknown): Promise<number> {
   return page.evaluate(async ([url, payload]) => {
     const csrf = await (await fetch('/api/auth/csrf')).json() as { token: string }

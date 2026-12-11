@@ -2,7 +2,7 @@
 import { collectionPath, type DiscoverCollection } from '~/utils/collections'
 import { workPath, type DiscoverPage, type DiscoverWork } from '~/utils/works'
 
-/** Meine Favoriten und die Kuenstler, denen ich folge. Privat: nur im Browser und nur fuer den angemeldeten Nutzer. */
+/** My favorites and the artists I follow. Private: only in the browser and only for the signed-in user. */
 definePageMeta({ wide: true, middleware: 'auth' })
 
 const { t } = useI18n()
@@ -32,7 +32,7 @@ onMounted(async () => {
       collectionIds.length ? nuxtApp.$api.get<DiscoverCollection[]>(`/api/collections?ids=${collectionIds.join(',')}`) : Promise.resolve([]),
       names.length ? nuxtApp.$api.get<DiscoverPage>(`/api/works?limit=12&authors=${names.map(encodeURIComponent).join(',')}`) : Promise.resolve(null)
     ])
-    // Werke, die inzwischen nicht mehr oeffentlich sind, liefert die API nicht mehr: sie verschwinden still aus der Liste.
+    // Works that are no longer public are no longer returned by the API: they disappear silently from the list.
     works.value = ordered(worksPage?.items ?? [], workIds)
     collections.value = ordered(collectionList, collectionIds)
     latest.value = latestPage?.items ?? []

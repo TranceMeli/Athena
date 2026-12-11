@@ -1,4 +1,4 @@
-/** Logik des Upload-Assistenten (rein, damit sie sich testen laesst). */
+/** Logic of the upload wizard (pure, so that it can be tested). */
 import { AUDIO_MAX_BYTES, WORK_IMAGE_MAX_BYTES, fromLocalInput, parseCredits, parseTags, type MediaKind, type WorkImage, type AudioInfo } from './works'
 
 export type WizardStep = 'medium' | 'files' | 'details' | 'visibility'
@@ -9,7 +9,7 @@ export function isWizardStep(value: unknown): value is WizardStep {
   return typeof value === 'string' && (WIZARD_STEPS as string[]).includes(value)
 }
 
-/** Name, den der Assistent dem Entwurf gibt, bevor der Titel eingegeben ist. */
+/** Name the wizard gives the draft before the title is entered. */
 export const PLACEHOLDER_TITLE = 'Untitled work'
 
 export function hasRealTitle(title: string): boolean {
@@ -23,9 +23,9 @@ export type WorkField = 'medium' | 'dimensions' | 'genre' | 'credits' | 'transcr
 export interface WorkTemplate {
   id: TemplateId
   kind: MediaKind
-  /** Vorgewaehlte Disziplin (null: der Kuenstler waehlt im Schritt "Details"). */
+  /** Preselected discipline (null: the artist chooses in the step "Details"). */
   discipline: string | null
-  /** Felder, die im Schritt "Details" zusaetzlich zu Titel, Beschreibung, Jahr und Tags erscheinen. */
+  /** Fields that appear in the step "Details" in addition to title, description, year and tags. */
   fields: WorkField[]
 }
 
@@ -41,7 +41,7 @@ export function templateById(id: string | null | undefined): WorkTemplate {
   return TEMPLATES.find(t => t.id === id) ?? TEMPLATES[0]!
 }
 
-/** Vorlage fuer ein vorhandenes Werk (beim Fortsetzen eines Entwurfs) aus Art und Disziplin ableiten. */
+/** Derive the template for an existing work (when resuming a draft) from kind and discipline. */
 export function templateFor(kind: MediaKind, discipline: string): WorkTemplate {
   if (kind === 'Audio') {
     return templateById('music')
@@ -49,7 +49,7 @@ export function templateFor(kind: MediaKind, discipline: string): WorkTemplate {
   return TEMPLATES.find(t => t.kind === 'Image' && t.discipline === discipline) ?? templateById('other')
 }
 
-// ---------- Dateien ----------
+// ---------- Files ----------
 
 export type FileProblem = 'unsupportedType' | 'tooLarge' | 'empty'
 
@@ -60,7 +60,7 @@ function extension(name: string): string {
   return dot >= 0 ? name.slice(dot + 1).toLowerCase() : ''
 }
 
-/** Schnelle Vorpruefung im Browser; verbindlich prueft die API (Inhalt, Format, Groesse). */
+/** Quick pre-check in the browser; the API checks authoritatively (content, format, size). */
 export function checkFile(kind: 'image' | 'audio', file: { name: string, type: string, size: number }): FileProblem | null {
   if (file.size === 0) {
     return 'empty'
@@ -81,7 +81,7 @@ export function checkFile(kind: 'image' | 'audio', file: { name: string, type: s
   return file.size > AUDIO_MAX_BYTES ? 'tooLarge' : null
 }
 
-// ---------- Formular und Anfrage ----------
+// ---------- Form and request ----------
 
 export interface WizardForm {
   title: string
@@ -99,7 +99,7 @@ export interface WizardForm {
 
 export type VisibilityChoice = 'Draft' | 'Public' | 'LinkOnly' | 'Private'
 
-/** Body fuer POST und PUT /api/me/works. "Nur mit Link" ist technisch ein privates Werk plus Freundes-Link. */
+/** Body for POST and PUT /api/me/works. "Link only" is technically a private work plus a friend link. */
 export function buildWorkPayload(
   form: WizardForm,
   kind: MediaKind,
@@ -125,7 +125,7 @@ export function buildWorkPayload(
   }
 }
 
-// ---------- Checkliste vor dem Veroeffentlichen ----------
+// ---------- Checklist before publishing ----------
 
 export type CheckId = 'title' | 'cover' | 'altText' | 'audio' | 'transcript'
 export type CheckStatus = 'ok' | 'warn' | 'missing'
@@ -133,13 +133,13 @@ export type CheckStatus = 'ok' | 'warn' | 'missing'
 export interface CheckItem {
   id: CheckId
   status: CheckStatus
-  /** Anzahl (z. B. Bilder ohne Beschreibung), fuer den Text. */
+  /** Count (e.g. images without a description), for the text. */
   count?: number
 }
 
 /**
- * "missing" blockiert das Veroeffentlichen (kein Titel, keine Datei), "warn" ist ein Hinweis
- * (fehlende Bildbeschreibung oder fehlendes Transkript).
+ * "missing" blocks publishing (no title, no file), "warn" is a hint
+ * (missing image description or missing transcript).
  */
 export function checklist(input: {
   title: string
@@ -166,7 +166,7 @@ export function canPublish(items: CheckItem[]): boolean {
   return items.every(item => item.status !== 'missing')
 }
 
-/** Naechster oder vorheriger Schritt (null am Rand). */
+/** Next or previous step (null at the edge). */
 export function neighbour(step: WizardStep, delta: -1 | 1): WizardStep | null {
   return WIZARD_STEPS[WIZARD_STEPS.indexOf(step) + delta] ?? null
 }

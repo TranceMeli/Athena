@@ -64,7 +64,7 @@ public class AudioProcessorTests
     public void A_wav_without_data_is_corrupt()
     {
         var wav = TestAudio.Wav(2, withMetadata: false);
-        var cut = wav[..(12 + 8 + 16)]; // nur Kopf und "fmt ", keine Daten
+        var cut = wav[..(12 + 8 + 16)]; // only header and "fmt ", no data
 
         var (result, _) = Run(cut);
 

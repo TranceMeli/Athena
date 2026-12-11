@@ -85,7 +85,7 @@ public class CollectionsApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.NotFound, (await other.PostAsync($"/api/me/collections/{id}/share-link")).StatusCode);
     }
 
-    // ---------- Werke und Reihenfolge ----------
+    // ---------- Works and order ----------
 
     [DatabaseFact]
     public async Task Works_are_kept_in_the_given_order_and_can_be_replaced()
@@ -120,7 +120,7 @@ public class CollectionsApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.BadRequest, (await SetWorks(client, id, Guid.NewGuid())).StatusCode);
     }
 
-    // ---------- Sichtbarkeit ----------
+    // ---------- Visibility ----------
 
     [DatabaseFact]
     public async Task Only_public_collections_with_public_works_are_visible_to_visitors()
@@ -145,7 +145,7 @@ public class CollectionsApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(["Open work"], Titles((await Json(detail)).GetProperty("works")));
 
         Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync($"/api/profiles/{user.Username}/collections/{draftSlug}")).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await visitor.GetAsync($"/api/profiles/{user.Username}/collections/{emptySlug}")).StatusCode); // direkt erreichbar, aber nicht gelistet
+        Assert.Equal(HttpStatusCode.OK, (await visitor.GetAsync($"/api/profiles/{user.Username}/collections/{emptySlug}")).StatusCode); // directly reachable, but not listed
     }
 
     [DatabaseFact]
@@ -179,7 +179,7 @@ public class CollectionsApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/me/collections/{id}")).StatusCode);
     }
 
-    // ---------- Freundes-Link ----------
+    // ---------- Friend link ----------
 
     [DatabaseFact]
     public async Task A_collection_link_shows_private_works_but_not_drafts_and_opens_each_work()
@@ -202,7 +202,7 @@ public class CollectionsApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Contains("noindex", shared.Headers.GetValues("X-Robots-Tag").Single());
         Assert.Equal(["Open piece", "Secret piece"], Titles((await Json(shared)).GetProperty("works")));
 
-        // Das private Werk ist ueber die Sammlung ansehbar, ein Entwurf nicht, und die normale Adresse bleibt zu.
+        // The private work can be viewed through the collection, a draft cannot, and the normal address stays closed.
         Assert.Equal(HttpStatusCode.OK, (await visitor.GetAsync($"/api/shared/collections/{token}/works/secret-piece")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync($"/api/shared/collections/{token}/works/draft-piece")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync($"/api/profiles/{user.Username}/works/secret-piece")).StatusCode);
@@ -261,7 +261,7 @@ public class CollectionsApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.BadRequest, clash.StatusCode);
         Assert.Contains("Series A", (await Json(clash)).GetProperty("errors").GetProperty("workIds")[0].GetString());
         Assert.Equal(HttpStatusCode.OK, (await SetWorks(client, collection, work)).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await SetWorks(client, seriesA, work)).StatusCode); // erneutes Speichern derselben Serie ist erlaubt
+        Assert.Equal(HttpStatusCode.OK, (await SetWorks(client, seriesA, work)).StatusCode); // saving the same series again is allowed
     }
 
     [DatabaseFact]
@@ -281,7 +281,7 @@ public class CollectionsApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
 
         Assert.Equal("The series", series.GetProperty("title").GetString());
         Assert.Equal(slug, series.GetProperty("slug").GetString());
-        Assert.Equal((2, 3), (series.GetProperty("position").GetInt32(), series.GetProperty("total").GetInt32())); // das private Werk zaehlt nicht
+        Assert.Equal((2, 3), (series.GetProperty("position").GetInt32(), series.GetProperty("total").GetInt32())); // the private work does not count
         Assert.Equal("part-one", series.GetProperty("previous").GetProperty("slug").GetString());
         Assert.Equal("part-three", series.GetProperty("next").GetProperty("slug").GetString());
 
@@ -374,7 +374,7 @@ public class CollectionsApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.NoContent, set.StatusCode);
     }
 
-    // ---------- Entdecken nach Ids und Kuenstlern ----------
+    // ---------- Discover by ids and artists ----------
 
     [DatabaseFact]
     public async Task Discover_can_be_narrowed_to_ids_and_artists_but_stays_public_only()

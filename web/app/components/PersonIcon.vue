@@ -1,5 +1,5 @@
 <template>
-  <!-- Neutrale Silhouette (Kopf und Schultern) wie bei Teams oder Instagram, bis ein eigenes Bild gesetzt ist. -->
+  <!-- Neutral silhouette (head and shoulders) like on Teams or Instagram, until an own image is set. -->
   <svg
     class="person-icon"
     viewBox="0 0 24 24"

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { DisciplineInfo } from '~/utils/profile'
 
-// Filter nach Medium: eine Reihe flacher Schaltflaechen, seitlich scrollbar, mit Pfeil am Rand (wie bei DeviantArt).
+// Filter by medium: a row of flat buttons, scrollable sideways, with an arrow at the edge (like DeviantArt).
 defineProps<{
   disciplines: DisciplineInfo[]
   selected: string
@@ -110,7 +110,7 @@ onMounted(() => {
     display: flex;
     gap: var(--space-2);
 
-    // Die 3 px Innenabstand halten Fokusring und Auswahlrahmen sichtbar; der negative Rand richtet die Buttons mit dem Raster aus.
+    // The 3 px padding keeps the focus ring and selection border visible; the negative margin aligns the buttons with the grid.
     padding: 3px;
     margin-inline: -3px;
     overflow-x: auto;
@@ -123,7 +123,7 @@ onMounted(() => {
   }
 
   &__item {
-    // Die Buttons teilen sich die ganze Breite (bis zum Rand der Medien); wenn sie nicht passen, scrollt die Reihe.
+    // The buttons share the full width (up to the edge of the media); if they do not fit, the row scrolls.
     flex: 1 0 auto;
     min-height: var(--tap-target);
     padding-inline: var(--space-4);
@@ -142,7 +142,7 @@ onMounted(() => {
       background: var(--surface2);
     }
 
-    // Ausgewaehlt: kraeftiger Akzentrahmen, Flaeche bleibt ruhig.
+    // Selected: strong accent border, the surface stays calm.
     &[aria-pressed='true'] {
       border-color: var(--accent-text);
       background: var(--chip-selected);

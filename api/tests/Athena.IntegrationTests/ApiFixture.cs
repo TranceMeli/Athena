@@ -13,7 +13,7 @@ using Microsoft.Extensions.Time.Testing;
 
 namespace Athena.IntegrationTests;
 
-/// <summary>Faengt versendete Mails ab, damit Tests Bestaetigungslinks auslesen koennen.</summary>
+/// <summary>Intercepts sent mails so that tests can read confirmation links.</summary>
 public sealed class CapturingEmailSender : IEmailSender
 {
     private readonly ConcurrentQueue<EmailMessage> _messages = new();
@@ -30,26 +30,26 @@ public sealed class CapturingEmailSender : IEmailSender
 public sealed record TestUser(Guid Id, string Email, string Password, string Username);
 
 /// <summary>
-/// Startet die komplette API gegen eine frische Testdatenbank (mit allen Migrationen).
-/// Eine Instanz pro Testklasse (IClassFixture). Die Zeit der API ist ueber <see cref="Time"/> steuerbar.
+/// Starts the complete API against a fresh test database (with all migrations).
+/// One instance per test class (IClassFixture). The time of the API can be controlled through <see cref="Time"/>.
 /// </summary>
 public partial class ApiFixture : IAsyncLifetime
 {
     public const string SigningKey = "dev-only-test-signing-key-0123456789abcdef";
-    public const string GoodPassword = "ein-langes-passwort-123";
+    public const string GoodPassword = "a-long-password-123";
 
     private TestDatabase? _database;
     private WebApplicationFactory<Program>? _factory;
 
-    /// <summary>Erlaubte Auth-Anfragen pro Minute. Tests mit Limit-Pruefung ueberschreiben das.</summary>
+    /// <summary>Allowed auth requests per minute. Tests that check the limit override this.</summary>
     protected virtual string AuthRateLimit => "100000";
 
-    /// <summary>Speichergrenze je Profil in Bytes; null = Standard. Tests zur Speichergrenze setzen einen kleinen Wert.</summary>
+    /// <summary>Storage limit per profile in bytes; null = default. Tests of the storage limit set a small value.</summary>
     protected virtual string? MaxBytesPerProfile => null;
 
     public CapturingEmailSender Emails { get; } = new();
 
-    /// <summary>Eigener Medienordner pro Fixture (wird beim Aufraeumen geloescht).</summary>
+    /// <summary>Own media folder per fixture (deleted on cleanup).</summary>
     public string MediaDirectory { get; } = Path.Combine(Path.GetTempPath(), "athena-it-media-" + Guid.NewGuid().ToString("N"));
 
     public FakeTimeProvider Time { get; } = new(DateTimeOffset.UtcNow);
@@ -68,7 +68,7 @@ public partial class ApiFixture : IAsyncLifetime
         }
         catch
         {
-            // Scheitert der Start, ruft xUnit DisposeAsync nicht auf: Testdatenbank selbst wieder loeschen.
+            // If the startup fails, xUnit does not call DisposeAsync: drop the test database ourselves.
             await DisposeAsync();
             throw;
         }
@@ -89,7 +89,7 @@ public partial class ApiFixture : IAsyncLifetime
             builder.UseSetting("Athena:PublicOrigin", "http://localhost:8080");
             builder.UseSetting("Athena:AllowedOrigins:0", "http://localhost:3000");
             builder.UseSetting("Athena:Storage:LocalPath", MediaDirectory);
-            builder.UseSetting("Athena:Storage:MaxAvatarBytes", "200000"); // klein, damit Tests "zu gross" leicht pruefen koennen
+            builder.UseSetting("Athena:Storage:MaxAvatarBytes", "200000"); // small, so that tests can easily check "too large"
             builder.ConfigureTestServices(services =>
             {
                 services.RemoveAll<IEmailSender>();
@@ -108,14 +108,14 @@ public partial class ApiFixture : IAsyncLifetime
         Client = NewClient();
     }
 
-    /// <summary>Neuer Client mit eigenem Cookie-Speicher (wie ein weiteres Geraet oder Browserprofil).</summary>
+    /// <summary>New client with its own cookie store (like another device or browser profile).</summary>
     public TestClient NewClient()
     {
         var jar = new CookieContainer();
         return new TestClient(_factory!.CreateDefaultClient(new CookieJarHandler(jar)), jar);
     }
 
-    /// <summary>Registriert einen Benutzer und bestaetigt die E-Mail ueber den Link aus der Mail.</summary>
+    /// <summary>Registers a user and confirms the email through the link from the mail.</summary>
     public async Task<TestUser> CreateConfirmedUserAsync(TestClient? client = null)
     {
         client ??= Client;
@@ -139,7 +139,7 @@ public partial class ApiFixture : IAsyncLifetime
         return user with { Id = userId };
     }
 
-    /// <summary>Neuer Client, Benutzer registriert, bestaetigt und angemeldet.</summary>
+    /// <summary>New client, user registered, confirmed and signed in.</summary>
     public async Task<(TestClient Client, TestUser User)> CreateLoggedInUserAsync()
     {
         var client = NewClient();
@@ -155,14 +155,14 @@ public partial class ApiFixture : IAsyncLifetime
     public static (Guid UserId, string Token) ParseLink(string mailBody, string path)
     {
         var match = LinkPattern(path).Match(mailBody);
-        Assert.True(match.Success, $"Kein Link zu /{path} in der Mail gefunden.");
+        Assert.True(match.Success, $"No link to /{path} found in the mail.");
         return (Guid.Parse(match.Groups["id"].Value), match.Groups["token"].Value);
     }
 
     private static Regex LinkPattern(string path) =>
         new($@"{Regex.Escape(path)}\?userId=(?<id>[0-9a-f-]{{36}})(?:&newEmail=[^&\s]+)?&token=(?<token>[A-Za-z0-9_-]+)");
 
-    /// <summary>Wert eines Cookies aus den Set-Cookie-Headern einer Antwort.</summary>
+    /// <summary>Value of a cookie from the Set-Cookie headers of a response.</summary>
     public static string? SetCookieHeader(HttpResponseMessage response, string cookieName) =>
         response.Headers.TryGetValues("Set-Cookie", out var values)
             ? values.FirstOrDefault(v => v.StartsWith(cookieName + "=", StringComparison.Ordinal))

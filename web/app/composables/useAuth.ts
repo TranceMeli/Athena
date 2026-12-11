@@ -1,6 +1,6 @@
 import type { Me } from '~/utils/api'
 
-/** Anmeldezustand. Alle Aufrufe passieren im Browser; Tokens sind HttpOnly-Cookies und hier nie sichtbar. */
+/** Sign-in state. All calls happen in the browser; tokens are HttpOnly cookies and never visible here. */
 export function useAuth() {
   const nuxtApp = useNuxtApp()
   const user = useState<Me | null>('auth-user', () => null)
@@ -10,7 +10,7 @@ export function useAuth() {
 
   async function fetchMe(): Promise<void> {
     if (!sessionHint.has()) {
-      // Es gab nie eine Anmeldung in diesem Browser: keine Anfrage noetig.
+      // There was never a sign-in in this browser: no request needed.
       user.value = null
       ready.value = true
       return
@@ -28,7 +28,7 @@ export function useAuth() {
 
   async function login(email: string, password: string, code?: string): Promise<Me> {
     const me = await nuxtApp.$api.post<Me>('/api/auth/login', { email, password, code: code || undefined })
-    // Das CSRF-Token ist an den Anmeldezustand gebunden und muss neu geholt werden.
+    // The CSRF token is bound to the sign-in state and has to be fetched again.
     nuxtApp.$api.resetCsrf()
     sessionHint.set()
     user.value = me

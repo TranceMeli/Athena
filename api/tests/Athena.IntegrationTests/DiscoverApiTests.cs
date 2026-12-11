@@ -94,9 +94,9 @@ public class DiscoverApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
 
         Assert.Equal(["Filter paint 2024"], await Titles("?discipline=traditional-art&q=filter"));
         Assert.Equal(["Filter photo 2023"], await Titles("?year=2023&q=filter"));
-        Assert.Equal(["Filter paint 2024"], await Titles("?q=OIL%20ON"));            // Medium, ohne Gross-/Kleinschreibung
-        Assert.Equal(["Filter 100% done"], await Titles("?q=100%25"));               // % ist kein Platzhalter
-        Assert.Empty(await Titles("?q=_______________"));                              // _ ist kein Platzhalter
+        Assert.Equal(["Filter paint 2024"], await Titles("?q=OIL%20ON"));            // medium, case-insensitive
+        Assert.Equal(["Filter 100% done"], await Titles("?q=100%25"));               // % is not a wildcard
+        Assert.Empty(await Titles("?q=_______________"));                              // _ is not a wildcard
         Assert.Empty(await Titles("?discipline=writing&q=filter"));
     }
 

@@ -56,7 +56,7 @@ const form = reactive({
   title: '',
   description: '',
   discipline: '',
-  year: '' as string | number, // v-model auf type=number liefert eine Zahl, ein leeres Feld ''
+  year: '' as string | number, // v-model on type=number delivers a number, an empty field ''
   medium: '',
   dimensions: '',
   license: 'all-rights-reserved',
@@ -115,7 +115,7 @@ onMounted(async () => {
 const tagCount = computed(() => parseTags(form.tags).length)
 const isAudio = computed(() => form.mediaKind === 'Audio')
 
-// Neues Audio-Werk: passende Disziplin vorwaehlen (aenderbar).
+// New audio work: preselect the matching discipline (changeable).
 watch(() => form.mediaKind, (kind) => {
   if (isNew.value && kind === 'Audio' && catalog.value.some(d => d.slug === 'music-audio')) {
     form.discipline = 'music-audio'
@@ -149,7 +149,7 @@ async function onSave() {
     return
   }
   if (isNew.value) {
-    // Bilder lassen sich erst hochladen, wenn das Werk existiert: direkt zur Bearbeitung wechseln.
+    // Images can be uploaded only once the work exists: switch straight to editing.
     await navigateTo({ path: `/studio/works/${result.work.id}`, query: { created: '1' } }, { replace: true })
     return
   }
@@ -202,7 +202,7 @@ async function removeAudio() {
   try {
     await nuxtApp.$api.delete(`/api/me/works/${workId.value}/audio`)
     owner.value.work.audio = null
-    // Ohne Datei ist ein oeffentliches Werk wieder ein Entwurf (so macht es auch die API).
+    // Without a file a public work is a draft again (the API does the same).
     if (owner.value.visibility === 'Public') {
       owner.value.visibility = 'Draft'
       form.visibility = 'Draft'
@@ -320,7 +320,7 @@ async function removeImage(image: WorkImage) {
   }
 }
 
-// ---------- Freundes-Link ----------
+// ---------- Friend link ----------
 
 const expiry = ref<'never' | '1' | '7' | '30'>('never')
 const shareBusy = ref(false)
@@ -369,11 +369,11 @@ async function copyShareUrl() {
     await navigator.clipboard.writeText(shareUrl.value ?? '')
     copied.value = true
   } catch {
-    copied.value = false // Kopieren nicht erlaubt: der Link steht im Feld und laesst sich markieren.
+    copied.value = false // Copying not allowed: the link is in the field and can be selected.
   }
 }
 
-// ---------- Loeschen ----------
+// ---------- Delete ----------
 
 const confirmingDelete = ref(false)
 const deleteBusy = ref(false)
@@ -410,7 +410,7 @@ async function loadFeatured() {
       .sort((a, b) => (a.work.featuredOrder ?? 0) - (b.work.featuredOrder ?? 0))
       .map(w => w.work.id)
   } catch {
-    // Ohne die Liste fehlt nur der Schalter; das Werk selbst bleibt bearbeitbar.
+    // Without the list only the switch is missing; the work itself stays editable.
   }
 }
 

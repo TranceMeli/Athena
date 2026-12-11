@@ -90,7 +90,7 @@ public static class InquiryEndpoints
 
         if (!string.IsNullOrWhiteSpace(request.Website))
         {
-            return Results.NoContent(); // Honeypot: ein Mensch fuellt das versteckte Feld nicht aus; Bots merken nichts
+            return Results.NoContent(); // Honeypot: a human does not fill in the hidden field; bots notice nothing
         }
 
         var profile = await profiles.FindRefByUsernameAsync(username, ct);
@@ -135,7 +135,7 @@ public static class InquiryEndpoints
         }
         catch (Exception ex)
         {
-            // Die Anfrage ist gespeichert und im Posteingang; ein Mailfehler darf sie nicht verlieren.
+            // The inquiry is saved and in the inbox; a mail failure must not lose it.
             log.LogWarning(ex, "Inquiry {InquiryId} saved, but the notification mail failed.", inquiry.Id);
         }
 

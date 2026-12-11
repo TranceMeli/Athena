@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Symbol (Strichzeichnung, 24x24) fuer ein Medium. Rein dekorativ: der Name steht immer daneben.
+// Symbol (line drawing, 24x24) for a medium. Purely decorative: the name is always next to it.
 defineProps<{ slug: string }>()
 
 const icons: Record<string, string> = {

@@ -62,7 +62,7 @@ public sealed class LocalDiskMediaStorageTests : IDisposable
 
         Assert.Null(await _storage.OpenReadAsync("profiles/a/b/m.webp", CancellationToken.None));
         Assert.False(Directory.Exists(Path.Combine(_root, "media", "profiles", "a")));
-        Assert.True(Directory.Exists(Path.Combine(_root, "media"))); // Wurzel bleibt
+        Assert.True(Directory.Exists(Path.Combine(_root, "media"))); // the root stays
     }
 
     [Fact]

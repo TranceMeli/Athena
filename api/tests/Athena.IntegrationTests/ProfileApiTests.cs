@@ -74,7 +74,7 @@ public class ProfileApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal("Mira V.", profile.GetProperty("displayName").GetString());
         Assert.Equal("Line one\nLine two", profile.GetProperty("bio").GetString());
         Assert.Equal(
-            ["photography", "music-audio"], // Reihenfolge bleibt erhalten
+            ["photography", "music-audio"], // the order is preserved
             profile.GetProperty("disciplines").EnumerateArray().Select(d => d.GetProperty("slug").GetString()));
         Assert.Equal("disciplines.photography", profile.GetProperty("disciplines")[0].GetProperty("nameKey").GetString());
         var links = profile.GetProperty("links").EnumerateArray().ToList();
@@ -91,10 +91,10 @@ public class ProfileApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
             disciplines: ["photography", "writing"], links: [new { label = "A", url = "https://a.example" }]));
 
         await client.PutAsync("/api/me/profile", Body(
-            disciplines: ["architecture"], links: [new { label = "B", url = "https://b.example" }]));
+            disciplines: ["graphic-design"], links: [new { label = "B", url = "https://b.example" }]));
 
         var profile = await Json(await client.GetAsync("/api/me/profile"));
-        Assert.Equal(["architecture"], profile.GetProperty("disciplines").EnumerateArray().Select(d => d.GetProperty("slug").GetString()));
+        Assert.Equal(["graphic-design"], profile.GetProperty("disciplines").EnumerateArray().Select(d => d.GetProperty("slug").GetString()));
         Assert.Equal(["B"], profile.GetProperty("links").EnumerateArray().Select(l => l.GetProperty("label").GetString()));
         Assert.Equal(user.Username, profile.GetProperty("username").GetString());
     }
@@ -143,7 +143,7 @@ public class ProfileApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         var errors = (await Json(response)).GetProperty("errors");
         foreach (var field in new[] { "displayName", "bio", "links[1].label", "links[1].url", "links[2].url" })
         {
-            Assert.True(errors.TryGetProperty(field, out _), $"Fehler für {field} erwartet");
+            Assert.True(errors.TryGetProperty(field, out _), $"Error for {field} expected");
         }
 
         Assert.False(errors.TryGetProperty("links[0].url", out _));
@@ -162,14 +162,14 @@ public class ProfileApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.True((await Json(response)).GetProperty("errors").TryGetProperty("disciplines", out _));
 
-        // Alles oder nichts: auch Name und Links sind unveraendert.
+        // All or nothing: name and links are unchanged too.
         var profile = await Json(await client.GetAsync("/api/me/profile"));
         Assert.Equal("Before", profile.GetProperty("displayName").GetString());
         Assert.Equal(["Old"], profile.GetProperty("links").EnumerateArray().Select(l => l.GetProperty("label").GetString()));
         Assert.Equal(["writing"], profile.GetProperty("disciplines").EnumerateArray().Select(d => d.GetProperty("slug").GetString()));
     }
 
-    // ---------- Oeffentliche Sicht ----------
+    // ---------- Public view ----------
 
     [DatabaseFact]
     public async Task Public_lookup_ignores_case_and_returns_404_for_unknown_names()
@@ -227,7 +227,8 @@ public class ProfileApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var list = (await Json(response)).EnumerateArray().ToList();
-        Assert.Equal(9, list.Count);
+        Assert.Equal(8, list.Count); // Architecture is hidden
+        Assert.DoesNotContain(list, d => d.GetProperty("slug").GetString() == "architecture");
         Assert.Contains(list, d => d.GetProperty("slug").GetString() == "music-audio"
             && d.GetProperty("nameKey").GetString() == "disciplines.music-audio");
         Assert.Contains("max-age", response.Headers.CacheControl!.ToString());

@@ -1,6 +1,6 @@
 /**
- * Globaler Audio-Player. Es gibt genau ein Audio-Element fuer die ganze Anwendung, damit die Wiedergabe
- * beim Navigieren weiterlaeuft (Mini-Player). Nichts startet von selbst: abgespielt wird nur nach einer Nutzeraktion.
+ * Global audio player. There is exactly one audio element for the whole application, so that playback
+ * continues while navigating (mini player). Nothing starts by itself: playback happens only after a user action.
  */
 let element: HTMLAudioElement | null = null
 

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { WIZARD_STEPS, type WizardStep } from '~/utils/wizard'
 
-/** Fortschrittsanzeige des Assistenten. Schon erreichte Schritte lassen sich anklicken. */
+/** Progress display of the wizard. Steps already reached can be clicked. */
 const props = defineProps<{
   current: WizardStep
-  /** Hoechster Schritt, der schon erreicht wurde (Index in WIZARD_STEPS). */
+  /** Highest step already reached (index in WIZARD_STEPS). */
   reached: number
 }>()
 

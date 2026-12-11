@@ -8,7 +8,7 @@ namespace Athena.Api.Features.Identity;
 
 public static class SessionEndpoints
 {
-    // Fester Hash, damit ein Login mit unbekannter Adresse gleich lange dauert wie mit bekannter.
+    // Fixed hash, so that a login with an unknown address takes as long as with a known one.
     private static readonly string DummyHash =
         new PasswordHasher<AppUser>().HashPassword(new AppUser(), "timing-equalizer-password");
 
@@ -53,7 +53,7 @@ public static class SessionEndpoints
             return InvalidCredentials();
         }
 
-        // Gesperrte Konten antworten wie falsche Zugangsdaten (kein Hinweis auf die Sperre).
+        // Locked accounts answer like wrong credentials (no hint of the lockout).
         if (await users.IsLockedOutAsync(user))
         {
             return InvalidCredentials();
@@ -65,7 +65,7 @@ public static class SessionEndpoints
             return InvalidCredentials();
         }
 
-        // Zwei-Faktor: Das Passwort stimmt. Ohne Code meldet die API das, damit das Formular das Feld zeigt; ein falscher Code zaehlt als Fehlversuch.
+        // Two-step: the password is right. Without a code the API says so, so that the form shows the field; a wrong code counts as a failed attempt.
         if (user.TwoFactorEnabled && user.EmailConfirmed)
         {
             if (string.IsNullOrWhiteSpace(request.Code))

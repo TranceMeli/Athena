@@ -5,7 +5,7 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <!-- Fehler werden sofort vorgelesen (role=alert), Erfolg und Info hoeflich (role=status). -->
+  <!-- Errors are read out immediately (role=alert), success and info politely (role=status). -->
   <div
     :class="['alert', `alert--${variant}`]"
     :role="variant === 'error' ? 'alert' : 'status'"

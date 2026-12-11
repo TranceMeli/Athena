@@ -82,7 +82,7 @@ async function onSave() {
     return
   }
   if (isNew.value) {
-    // Werke lassen sich erst zuordnen, wenn es die Sammlung gibt: direkt zur Bearbeitung wechseln.
+    // Works can be assigned only once the collection exists: switch straight to editing.
     await navigateTo({ path: `/studio/collections/${result.collection.id}`, query: { created: '1' } }, { replace: true })
     return
   }
@@ -90,7 +90,7 @@ async function onSave() {
   saved.value = true
 }
 
-// ---------- Werke ----------
+// ---------- Works ----------
 
 const workById = computed(() => new Map(allWorks.value.map(w => [w.work.id, w])))
 const members = computed(() => selected.value.map(id => workById.value.get(id)).filter((w): w is OwnerWorkListItem => Boolean(w)))
@@ -134,7 +134,7 @@ async function saveWorks() {
   }
 }
 
-// ---------- Freundes-Link ----------
+// ---------- Friend link ----------
 
 const expiry = ref<'never' | '1' | '7' | '30'>('never')
 const shareBusy = ref(false)
@@ -183,7 +183,7 @@ async function copyShareUrl() {
     await navigator.clipboard.writeText(shareUrl.value ?? '')
     copied.value = true
   } catch {
-    copied.value = false // Kopieren nicht erlaubt: der Link steht im Feld und laesst sich markieren.
+    copied.value = false // Copying not allowed: the link is in the field and can be selected.
   }
 }
 
@@ -191,7 +191,7 @@ function formatDate(iso: string): string {
   return new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
 }
 
-// ---------- Loeschen ----------
+// ---------- Delete ----------
 
 const confirmingDelete = ref(false)
 const deleteBusy = ref(false)

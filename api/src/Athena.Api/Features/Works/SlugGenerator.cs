@@ -7,7 +7,7 @@ public static class SlugGenerator
 {
     public const int MaxLength = 60;
 
-    /// <summary>Kleinbuchstaben, Ziffern und Bindestriche. Akzente werden entfernt ("Café" wird "cafe"), Sonderzeichen werden zu "-".</summary>
+    /// <summary>Lowercase letters, digits and hyphens. Accents are removed ("Café" becomes "cafe"), special characters become "-".</summary>
     public static string Create(string title)
     {
         var decomposed = title.Normalize(NormalizationForm.FormD);
@@ -45,12 +45,12 @@ public static class SlugGenerator
     }
 
     /// <summary>
-    /// Adressteile, die unter /@name/ eine eigene Bedeutung haben (Sammlungen und Serien liegen unter /@name/c/...).
-    /// Ein Werk bekommt nie diesen Slug.
+    /// Address parts that have a meaning of their own under /@name/ (collections and series live under /@name/c/...).
+    /// A work never gets this slug.
     /// </summary>
     public static readonly IReadOnlySet<string> Reserved = new HashSet<string> { "c" };
 
-    /// <summary>Haengt bei Kollisionen -2, -3, ... an, bis der Slug frei ist.</summary>
+    /// <summary>Appends -2, -3, ... on collisions until the slug is free.</summary>
     public static string MakeUnique(string baseSlug, ISet<string> taken)
     {
         if (!taken.Contains(baseSlug) && !Reserved.Contains(baseSlug))

@@ -31,6 +31,20 @@ public sealed class MediaCleanup(AthenaDbContext db, IMediaStorage storage, ILog
         return new MediaUsage(files, bytes);
     }
 
+    public async Task<int> DeleteUnreferencedAsync(DateTimeOffset olderThan, CancellationToken cancellationToken)
+    {
+        // Usage is in other modules: the check runs through the tables, so that Media does not need to know them.
+        var ids = await db.Database.SqlQuery<Guid>($"""
+            SELECT a.id AS "Value" FROM media_assets a
+            WHERE a.created_at < {olderThan}
+              AND NOT EXISTS (SELECT 1 FROM artist_profiles p WHERE p.avatar_asset_id = a.id OR p.banner_asset_id = a.id)
+              AND NOT EXISTS (SELECT 1 FROM work_images i WHERE i.asset_id = a.id)
+              AND NOT EXISTS (SELECT 1 FROM creative_works w WHERE w.audio_asset_id = a.id)
+            """).ToListAsync(cancellationToken);
+        await DeleteAssetsAsync(ids, cancellationToken);
+        return ids.Count;
+    }
+
     private async Task RemoveAsync(List<MediaAsset> assets, CancellationToken cancellationToken)
     {
         if (assets.Count == 0)
@@ -38,11 +52,11 @@ public sealed class MediaCleanup(AthenaDbContext db, IMediaStorage storage, ILog
             return;
         }
 
-        // Profile verweisen mit SetNull auf Avatar und Banner, Werke auf Audio: die Datenbank raeumt die Verweise selbst auf.
+        // Profiles refer to avatar and banner with SetNull, works to audio: the database cleans up the references itself.
         db.MediaAssets.RemoveRange(assets);
         await db.SaveChangesAsync(cancellationToken);
 
-        // Dateien erst nach dem Datenbankeintrag loeschen: schlimmstenfalls bleibt eine verwaiste Datei, nie ein toter Verweis.
+        // Delete files only after the database entry: at worst an orphaned file remains, never a dead reference.
         foreach (var key in assets.SelectMany(a => a.Variants).Select(v => v.StorageKey))
         {
             try

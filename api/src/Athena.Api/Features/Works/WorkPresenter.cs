@@ -53,7 +53,7 @@ public sealed record OwnerWorkResponse(
 
 public sealed record OwnerWorkListItem(WorkSummary Work, string Visibility, DateTimeOffset? PublishAt, bool IsLive, DateTimeOffset UpdatedAt);
 
-/// <summary>Ein Werk in der Entdecken-Liste: Kurzangaben mit Titelbild, Audio (fuer die Vorschau) und Autor.</summary>
+/// <summary>A work in the Discover list: short details with cover image, audio (for the preview) and author.</summary>
 public sealed record DiscoverWork(
     Guid Id,
     string Slug,
@@ -69,7 +69,7 @@ public sealed record DiscoverPage(IReadOnlyList<DiscoverWork> Items, bool HasMor
 
 public sealed record CreatedShareLink(string Token, DateTimeOffset CreatedAt, DateTimeOffset? ExpiresAt);
 
-/// <summary>Baut die API-Antworten aus Werken, Bildern und Audio (Media-Modul) und Disziplinen (Disciplines-Modul).</summary>
+/// <summary>Builds the API responses from works, images and audio (Media module) and disciplines (Disciplines module).</summary>
 public sealed class WorkPresenter(AthenaDbContext db, IProfileImages images, IProfileAudio audio, IDisciplineCatalog disciplines)
 {
     private sealed record Lookups(
@@ -141,7 +141,7 @@ public sealed class WorkPresenter(AthenaDbContext db, IProfileImages images, IPr
     }
 
     private static DisciplineInfo DisciplineOf(CreativeWork work, IReadOnlyDictionary<string, DisciplineInfo> catalog) =>
-        // Ist die Disziplin inzwischen deaktiviert, bleibt das Werk lesbar (Namensschluessel folgt der Konvention).
+        // If the discipline has been deactivated in the meantime, the work stays readable (name key follows the convention).
         catalog.TryGetValue(work.DisciplineSlug, out var info) ? info : new DisciplineInfo(work.DisciplineSlug, $"disciplines.{work.DisciplineSlug}");
 
     private static List<WorkImageDto> ImagesOf(CreativeWork work, IReadOnlyDictionary<Guid, ImageInfo> imageMap) =>

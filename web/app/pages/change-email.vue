@@ -20,7 +20,7 @@ onMounted(async () => {
   try {
     await nuxtApp.$api.post('/api/auth/confirm-email-change', { userId, newEmail, token })
     state.value = 'done'
-    // Falls der Nutzer angemeldet ist, die angezeigte Adresse aktualisieren.
+    // If the user is signed in, update the displayed address.
     await auth.fetchMe()
   } catch {
     state.value = 'failed'

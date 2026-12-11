@@ -11,7 +11,7 @@ public class HealthEndpointsTests : IClassFixture<HealthEndpointsTests.ApiFactor
 
     public HealthEndpointsTests(ApiFactory factory) => _factory = factory;
 
-    /// <summary>Startet die API mit Testkonfiguration (Datenbank bewusst nicht erreichbar).</summary>
+    /// <summary>Starts the API with the test configuration (database deliberately unreachable).</summary>
     public sealed class ApiFactory : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)

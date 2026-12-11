@@ -5,7 +5,7 @@ import { open } from './helpers'
 
 interface Created { work: { id: string, slug: string } }
 
-/** Legt ein oeffentliches Werk ueber die API an; gibt die Id zurueck. */
+/** Creates a public work through the API; returns the id. */
 async function publish(page: Page, title: string, discipline: string, year: number): Promise<string> {
   const response = await apiPost<Created>(page, '/api/me/works', {
     title, discipline, year, medium: 'Film', visibility: 'public', tags: []
@@ -14,7 +14,7 @@ async function publish(page: Page, title: string, discipline: string, year: numb
   return response.body.work.id
 }
 
-/** Ein Kuenstler mit drei oeffentlichen Werken; alle Titel enthalten die Kennung, damit man danach suchen kann. */
+/** An artist with three public works; all titles contain the identifier so that they can be searched. */
 async function artistWithWorks(page: Page) {
   const user = await signedInUser(page)
   const tag = user.id
@@ -36,10 +36,10 @@ test('Visitors see published work on the Discover page, uncropped', async ({ pag
   const response = await visitor.goto(`/?q=${tag}`)
   expect(response?.status()).toBe(200)
   await expect(grid(visitor)).toHaveCount(3)
-  // Neueste zuerst.
+  // Newest first.
   await expect(grid(visitor).first()).toContainText(`Gamma ${tag}`)
 
-  // Das Raster schneidet nicht zu: die Kachel hat das Seitenverhaeltnis des Bildes (900 x 600 = 3:2).
+  // The grid does not crop: the tile has the aspect ratio of the image (900 x 600 = 3:2).
   const media = visitor.getByRole('link', { name: new RegExp(`Alpha ${tag}`) }).locator('.work-card__media')
   await expect(media).toHaveAttribute('style', /aspect-ratio:\s*1\.5/)
   await visitor.close()

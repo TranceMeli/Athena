@@ -6,14 +6,14 @@ public sealed record DisciplineInfo(string Slug, string NameKey);
 
 public sealed record SetDisciplinesResult(bool Success, IReadOnlyList<string> UnknownSlugs);
 
-/// <summary>Vertrag des Disciplines-Moduls: Katalog und Zuordnung zu Profilen. Disziplinen sind Daten, keine Konstanten.</summary>
+/// <summary>Contract of the Disciplines module: catalog and assignment to profiles. Disciplines are data, not constants.</summary>
 public interface IDisciplineCatalog
 {
     Task<IReadOnlyList<DisciplineInfo>> ListActiveAsync(CancellationToken cancellationToken);
 
     Task<IReadOnlyList<DisciplineInfo>> GetForProfileAsync(Guid profileId, CancellationToken cancellationToken);
 
-    /// <summary>Ersetzt die Disziplinen des Profils. Unbekannte oder inaktive Slugs ergeben einen Fehler ohne Aenderung.</summary>
+    /// <summary>Replaces the disciplines of the profile. Unknown or inactive slugs result in an error without a change.</summary>
     Task<SetDisciplinesResult> SetForProfileAsync(
         Guid profileId, IReadOnlyCollection<string> slugs, CancellationToken cancellationToken);
 }
@@ -25,13 +25,13 @@ public enum ProfileImageKind
     Avatar,
     Banner,
 
-    /// <summary>Werkbild: Seitenverhaeltnis bleibt erhalten, Groesse wird auf die laengere Seite begrenzt.</summary>
+    /// <summary>Work image: the aspect ratio is preserved, the size is limited on the longer side.</summary>
     Work,
 }
 
 public sealed record ImageVariantInfo(string Url, int Width, int Height);
 
-/// <summary>Ein gespeichertes Bild mit seinen Varianten (z. B. "s", "m", "l"), jeweils mit URL und Abmessungen.</summary>
+/// <summary>A stored image with its variants (e.g. "s", "m", "l"), each with URL and dimensions.</summary>
 public sealed record ImageInfo(Guid Id, IReadOnlyDictionary<string, ImageVariantInfo> Variants);
 
 public enum ImageError
@@ -43,7 +43,7 @@ public enum ImageError
     DimensionsTooLarge,
     Corrupt,
 
-    /// <summary>Der Speicher des Profils ist voll.</summary>
+    /// <summary>The storage of the profile is full.</summary>
     QuotaExceeded,
 }
 
@@ -52,10 +52,10 @@ public sealed record ImageSaveResult(ImageInfo? Image, ImageError Error)
     public bool Succeeded => Image is not null;
 }
 
-/// <summary>Vertrag des Media-Moduls fuer Profilbilder (Avatar, Banner).</summary>
+/// <summary>Contract of the Media module for profile images (avatar, banner).</summary>
 public interface IProfileImages
 {
-    /// <summary>Prueft, verkleinert, schneidet zu und speichert das Bild. Metadaten (EXIF, GPS) gehen dabei verloren.</summary>
+    /// <summary>Checks, resizes, crops and stores the image. Metadata (EXIF, GPS) is lost in the process.</summary>
     Task<ImageSaveResult> SaveAsync(
         Guid ownerProfileId, ProfileImageKind kind, Stream content, CancellationToken cancellationToken);
 
@@ -67,7 +67,7 @@ public interface IProfileImages
 
 // ---------- Audio ----------
 
-/// <summary>Eine gespeicherte Audiodatei: Adresse, Format, Dauer und Groesse.</summary>
+/// <summary>A stored audio file: address, format, duration and size.</summary>
 public sealed record AudioInfo(Guid Id, string Url, string ContentType, int DurationSeconds, long SizeBytes);
 
 public enum AudioError
@@ -85,7 +85,7 @@ public sealed record AudioSaveResult(AudioInfo? Audio, AudioError Error)
     public bool Succeeded => Audio is not null;
 }
 
-/// <summary>Vertrag des Media-Moduls fuer Audio (MP3, WAV). Tags und Metadaten werden beim Speichern entfernt.</summary>
+/// <summary>Contract of the Media module for audio (MP3, WAV). Tags and metadata are removed on saving.</summary>
 public interface IProfileAudio
 {
     Task<AudioSaveResult> SaveAsync(Guid ownerProfileId, Stream content, CancellationToken cancellationToken);
@@ -96,16 +96,16 @@ public interface IProfileAudio
     Task DeleteAsync(Guid assetId, CancellationToken cancellationToken);
 }
 
-// ---------- Konto-Status ----------
+// ---------- Account status ----------
 
-/// <summary>Vertrag des Identity-Moduls: Ist das Konto aktiv (E-Mail bestaetigt)? Nur dann ist ein Profil oeffentlich.</summary>
+/// <summary>Contract of the Identity module: is the account active (email confirmed)? Only then is a profile public.</summary>
 public interface IAccountStatus
 {
     Task<bool> IsActiveAsync(Guid userId, CancellationToken cancellationToken);
 
-    /// <summary>E-Mail-Adresse des Kontos (fuer Systemmails, z. B. Anfragen an den Kuenstler).</summary>
+    /// <summary>Email address of the account (for system mails, e.g. inquiries to the artist).</summary>
     Task<string?> GetEmailAsync(Guid userId, CancellationToken cancellationToken);
 
-    /// <summary>Gibt aus den uebergebenen Benutzern die aktiven zurueck (eine Abfrage statt einer je Benutzer).</summary>
+    /// <summary>Returns the active ones among the given users (one query instead of one per user).</summary>
     Task<IReadOnlySet<Guid>> FilterActiveAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken);
 }

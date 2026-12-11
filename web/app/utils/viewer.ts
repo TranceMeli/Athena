@@ -1,4 +1,4 @@
-/** Zoom-Logik des Bildbetrachters (rein, damit sie sich testen laesst). */
+/** Zoom logic of the image viewer (pure, so that it can be tested). */
 
 export const MIN_SCALE = 1
 export const MAX_SCALE = 4
@@ -19,7 +19,7 @@ export function zoomOut(scale: number): number {
   return clampScale(Math.round((scale / STEP) * 100) / 100)
 }
 
-/** Neuer Massstab beim Zwei-Finger-Zoom aus dem Abstand der Finger zu Beginn und jetzt. */
+/** New scale for a two-finger zoom from the distance of the fingers at the start and now. */
 export function pinchScale(startScale: number, startDistance: number, distance: number): number {
   if (startDistance <= 0) {
     return clampScale(startScale)
@@ -27,7 +27,7 @@ export function pinchScale(startScale: number, startDistance: number, distance: 
   return clampScale(startScale * (distance / startDistance))
 }
 
-/** Doppelklick: vergroessert auf das Doppelte, ist bereits vergroessert, zurueck auf "einpassen". */
+/** Double click: zooms to double; if already zoomed in, back to "fit". */
 export function toggleScale(scale: number): number {
   return scale > MIN_SCALE ? MIN_SCALE : 2
 }

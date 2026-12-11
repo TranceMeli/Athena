@@ -24,7 +24,7 @@ async function onSubmit() {
   }).then(() => true))
 
   done.value = Boolean(ok)
-  // Ohne Feldfehler ist der Link selbst das Problem (abgelaufen, schon benutzt).
+  // Without field errors the link itself is the problem (expired, already used).
   linkInvalid.value = !ok && form.error.value?.kind === 'problem'
 }
 </script>

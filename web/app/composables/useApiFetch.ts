@@ -2,9 +2,9 @@ import type { AsyncData } from 'nuxt/app'
 import type { FetchError } from 'ofetch'
 
 /**
- * useFetch fuer die ATHENA-API. Im Browser gilt derselbe Origin (relative URL, Cookies inklusive),
- * beim serverseitigen Rendern wird die interne API-Adresse verwendet.
- * Cookies des Besuchers werden ab Phase 1 hier an die API weitergereicht.
+ * useFetch for the ATHENA API. In the browser the same origin applies (relative URL, cookies included),
+ * during server-side rendering the internal API address is used.
+ * From Phase 1 the visitor's cookies are passed on to the API here.
  */
 export function useApiFetch<T>(
   path: string | (() => string),

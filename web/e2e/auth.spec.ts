@@ -15,12 +15,12 @@ test('Register, confirm, sign in, view the account and sign out', async ({ page 
   await expect(page.getByText(`@${user.username}`)).toBeVisible()
   await expect(page.getByText('This device')).toBeVisible()
 
-  // Tokens liegen in HttpOnly-Cookies: JavaScript sieht keine Anmelde-Cookies.
+  // Tokens live in HttpOnly cookies: JavaScript sees no sign-in cookies.
   const visibleCookies = await page.evaluate(() => document.cookie)
   expect(visibleCookies).not.toContain('athena_at')
   expect(visibleCookies).not.toContain('athena_rt')
 
-  // Die Anmeldung übersteht ein Neuladen.
+  // The sign-in survives a reload.
   await page.reload()
   await waitForHydration(page)
   await expect(page.getByRole('heading', { level: 1, name: 'My account' })).toBeVisible()
@@ -28,7 +28,7 @@ test('Register, confirm, sign in, view the account and sign out', async ({ page 
   await page.getByRole('main').getByRole('button', { name: 'Sign out', exact: true }).click()
   await expect(page).toHaveURL(/\/login$/)
 
-  // Danach ist der geschützte Bereich wieder gesperrt.
+  // Afterwards the protected area is locked again.
   await open(page, '/account')
   await expect(page).toHaveURL(/\/login\?redirect=(%2F|\/)account$/)
 })
@@ -38,7 +38,7 @@ test('A wrong password shows a generic error message', async ({ page }) => {
   await register(page, user)
   await confirm(page, user)
 
-  await login(page, user, 'falsches-passwort-xyz')
+  await login(page, user, 'wrong-password-xyz')
 
   await expect(page.getByRole('alert')).toContainText('Sign-in failed')
   await expect(page).toHaveURL(/\/login/)

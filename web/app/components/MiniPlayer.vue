@@ -2,8 +2,8 @@
 import { formatDuration, spokenDuration } from '~/utils/works'
 
 /**
- * Mini-Player: bleibt unten stehen, solange ein Titel geladen ist und man nicht auf dessen Seite ist,
- * damit man weiter stoebern kann. Er erscheint erst nach einer Nutzeraktion (Play).
+ * Mini player: stays at the bottom while a track is loaded and you are not on its page,
+ * so you can keep browsing. It appears only after a user action (Play).
  */
 const player = usePlayer()
 const route = useRoute()

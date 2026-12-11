@@ -14,7 +14,7 @@ public class ImageProcessorTests
         return codec!.EncodedFormat;
     }
 
-    // ---------- Varianten und Zuschnitt ----------
+    // ---------- Variants and cropping ----------
 
     [Fact]
     public void Avatar_becomes_square_webp_variants_without_upscaling()
@@ -36,7 +36,7 @@ public class ImageProcessorTests
         var result = ImageProcessor.Process(TestImages.Png(300, 300, SKColors.Teal), ProfileImageKind.Avatar);
 
         var large = result.Variants!.Single(v => v.Name == "l");
-        Assert.Equal((300, 300), (large.Width, large.Height)); // nicht auf 512 vergroessert
+        Assert.Equal((300, 300), (large.Width, large.Height)); // not enlarged to 512
     }
 
     [Fact]
@@ -64,7 +64,7 @@ public class ImageProcessorTests
     [Fact]
     public void Cropping_keeps_the_center_of_the_image()
     {
-        // Links rot, rechts blau: der Quadrat-Ausschnitt eines Querformats zeigt die Mitte, also beides.
+        // Red on the left, blue on the right: the square crop of a landscape image shows the middle, so both.
         var source = Decode(TestImages.Encode(TestImages.RedBlue(800, 400), SKEncodedImageFormat.Png));
         using (source) { }
 
@@ -138,14 +138,14 @@ public class ImageProcessorTests
         Assert.Equal(ImageError.None, result.Error);
     }
 
-    // ---------- Datenschutz: Metadaten ----------
+    // ---------- Privacy: metadata ----------
 
     [Fact]
     public void Exif_and_other_embedded_metadata_do_not_survive()
     {
         const string marker = "SECRET-GPS-MARKER-48.137,11.575";
         var jpeg = TestImages.WithExif(TestImages.Jpeg(600, 600, SKColors.Green), orientation: 1, marker);
-        Assert.Contains(marker, System.Text.Encoding.ASCII.GetString(jpeg)); // Gegenprobe: der Marker ist im Eingabebild
+        Assert.Contains(marker, System.Text.Encoding.ASCII.GetString(jpeg)); // control: the marker is in the input image
 
         var result = ImageProcessor.Process(jpeg, ProfileImageKind.Avatar);
 
@@ -162,8 +162,8 @@ public class ImageProcessorTests
     [Fact]
     public void Exif_orientation_is_applied_before_cropping()
     {
-        // Querformat, links rot und rechts blau, mit EXIF "90 Grad im Uhrzeigersinn drehen" (Wert 6):
-        // angezeigt ist das Bild ein Hochformat mit Rot oben und Blau unten.
+        // Landscape, red on the left and blue on the right, with EXIF "rotate 90 degrees clockwise" (value 6):
+        // the displayed image is a portrait with red on top and blue at the bottom.
         var jpeg = TestImages.WithExif(
             TestImages.Encode(TestImages.RedBlue(600, 300), SKEncodedImageFormat.Jpeg), orientation: 6, "marker");
 
@@ -194,7 +194,7 @@ public class ImageProcessorTests
         return bitmap;
     }
 
-    // Erwartung je Ausrichtung: Quellecke, die danach oben links / oben rechts / unten links / unten rechts liegt.
+    // Expectation per orientation: source corner that ends up at the top left / top right / bottom left / bottom right.
     [Theory]
     [InlineData(SKEncodedOrigin.TopLeft, 'a', 'b', 'c', 'd')]
     [InlineData(SKEncodedOrigin.TopRight, 'b', 'a', 'd', 'c')]
@@ -207,7 +207,7 @@ public class ImageProcessorTests
     public void ApplyOrigin_maps_the_corners_as_defined_by_exif(
         SKEncodedOrigin origin, char topLeft, char topRight, char bottomLeft, char bottomRight)
     {
-        // a = oben links, b = oben rechts, c = unten links, d = unten rechts der Quelle
+        // a = top left, b = top right, c = bottom left, d = bottom right of the source
         var map = new Dictionary<char, SKColor> { ['a'] = Tl, ['b'] = Tr, ['c'] = Bl, ['d'] = Br };
         using var source = Corners();
 

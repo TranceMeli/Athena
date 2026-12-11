@@ -1,6 +1,6 @@
 /**
- * Favoriten und gefolgte Kuenstler des angemeldeten Nutzers. Die Listen gibt es nur im Browser (sie sind privat),
- * die Seiten bleiben ohne sie vollstaendig und zeigen die Knoepfe erst nach der Hydration.
+ * Favorites and followed artists of the signed-in user. The lists exist only in the browser (they are private),
+ * the pages stay complete without them and show the buttons only after hydration.
  */
 export type FavoriteKind = 'works' | 'collections'
 
@@ -54,7 +54,7 @@ export function useSocial() {
     return (kind === 'works' ? workIds.value : collectionIds.value).includes(id)
   }
 
-  /** Merkt oder entfernt einen Favoriten. Gibt den neuen Zustand zurueck (bei Fehler wirft die Funktion). */
+  /** Saves or removes a favorite. Returns the new state (the function throws on error). */
   async function toggleFavorite(kind: FavoriteKind, id: string): Promise<boolean> {
     const list = kind === 'works' ? workIds : collectionIds
     const adding = !list.value.includes(id)

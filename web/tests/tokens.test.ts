@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-// Tests laufen aus dem Verzeichnis web/.
+// Tests run from the web/ directory.
 const css = readFileSync(resolve(process.cwd(), 'app/assets/styles/tokens.css'), 'utf8')
 
 type Tokens = Record<string, string>
@@ -11,7 +11,7 @@ type Tokens = Record<string, string>
 function parseBlock(selectorPattern: RegExp): Tokens {
   const match = css.match(selectorPattern)
   if (!match?.[1]) {
-    throw new Error(`Block nicht gefunden: ${selectorPattern}`)
+    throw new Error(`Block not found: ${selectorPattern}`)
   }
   const tokens: Tokens = {}
   for (const [, name, value] of match[1].matchAll(/--([\w-]+):\s*([^;]+);/g)) {

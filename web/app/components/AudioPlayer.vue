@@ -3,8 +3,8 @@ import { PLAYBACK_RATES, type PlayerTrack } from '~/utils/player'
 import { formatDuration, spokenDuration } from '~/utils/works'
 
 /**
- * Barrierefreier Audio-Player: alles per Tastatur und Screenreader bedienbar, nichts startet von selbst.
- * Er steuert den globalen Player (usePlayer), damit die Musik beim Navigieren im Mini-Player weiterlaeuft.
+ * Accessible audio player: everything works by keyboard and screen reader, nothing starts by itself.
+ * It controls the global player (usePlayer), so the music keeps playing in the mini player while navigating.
  */
 const props = defineProps<{
   track: PlayerTrack
@@ -39,7 +39,7 @@ async function skip(delta: number) {
 }
 
 function onKeydown(event: KeyboardEvent) {
-  // Leertaste schaltet ab, wenn der Fokus nicht auf einem Bedienelement liegt, das sie selbst braucht.
+  // The space bar toggles unless the focus is on a control that needs it itself.
   const target = event.target as HTMLElement
   if (event.key === ' ' && !['BUTTON', 'SELECT', 'INPUT'].includes(target.tagName)) {
     event.preventDefault()

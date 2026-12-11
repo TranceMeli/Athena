@@ -16,10 +16,10 @@ public static class HealthEndpoints
     {
         var group = app.MapGroup("/api/health").WithTags("Health");
 
-        // Prozess laeuft (ohne Abhaengigkeiten).
+        // Process is running (without dependencies).
         group.MapGet("/live", () => Results.Ok(new LiveResponse("ok")));
 
-        // Bereit fuer Anfragen: prueft die Datenbankverbindung.
+        // Ready for requests: checks the database connection.
         group.MapGet("/ready", async (AthenaDbContext db, CancellationToken cancellationToken) =>
         {
             var databaseReachable = await db.Database.CanConnectAsync(cancellationToken);

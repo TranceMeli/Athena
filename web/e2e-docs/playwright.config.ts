@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// Erzeugt die Screenshots fuer docs/tests.md (npm run docs:screenshots). Braucht laufende API und Nuxt-Dev-Server.
+// Generates the screenshots for docs/tests.md (npm run docs:screenshots). Needs a running API and Nuxt dev server.
 const channel = process.env.E2E_BROWSER_CHANNEL
 
 export default defineConfig({

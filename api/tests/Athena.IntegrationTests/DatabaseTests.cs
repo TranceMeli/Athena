@@ -19,7 +19,7 @@ public class DatabaseTests(ApiFixture fixture) : IClassFixture<ApiFixture>
     }
 
     /// <summary>
-    /// Schlaegt fehl, wenn das Modell geaendert wurde, ohne eine Migration zu erzeugen
+    /// Fails if the model was changed without creating a migration
     /// (dotnet ef migrations add ...).
     /// </summary>
     [DatabaseFact]

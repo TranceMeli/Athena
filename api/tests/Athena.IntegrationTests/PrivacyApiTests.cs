@@ -58,7 +58,7 @@ public class PrivacyApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.DoesNotContain("passwordHash", text, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("tokenHash", text, StringComparison.OrdinalIgnoreCase);
 
-        // Favoriten gehoeren dem Fan, nicht dem Kuenstler.
+        // Favorites belong to the fan, not to the artist.
         var fanExport = await Json(await fan.GetAsync("/api/me/export"));
         Assert.Equal(workId, fanExport.GetProperty("social").GetProperty("favorites")[0].GetProperty("id").GetGuid());
         Assert.Equal(0, export.GetProperty("social").GetProperty("favorites").GetArrayLength());
@@ -91,7 +91,7 @@ public class PrivacyApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.BadRequest, (await leaver.DeleteAsync("/api/me/account")).StatusCode);
         var wrong = await leaver.DeleteAsync("/api/me/account", body: new { password = "wrong-password-123" });
         Assert.Equal(HttpStatusCode.BadRequest, wrong.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await leaver.GetAsync("/api/me")).StatusCode); // noch da
+        Assert.Equal(HttpStatusCode.OK, (await leaver.GetAsync("/api/me")).StatusCode); // still there
 
         var done = await leaver.DeleteAsync("/api/me/account", body: new { password = leaverUser.Password });
         Assert.Equal(HttpStatusCode.NoContent, done.StatusCode);
@@ -101,9 +101,9 @@ public class PrivacyApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.NotFound, (await fixture.NewClient().GetAsync($"/api/profiles/{leaverUser.Username}/works/{slug}")).StatusCode);
         var login = await fixture.NewClient().PostAsync("/api/auth/login", new { email = leaverUser.Email, password = leaverUser.Password });
         Assert.Equal(HttpStatusCode.Unauthorized, login.StatusCode);
-        Assert.True(MediaFiles() < filesBefore); // Dateien sind weg
+        Assert.True(MediaFiles() < filesBefore); // files are gone
 
-        // Der Kommentar auf der fremden Seite bleibt, ohne Namen.
+        // The comment on the other person's page stays, without a name.
         var comments = await Json(await fixture.NewClient().GetAsync($"/api/profiles/{artistUser.Username}/works/{artistSlug}/comments"));
         var item = comments.GetProperty("items")[0];
         Assert.Equal("I was here", item.GetProperty("body").GetString());
@@ -134,14 +134,54 @@ public class PrivacyApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
             Assert.True(result.Drafts >= 1);
         }
 
-        Assert.True(MediaFiles() < filesBefore); // Dateien des alten Werks sind weg
+        Assert.True(MediaFiles() < filesBefore); // files of the old work are gone
         await using (var scope = fixture.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<Athena.Api.Infrastructure.Persistence.AthenaDbContext>();
             Assert.False(db.CreativeWorks.Any(w => w.Id == gone));
             Assert.False(db.CreativeWorks.Any(w => w.Id == abandoned));
-            Assert.True(db.CreativeWorks.Any(w => w.Id == fresh)); // noch in der Frist
+            Assert.True(db.CreativeWorks.Any(w => w.Id == fresh)); // still within the period
             Assert.True(db.CreativeWorks.Any(w => w.Id == kept));
         }
+    }
+
+    [DatabaseFact]
+    public async Task Media_that_belongs_to_nothing_is_removed_after_a_day_but_used_media_stays()
+    {
+        var (artist, _) = await fixture.CreateLoggedInUserAsync();
+        var (workId, _) = await CreateWork(artist, "With files");
+        await Upload(artist, workId);
+        await Upload(artist, workId);
+
+        // An upload without assignment, as after an abort: the work image is removed, the file stays behind.
+        Guid orphan;
+        await using (var scope = fixture.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<Athena.Api.Infrastructure.Persistence.AthenaDbContext>();
+            var image = db.WorkImages.First(i => i.WorkId == workId);
+            orphan = image.AssetId;
+            db.WorkImages.Remove(image);
+            await db.SaveChangesAsync();
+        }
+
+        await using (var scope = fixture.Services.CreateAsyncScope())
+        {
+            var result = await scope.ServiceProvider.GetRequiredService<DeletedWorksPurger>().PurgeAsync(CancellationToken.None);
+            Assert.Equal(0, result.Media); // within the grace period of one day
+        }
+
+        fixture.Time.Advance(TimeSpan.FromDays(2));
+        var filesBefore = MediaFiles();
+        await using (var scope = fixture.Services.CreateAsyncScope())
+        {
+            var result = await scope.ServiceProvider.GetRequiredService<DeletedWorksPurger>().PurgeAsync(CancellationToken.None);
+            Assert.True(result.Media >= 1);
+            var db = scope.ServiceProvider.GetRequiredService<Athena.Api.Infrastructure.Persistence.AthenaDbContext>();
+            Assert.False(db.MediaAssets.Any(a => a.Id == orphan));
+            Assert.Equal(1, db.WorkImages.Count(i => i.WorkId == workId)); // the used image stays
+            Assert.True(db.MediaAssets.Any(a => db.WorkImages.Any(i => i.WorkId == workId && i.AssetId == a.Id)));
+        }
+
+        Assert.True(MediaFiles() < filesBefore);
     }
 }

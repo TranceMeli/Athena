@@ -1,8 +1,8 @@
 namespace Athena.Api.Features.Profiles;
 
 /// <summary>
-/// Oeffentliches Kuenstlerprofil. Beziehungen zu anderen Modulen (Benutzer, Bilder, Disziplinen) werden in
-/// AthenaDbContext konfiguriert, damit sich die Module nicht gegenseitig referenzieren.
+/// Public artist profile. Relationships to other modules (user, images, disciplines) are configured in
+/// AthenaDbContext, so that the modules do not reference each other.
 /// </summary>
 public sealed class ArtistProfile
 {
@@ -10,12 +10,12 @@ public sealed class ArtistProfile
 
     public Guid UserId { get; set; }
 
-    /// <summary>Kleinbuchstaben, Ziffern, Unterstrich und Bindestrich (Teil der Profil-Adresse).</summary>
+    /// <summary>Lowercase letters, digits, underscore and hyphen (part of the profile address).</summary>
     public string Username { get; set; } = "";
 
     public string DisplayName { get; set; } = "";
 
-    /// <summary>Reiner Text (kein HTML, kein Markdown), Zeilenumbrueche erlaubt.</summary>
+    /// <summary>Plain text (no HTML, no Markdown), line breaks allowed.</summary>
     public string? Bio { get; set; }
 
     public Guid? AvatarAssetId { get; set; }
@@ -29,7 +29,7 @@ public sealed class ArtistProfile
     public DateTimeOffset UpdatedAt { get; set; }
 }
 
-/// <summary>Externer Link am Profil (Website, Instagram, Bandcamp, ...). Werke bekommen spaeter ebenfalls Links.</summary>
+/// <summary>External link on the profile (website, Instagram, Bandcamp, ...). Works will get links as well later.</summary>
 public sealed class ExternalLink
 {
     public Guid Id { get; set; }

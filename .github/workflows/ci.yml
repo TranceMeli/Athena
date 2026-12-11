@@ -28,7 +28,7 @@ jobs:
           --health-timeout 3s
           --health-retries 10
     env:
-      # Integrationstests legen pro Lauf eigene Datenbanken an (Benutzer braucht CREATEDB, hier Superuser).
+      # Integration tests create their own databases per run (the user needs CREATEDB, a superuser here).
       TEST_DB_CONNECTION: Host=localhost;Port=5432;Database=postgres;Username=athena;Password=ci-only-password
       CI: "true"
     defaults:
@@ -64,7 +64,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - name: npm audit (nur Warnung)
+      - name: npm audit (warning only)
         run: npm audit --omit=dev
         continue-on-error: true
 
@@ -100,23 +100,23 @@ jobs:
           node-version-file: web/.nvmrc
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - name: Abhaengigkeiten und Browser
+      - name: Dependencies and browser
         working-directory: web
         run: |
           npm ci
           npx playwright install --with-deps chromium
-      - name: API und Web starten
+      - name: Start API and web
         run: |
           dotnet run --project api/src/Athena.Api --no-launch-profile --urls http://localhost:8081 > api.log 2>&1 &
-          # Dev-Server: leitet /api an die API weiter (in Produktion macht das der Proxy) und die API
-          # schreibt Mails als Dateien (Development), aus denen die Tests Links lesen.
+          # Dev server: forwards /api to the API (in production the proxy does that) and the API
+          # writes mails as files (Development), from which the tests read links.
           (cd web && npx nuxt dev --port 3000 > ../web.log 2>&1 &)
           for i in $(seq 1 60); do
             curl -sf http://localhost:8081/api/health/ready && curl -sf http://localhost:3000/ > /dev/null && exit 0
             sleep 2
           done
-          echo "Dienste nicht rechtzeitig bereit"; cat api.log web.log; exit 1
-      - name: E2E-Tests
+          echo "Services were not ready in time"; cat api.log web.log; exit 1
+      - name: E2E tests
         working-directory: web
         run: npm run test:e2e
       - uses: actions/upload-artifact@v4

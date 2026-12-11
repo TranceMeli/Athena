@@ -86,7 +86,7 @@ public class WorkValidationTests
     [Theory]
     [InlineData(999, false)]
     [InlineData(1000, true)]
-    [InlineData(2027, true)] // naechstes Jahr (Entwurf fuer eine geplante Veroeffentlichung)
+    [InlineData(2027, true)] // next year (draft for a scheduled publication)
     [InlineData(2028, false)]
     public void Year_has_sensible_bounds(int year, bool valid)
     {
@@ -109,7 +109,7 @@ public class WorkValidationTests
 
     [Theory]
     [InlineData("")]
-    [InlineData("Photography")] // Slugs sind klein geschrieben
+    [InlineData("Photography")] // slugs are lowercase
     [InlineData("a b")]
     public void Discipline_must_look_like_a_slug(string discipline)
     {
@@ -176,7 +176,7 @@ public class WorkImageProcessingTests
         Assert.Equal((1920, 960), (l["l"].Width, l["l"].Height));
 
         var p = portrait.Variants!.ToDictionary(v => v.Name);
-        Assert.Equal((240, 480), (p["s"].Width, p["s"].Height)); // laengere Seite begrenzt
+        Assert.Equal((240, 480), (p["s"].Width, p["s"].Height)); // longer side limited
         Assert.Equal((960, 1920), (p["l"].Width, p["l"].Height));
     }
 

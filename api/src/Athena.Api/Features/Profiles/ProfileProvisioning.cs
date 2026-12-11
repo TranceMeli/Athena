@@ -58,7 +58,7 @@ public sealed class ProfileProvisioning(AthenaDbContext db, TimeProvider timePro
             ConstraintName: ArtistProfileConfiguration.UsernameIndexName,
         })
         {
-            // Zwei Registrierungen mit demselben Namen gleichzeitig: der Unique-Index entscheidet.
+            // Two registrations with the same name at the same time: the unique index decides.
             return ProvisionOutcome.UsernameTaken;
         }
     }

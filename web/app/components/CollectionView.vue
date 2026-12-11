@@ -3,10 +3,10 @@ import { profilePath } from '~/utils/profile'
 import { sharedCollectionWorkPath, type CollectionData } from '~/utils/collections'
 import { workPath } from '~/utils/works'
 
-/** Oeffentliche Seite einer Sammlung oder Serie, auch ueber einen Freundes-Link (dann ohne Favoriten und mit Links ueber den Link). */
+/** Public page of a collection or series, also through a friend link (then without favorites and with links through the link). */
 const props = defineProps<{
   collection: CollectionData
-  /** Token des Freundes-Links, wenn die Sammlung darueber geoeffnet wurde. */
+  /** Token of the friend link if the collection was opened through it. */
   token?: string
 }>()
 

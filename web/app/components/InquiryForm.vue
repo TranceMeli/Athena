@@ -2,13 +2,13 @@
 import { inquiryKinds } from '~/utils/conversations'
 
 /**
- * Anfrage an einen Kuenstler (Kauf, Auftrag, Zusammenarbeit). Die Antwort geht per E-Mail an die angegebene Adresse,
- * die Adresse sieht nur der Kuenstler. Das versteckte Feld "website" ist ein Spam-Fallstrick fuer Bots.
+ * Inquiry to an artist (purchase, commission, collaboration). The answer goes by email to the given address,
+ * only the artist sees the address. The hidden field "website" is a spam trap for bots.
  */
 const props = defineProps<{
   username: string
   displayName: string
-  /** Slug des Werks, auf das sich die Anfrage bezieht. */
+  /** Slug of the work the inquiry refers to. */
   workSlug?: string
   workTitle?: string
 }>()
@@ -155,7 +155,7 @@ async function send() {
         </template>
       </FormField>
 
-      <!-- Spam-Fallstrick: fuer Menschen unsichtbar und nicht erreichbar -->
+      <!-- Spam trap: invisible and unreachable for humans -->
       <div
         class="inquiry__trap"
         aria-hidden="true"

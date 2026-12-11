@@ -12,7 +12,7 @@ public static class DisciplinesFeature
 
     public static IEndpointRouteBuilder MapDisciplineEndpoints(this IEndpointRouteBuilder app)
     {
-        // Oeffentlich: das Frontend baut daraus Auswahl und Filter. Aendert sich selten, daher kurz cachebar.
+        // Public: the frontend builds the selection and filters from it. Changes rarely, hence briefly cacheable.
         app.MapGet("/api/disciplines", async (IDisciplineCatalog catalog, HttpContext context, CancellationToken cancellationToken) =>
         {
             context.Response.Headers.CacheControl = "public, max-age=300";

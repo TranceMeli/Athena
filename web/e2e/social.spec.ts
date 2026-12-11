@@ -6,7 +6,7 @@ import { open } from './helpers'
 interface Created { work: { id: string, slug: string } }
 interface CreatedCollection { collection: { id: string, slug: string } }
 
-/** Ein zweiter Nutzer in einem eigenen Browser-Kontext. */
+/** A second user in a browser context of their own. */
 async function secondUser(browser: Browser) {
   const page = await (await browser.newContext()).newPage()
   const user = await signedInUser(page)
@@ -31,7 +31,7 @@ test('A work can be favorited and shows up on the favorites page', async ({ page
   await favorite.click()
   await expect(favorite).toHaveAttribute('aria-pressed', 'true')
 
-  // Neu laden: der Zustand kommt vom Server.
+  // Reload: the state comes from the server.
   await fan.page.reload()
   await expect(fan.page.getByRole('button', { name: 'Favorite Lovely piece' })).toHaveAttribute('aria-pressed', 'true')
 
@@ -39,7 +39,7 @@ test('A work can be favorited and shows up on the favorites page', async ({ page
   await expect(fan.page.getByRole('heading', { level: 1, name: 'Favorites' })).toBeVisible()
   await expect(fan.page.getByRole('region', { name: 'Favorite works' }).getByRole('link', { name: /Lovely piece/ })).toBeVisible()
 
-  // Der Kuenstler sieht davon nichts.
+  // The artist sees none of it.
   await open(page, '/favorites')
   await expect(page.getByText('No favorite works yet.')).toBeVisible()
 
@@ -96,12 +96,12 @@ test('An artist can be followed, new work shows up and following can be undone',
   await expect(fan.page.getByRole('region', { name: 'Artists you follow', exact: true }).getByRole('link', { name: /E2E/ })).toBeVisible()
   await expect(fan.page.getByRole('region', { name: 'New from artists you follow' }).getByRole('link', { name: /Fresh work/ })).toBeVisible()
 
-  // Auf der Seite wieder entfolgen.
+  // Unfollow again on the page.
   await fan.page.getByRole('region', { name: 'Artists you follow', exact: true }).getByRole('button', { name: /^Following/ }).click()
   await open(fan.page, '/favorites')
   await expect(fan.page.getByText('You do not follow anyone yet.')).toBeVisible()
 
-  // Das eigene Profil hat keinen Folgen-Knopf.
+  // Your own profile has no follow button.
   await open(page, `/@${artist.username}`)
   await expect(page.getByRole('link', { name: 'Edit profile' })).toBeVisible()
   await expect(page.getByRole('button', { name: /^Follow/ })).toHaveCount(0)

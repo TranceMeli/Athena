@@ -1,8 +1,8 @@
 namespace Athena.Api.Common.Contracts;
 
 /// <summary>
-/// Stabile, maschinenlesbare Fehlercodes in ProblemDetails (Feld "code"). Clients verlassen sich auf diese Codes,
-/// nie auf den (menschenlesbaren) Titel. Der Titel ist Englisch und darf sich aendern.
+/// Stable, machine-readable error codes in ProblemDetails (field "code"). Clients rely on these codes,
+/// never on the (human-readable) title. The title is English and may change.
 /// </summary>
 public static class ProblemCodes
 {
@@ -35,14 +35,14 @@ public static class ProblemCodes
     public const string MfaRequired = "mfa_required";
     public const string InvalidMfaCode = "invalid_mfa_code";
 
-    /// <summary>ProblemDetails mit Titel, Status und Code.</summary>
+    /// <summary>ProblemDetails with title, status and code.</summary>
     public static IResult Problem(string title, int statusCode, string code) =>
         Results.Problem(
             title: title,
             statusCode: statusCode,
             extensions: new Dictionary<string, object?> { ["code"] = code });
 
-    /// <summary>422-Antwort fuer abgelehnte Bilder: Fehler am Feld "file" plus stabiler Code.</summary>
+    /// <summary>422 response for rejected images: error on the field "file" plus a stable code.</summary>
     public static IResult ImageProblem(ImageError error, string? message = null)
     {
         var (code, text) = error switch
@@ -60,7 +60,7 @@ public static class ProblemCodes
             extensions: new Dictionary<string, object?> { ["code"] = code });
     }
 
-    /// <summary>Fehler am Feld "file" fuer abgelehnte Audiodateien.</summary>
+    /// <summary>Error on the field "file" for rejected audio files.</summary>
     public static IResult AudioProblem(AudioError error)
     {
         var (code, text) = error switch

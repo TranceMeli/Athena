@@ -1,65 +1,65 @@
-# Upload-Assistent
+# Upload wizard
 
-Neue Werke entstehen im Studio unter `/studio/works/new` in vier Schritten. Der Assistent legt sofort einen Entwurf „Untitled work“ an; der Schritt steht in der Adresse (`?work=<id>&step=<n>`), so überlebt er ein Neuladen. Jeder Schritt speichert für sich.
+New works are created in the studio under `/studio/works/new` in four steps. The wizard immediately creates a draft "Untitled work"; the step is part of the address (`?work=<id>&step=<n>`), so it survives a reload. Each step saves on its own.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Files : Neues Werk
-    Files : 1. Dateien
+    [*] --> Files : New work
+    Files : 1. Files
     Details : 2. Details
-    Visibility : 3. Sichtbarkeit
-    Review : 4. Prüfen
-    Done : Fertig
+    Visibility : 3. Visibility
+    Review : 4. Review
+    Done : Done
 
-    Files --> Details : Weiter (Entwurf und Dateien gespeichert)
-    Details --> Files : Zurück
-    Details --> Visibility : Weiter (Titel, Disziplin, Jahr gespeichert)
-    Visibility --> Details : Zurück
-    Visibility --> Review : Weiter (Sichtbarkeit und Datum gespeichert)
-    Review --> Visibility : Zurück
-    Review --> Done : Veröffentlichen oder Speichern
+    Files --> Details : Next (draft and files saved)
+    Details --> Files : Back
+    Details --> Visibility : Next (title, discipline, year saved)
+    Visibility --> Details : Back
+    Visibility --> Review : Next (visibility and date saved)
+    Review --> Visibility : Back
+    Review --> Done : Publish or save
     Done --> [*]
 
     note right of Files
-        Bild: bis zu 10 Dateien, WebP-Größen,
-        EXIF entfernt, Alt-Text je Bild.
-        Audio: eine Datei MP3 oder WAV,
-        Tags entfernt, Cover optional.
-        Die Art ist danach nicht mehr änderbar.
+        Image: up to 10 files, WebP sizes,
+        EXIF removed, alt text per image.
+        Audio: one MP3 or WAV file,
+        tags removed, cover optional.
+        The kind cannot be changed afterwards.
     end note
     note right of Review
-        Checkliste: Titel, Alt-Text,
-        Audiodatei bei Audio.
-        Fehlendes sperrt nur Öffentlich.
+        Checklist: title, alt text,
+        audio file for audio.
+        Missing items only block Public.
     end note
 ```
 
-Was im Hintergrund passiert:
+What happens in the background:
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor K as Künstler
+    actor K as Artist
     participant W as Studio (SPA)
     participant A as API
-    participant M as Media-Modul
+    participant M as Media module
     participant D as PostgreSQL
 
-    K->>W: Neues Werk, Art wählen (Bild oder Audio)
+    K->>W: New work, choose the kind (image or audio)
     W->>A: POST /api/me/works (title Untitled work, visibility draft)
-    A->>D: Entwurf speichern (Slug folgt dem Titel)
-    A-->>W: 201 mit Werk-Id
-    K->>W: Dateien auswählen
-    W->>A: Datei hochladen
-    A->>M: Prüfen, umwandeln, Metadaten entfernen
-    M-->>A: MediaAsset mit Varianten
-    A->>D: Werk-Bild oder Audiodatei verknüpfen
-    K->>W: Details und Sichtbarkeit eintragen
+    A->>D: Save the draft (the slug follows the title)
+    A-->>W: 201 with the work id
+    K->>W: Choose files
+    W->>A: Upload a file
+    A->>M: Check, convert, strip metadata
+    M-->>A: MediaAsset with variants
+    A->>D: Link the work image or audio file
+    K->>W: Enter details and visibility
     W->>A: PUT /api/me/works/id
-    A->>D: Titel ändert den Slug nur, solange has_been_public falsch ist
-    K->>W: Veröffentlichen
+    A->>D: The title changes the slug only while has_been_public is false
+    K->>W: Publish
     W->>A: PUT /api/me/works/id (visibility public)
-    A->>A: Audio ohne Datei wird abgelehnt
-    A->>D: has_been_public setzen, Slug einfrieren
-    A-->>W: 200, Link zur öffentlichen Seite
+    A->>A: Audio without a file is rejected
+    A->>D: Set has_been_public, freeze the slug
+    A-->>W: 200, link to the public page
 ```

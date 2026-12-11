@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { parseApiError } from '~/utils/api'
 
-/** Einem Kuenstler folgen. Privat: der Kuenstler sieht nicht, wer ihm folgt. Fuer das eigene Profil gibt es keinen Knopf. */
+/** Follow an artist. Private: the artist does not see who follows them. There is no button for your own profile. */
 const props = defineProps<{
   username: string
   displayName: string

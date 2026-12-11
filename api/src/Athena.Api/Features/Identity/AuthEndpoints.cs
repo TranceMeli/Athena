@@ -36,9 +36,9 @@ public static class AuthEndpoints
     }
 
     /// <summary>
-    /// Registrierung. Antwortet bei bereits bekannter E-Mail-Adresse genauso wie bei neuer (202),
-    /// damit sich nicht ermitteln laesst, wer ein Konto hat. Der Benutzername ist oeffentlich und
-    /// darf daher als "vergeben" gemeldet werden (409).
+    /// Registration. Answers a known email address the same as a new one (202),
+    /// so that it cannot be determined who has an account. The username is public and
+    /// may therefore be reported as "taken" (409).
     /// </summary>
     private static async Task<IResult> Register(
         RegisterRequest request,
@@ -92,7 +92,7 @@ public static class AuthEndpoints
 
             if (created.Errors.Any(e => e.Code is "DuplicateEmail" or "DuplicateUserName"))
             {
-                // Gleichzeitige Registrierung derselben Adresse: wie "bereits vorhanden" behandeln.
+                // Simultaneous registration of the same address: treat like "already exists".
                 await TrySendAsync(mail, AuthEmails.AlreadyRegistered(email), logger, cancellationToken);
                 return Results.Accepted();
             }
@@ -155,7 +155,7 @@ public static class AuthEndpoints
         return result.Succeeded ? Results.NoContent() : InvalidLink();
     }
 
-    /// <summary>Sendet den Bestaetigungslink erneut. Antwortet immer mit 202 (keine Kontoabfrage).</summary>
+    /// <summary>Sends the confirmation link again. Always answers 202 (no account lookup).</summary>
     private static async Task<IResult> ResendConfirmation(
         ResendConfirmationRequest request,
         UserManager<AppUser> users,
@@ -200,7 +200,7 @@ public static class AuthEndpoints
         await TrySendAsync(mail, AuthEmails.ConfirmEmail(user.Email!, displayName, link), logger, cancellationToken);
     }
 
-    /// <summary>Ein Fehler beim Mailversand darf die Registrierung nicht scheitern lassen (erneut senden ist moeglich).</summary>
+    /// <summary>A failure while sending the mail must not make the registration fail (sending again is possible).</summary>
     internal static async Task TrySendAsync(
         IEmailSender mail, EmailMessage message, ILogger logger, CancellationToken cancellationToken)
     {

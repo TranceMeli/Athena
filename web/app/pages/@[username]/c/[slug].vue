@@ -11,7 +11,7 @@ const config = useRuntimeConfig()
 const username = computed(() => String(route.params.username ?? ''))
 const slug = computed(() => String(route.params.slug ?? ''))
 
-// Oeffentliche Seite: serverseitig gerendert. Entwuerfe und private Sammlungen liefern 404.
+// Public page: rendered on the server. Drafts and private collections return 404.
 const { data, error } = await useApiFetch<CollectionData>(
   () => `/api/profiles/${encodeURIComponent(username.value)}/collections/${encodeURIComponent(slug.value)}`
 )

@@ -1,54 +1,54 @@
-# Anmeldung, Sitzung und Token-Erneuerung
+# Sign-in, session and token renewal
 
-Stand Phase 1. Zwei HttpOnly-Cookies: `athena_at` (JWT, 15 Minuten) und `athena_rt` (undurchsichtiges Refresh-Token, nur als Hash in der Datenbank). Jede Sitzung ist eine Token-Familie (`family_id`) und läuft höchstens 90 Tage ab `session_started_at`.
+Status Phase 1. Two HttpOnly cookies: `athena_at` (JWT, 15 minutes) and `athena_rt` (opaque refresh token, stored only as a hash in the database). Each session is a token family (`family_id`) and lasts at most 90 days from `session_started_at`. With two-step verification switched on, the sign-in also needs a code, see [11-mfa-and-audit.md](11-mfa-and-audit.md).
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as Nutzer
+    actor U as User
     participant W as Browser (Nuxt)
     participant A as API
     participant D as PostgreSQL
 
-    U->>W: E-Mail und Passwort eingeben
-    W->>A: POST /api/auth/login (Origin und X-XSRF-TOKEN)
-    A->>A: Ratenbegrenzung, Origin-Liste, Passwort prüfen
-    A->>D: Neue Familie, Refresh-Token als Hash speichern
-    A-->>W: Set-Cookie athena_at (15 min) und athena_rt (HttpOnly, SameSite)
-    Note over W,A: Der Browser sendet die Cookies bei jeder Anfrage mit.
+    U->>W: Enter email and password
+    W->>A: POST /api/auth/login (Origin and X-XSRF-TOKEN)
+    A->>A: Rate limit, origin list, check the password
+    A->>D: New family, store the refresh token as a hash
+    A-->>W: Set-Cookie athena_at (15 min) and athena_rt (HttpOnly, SameSite)
+    Note over W,A: The browser sends the cookies with every request.
 
     W->>A: GET /api/me (athena_at)
-    A->>D: Ist die Sitzung noch aktiv? (nicht widerrufen)
-    A-->>W: 200 mit Nutzerdaten
+    A->>D: Is the session still active? (not revoked)
+    A-->>W: 200 with user data
 
-    Note over W,A: Das JWT ist abgelaufen.
+    Note over W,A: The JWT has expired.
     W->>A: GET /api/me/works
     A-->>W: 401
     W->>A: POST /api/auth/refresh (athena_rt)
-    A->>D: Token per Hash suchen
-    alt Token gültig und noch nicht benutzt
-        A->>D: Als benutzt markieren, Nachfolger in derselben Familie anlegen
-        A-->>W: Neue Cookies athena_at und athena_rt
-        W->>A: Ursprüngliche Anfrage wiederholen
+    A->>D: Look up the token by hash
+    alt Token valid and not used yet
+        A->>D: Mark as used, create a successor in the same family
+        A-->>W: New cookies athena_at and athena_rt
+        W->>A: Repeat the original request
         A-->>W: 200
-    else Token wurde kürzlich benutzt (Gnadenfrist 10 s)
-        A-->>W: Neue Cookies ohne Widerruf, z. B. bei zwei Tabs gleichzeitig
-    else Token wurde später erneut vorgelegt (Wiederverwendung)
-        A->>D: Ganze Familie widerrufen
-        A-->>W: 401, Cookies löschen, neu anmelden
-    else Sitzung älter als 90 Tage oder widerrufen
-        A-->>W: 401, neu anmelden
+    else Token was used recently (grace period 10 s)
+        A-->>W: New cookies without revocation, e.g. with two tabs at once
+    else Token was presented again later (reuse)
+        A->>D: Revoke the whole family
+        A-->>W: 401, delete cookies, sign in again
+    else Session older than 90 days or revoked
+        A-->>W: 401, sign in again
     end
 
-    U->>W: Abmelden oder Sitzung in der Kontoübersicht beenden
+    U->>W: Sign out or end a session in the account overview
     W->>A: POST /api/auth/logout
-    A->>D: Familie widerrufen
-    A-->>W: Cookies löschen
+    A->>D: Revoke the family
+    A-->>W: Delete cookies
 ```
 
-Schutzmaßnahmen im Überblick:
+Protective measures at a glance:
 
-- Schreibende Anfragen brauchen den Header `X-XSRF-TOKEN` und einen erlaubten `Origin`.
-- Die Sitzung wird bei jeder Anfrage gegen die Datenbank geprüft. Ein beendete Sitzung wirkt deshalb sofort, nicht erst nach Ablauf des JWT.
-- Passwort ändern, E-Mail ändern und Rollenwechsel erneuern den Security Stamp und beenden die übrigen Sitzungen.
-- Anmeldung, Registrierung, Passwort-Reset und Refresh sind ratenbegrenzt.
+- Writing requests need the header `X-XSRF-TOKEN` and an allowed `Origin`.
+- The session is checked against the database on every request. An ended session therefore takes effect immediately, not only after the JWT expires.
+- Changing the password, changing the email and changing a role renew the security stamp and end the other sessions.
+- Sign-in, registration, password reset and refresh are rate limited.

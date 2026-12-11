@@ -12,7 +12,7 @@ namespace Athena.IntegrationTests;
 
 public partial class RegistrationTests(ApiFixture fixture) : IClassFixture<ApiFixture>
 {
-    private const string GoodPassword = "ein-langes-passwort-123";
+    private const string GoodPassword = "a-long-password-123";
 
     private static string Unique() => Guid.NewGuid().ToString("N")[..10];
 
@@ -71,7 +71,7 @@ public partial class RegistrationTests(ApiFixture fixture) : IClassFixture<ApiFi
             var user = await users.FindByEmailAsync($"user-{s}@example.com");
             Assert.NotNull(user);
             Assert.False(user.EmailConfirmed);
-            Assert.NotEqual(GoodPassword, user.PasswordHash); // nur der Hash wird gespeichert
+            Assert.NotEqual(GoodPassword, user.PasswordHash); // only the hash is stored
             Assert.True(user.TermsAcceptedAt > DateTimeOffset.UtcNow.AddMinutes(-5));
 
             var profile = await db.ArtistProfiles.SingleAsync(p => p.UserId == user.Id);
@@ -161,7 +161,7 @@ public partial class RegistrationTests(ApiFixture fixture) : IClassFixture<ApiFi
     public async Task Register_requires_accepted_terms_and_valid_email()
     {
         var noTerms = await Register(Request(Unique(), acceptTerms: false));
-        var badEmail = await Register(Request(Unique(), email: "keine-mail"));
+        var badEmail = await Register(Request(Unique(), email: "no-email"));
 
         Assert.Equal(HttpStatusCode.BadRequest, noTerms.StatusCode);
         Assert.Contains("acceptTerms", (await ErrorsOf(noTerms)).Keys);
@@ -248,7 +248,7 @@ public partial class RegistrationTests(ApiFixture fixture) : IClassFixture<ApiFi
 
 internal static class EmailTestExtensions
 {
-    /// <summary>Die (letzte) Bestätigungsmail für user-{suffix}@example.com.</summary>
+    /// <summary>The (latest) confirmation mail for user-{suffix}@example.com.</summary>
     public static Athena.Api.Common.Email.EmailMessage Single(this CapturingEmailSender sender, string suffix) =>
         sender.Messages.Last(m => m.To == $"user-{suffix}@example.com" && m.Subject.Contains("confirm your email"));
 }

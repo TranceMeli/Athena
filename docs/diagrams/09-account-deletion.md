@@ -1,41 +1,44 @@
-# Konto löschen und Aufräumen
+# Deleting an account and cleanup
 
-Das Konto löscht der Nutzer selbst unter `/account`. Dateien gehen zuerst, dann das Konto; alles andere verschwindet über Fremdschlüssel (Kaskade). Kommentare auf fremden Seiten bleiben ohne Namen stehen (`author_user_id` wird leer).
+Users delete their account themselves under `/account`. Files go first, then the account; everything else disappears through foreign keys (cascade). Comments on other people's pages stay without a name (`author_user_id` becomes empty).
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as Nutzer
-    participant W as Konto-Seite
+    actor U as User
+    participant W as Account page
     participant A as API (Identity)
-    participant M as Media-Modul
+    participant M as Media module
     participant D as PostgreSQL
 
-    U->>W: Passwort eingeben, Bestätigung ankreuzen
-    W->>A: DELETE /api/me/account (Passwort)
-    A->>A: Passwort prüfen (falsch: 400, nichts passiert)
-    A->>M: Alle Medien des Profils löschen (IMediaCleanup)
-    M->>D: Einträge entfernen
-    M->>M: Dateien von der Platte löschen
-    A->>D: Konto löschen
-    Note over D: Kaskade: Profil, Werke, Sammlungen, Links,<br/>Favoriten, Folgen, Sitzungen, eigene Anfragen.<br/>Kommentare auf fremden Seiten: Autor wird leer.
-    A-->>W: 204, Cookies löschen
-    A-)U: Mail: Konto gelöscht
-    W-->>U: Seite "Your account was deleted"
+    U->>W: Enter password, tick the confirmation
+    W->>A: DELETE /api/me/account (password)
+    A->>A: Check the password (wrong: 400, nothing happens)
+    A->>M: Delete all media of the profile (IMediaCleanup)
+    M->>D: Remove entries
+    M->>M: Delete files from disk
+    A->>D: Delete the account
+    Note over D: Cascade: profile, works, collections, links,<br/>favorites, follows, sessions, own inquiries.<br/>Comments on other people's pages: the author becomes empty.
+    A-->>W: 204, delete cookies
+    A-)U: Mail: account deleted
+    W-->>U: Page "Your account was deleted"
 ```
 
-Das nächtliche Aufräumen (`DeletedWorksPurger`, täglich und kurz nach dem Start) entfernt zusätzlich:
+The nightly cleanup (`DeletedWorksPurger`, daily and shortly after startup) also removes:
 
 ```mermaid
 flowchart LR
-    Job["Aufräumjob (täglich)"]
-    W1["Werke und Sammlungen mit deleted_at älter als 30 Tage"]
-    W2["Leere Entwürfe 'Untitled work' ohne Inhalt, älter als 30 Tage"]
-    F["Mediendateien dieser Werke"]
+    Job["Cleanup job (daily)"]
+    W1["Works and collections with deleted_at older than 30 days"]
+    W2["Empty drafts 'Untitled work' without content, older than 30 days"]
+    F["Media files of these works"]
+    W3["Media that belongs to nothing (no avatar, banner, work image, audio), older than 1 day"]
 
     Job --> W1
     Job --> W2
+    Job --> W3
+    W3 --> F
     W1 --> F
 ```
 
-Die Fristen stehen in `Athena:Retention` (`DeletedDays`, `AbandonedDraftDays`).
+The periods are set in `Athena:Retention` (`DeletedDays`, `AbandonedDraftDays`).

@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Athena.IntegrationTests;
 
-/// <summary>Berechnet TOTP-Codes (RFC 6238: SHA-1, 30 Sekunden, 6 Stellen) wie eine Authenticator-App.</summary>
+/// <summary>Computes TOTP codes (RFC 6238: SHA-1, 30 seconds, 6 digits) like an authenticator app.</summary>
 internal static class Totp
 {
     public static string Code(string base32Key, int stepOffset = 0)
@@ -42,7 +42,7 @@ internal static class Totp
         return [.. result];
     }
 
-    /// <summary>Schaltet die Zwei-Faktor-Anmeldung fuer den angemeldeten Client ein und gibt Schluessel und Wiederherstellungscodes zurueck.</summary>
+    /// <summary>Switches two-step verification on for the signed-in client and returns key and recovery codes.</summary>
     public static async Task<(string Key, string[] RecoveryCodes)> EnableAsync(TestClient client)
     {
         var setup = JsonDocument.Parse(await (await client.PostAsync("/api/me/mfa/setup")).Content.ReadAsStringAsync()).RootElement;

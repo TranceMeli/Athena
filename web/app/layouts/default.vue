@@ -1,8 +1,8 @@
 <script setup lang="ts">
-// Mit Mini-Player unten braucht die Seite Luft, damit er nichts verdeckt.
+// With the mini player at the bottom the page needs room so that it covers nothing.
 const player = usePlayer()
 const route = useRoute()
-// Galerie-Seiten (Meta wide) nutzen die volle Breite grosser Bildschirme, Formulare und Text bleiben schmal.
+// Gallery pages (meta wide) use the full width of large screens, forms and text stay narrow.
 const wide = computed(() => route.meta.wide === true)
 const miniVisible = computed(() => Boolean(player.track.value) && route.path !== player.track.value?.path)
 </script>

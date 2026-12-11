@@ -2,14 +2,14 @@ using System.Text.RegularExpressions;
 
 namespace Athena.Api.Features.Profiles;
 
-/// <summary>Regeln fuer Benutzernamen und Kuenstlernamen.</summary>
+/// <summary>Rules for usernames and artist names.</summary>
 public static partial class UsernamePolicy
 {
     public const int MinLength = 3;
     public const int MaxLength = 30;
     public const int DisplayNameMaxLength = 60;
 
-    /// <summary>Namen, die als Routen oder fuer die Plattform reserviert sind.</summary>
+    /// <summary>Names reserved as routes or for the platform (including the former German route names).</summary>
     private static readonly HashSet<string> Reserved = new(StringComparer.Ordinal)
     {
         "admin", "administrator", "api", "studio", "konto", "account", "login", "logout", "register",
@@ -74,7 +74,7 @@ public static partial class UsernamePolicy
         return [];
     }
 
-    // Nur ASCII: a-z, 0-9, "_" und "-"
+    // ASCII only: a-z, 0-9, "_" and "-"
     [GeneratedRegex("^[a-z0-9_-]+$")]
     private static partial Regex AllowedPattern();
 }

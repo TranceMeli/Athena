@@ -8,7 +8,7 @@ html {
   text-size-adjust: 100%;
 }
 
-// Anzeige-Einstellungen (Seite /preferences). Die Schriftgroessen sind rem-basiert und skalieren mit.
+// Display preferences (page /preferences). Font sizes are rem-based and scale with it.
 html[data-text-size='large'] {
   font-size: 112.5%;
 }
@@ -17,7 +17,7 @@ html[data-text-size='xlarge'] {
   font-size: 125%;
 }
 
-// Staerkere Linien und kraeftigerer Nebentext.
+// Stronger lines and more vivid secondary text.
 html[data-contrast='high'] {
   --line: var(--line2);
   --accent-line: var(--accent-text);
@@ -25,7 +25,7 @@ html[data-contrast='high'] {
   --muted2: var(--text2);
 }
 
-// Bewegung: auf Wunsch der Nutzer oder des Geraets keine Uebergaenge und Animationen.
+// Motion: no transitions and animations at the wish of the user or the device.
 html[data-motion='reduce'] *,
 html[data-motion='reduce'] *::before,
 html[data-motion='reduce'] *::after {
@@ -156,7 +156,7 @@ a {
   }
 }
 
-// ---------- Formulare und Schaltflaechen ----------
+// ---------- Forms and buttons ----------
 
 .btn {
   display: inline-flex;

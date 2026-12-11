@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athena.Api.Features.Social;
 
-/// <summary>Datenexport: eigene Favoriten und gefolgte Kuenstler.</summary>
+/// <summary>Data export: own favorites and followed artists.</summary>
 public sealed class SocialDataSource(AthenaDbContext db, IProfileLookup profiles) : IUserDataSource
 {
     public string Section => "social";

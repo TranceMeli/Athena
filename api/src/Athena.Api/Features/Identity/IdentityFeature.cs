@@ -19,7 +19,7 @@ public static class IdentityFeature
             {
                 options.User.RequireUniqueEmail = true;
 
-                // Laenge statt Zeichenklassen (NIST): mindestens 12 Zeichen.
+                // Length instead of character classes (NIST): at least 12 characters.
                 options.Password.RequiredLength = 12;
                 options.Password.RequireDigit = false;
                 options.Password.RequireLowercase = false;
@@ -37,7 +37,7 @@ public static class IdentityFeature
             .AddEntityFrameworkStores<AthenaDbContext>()
             .AddDefaultTokenProviders();
 
-        // Links zur E-Mail-Bestaetigung und zum Zuruecksetzen sind 24 Stunden gueltig.
+        // Links for email confirmation and reset are valid for 24 hours.
         services.Configure<DataProtectionTokenProviderOptions>(options =>
             options.TokenLifespan = TimeSpan.FromHours(24));
 
@@ -65,7 +65,7 @@ public static class IdentityFeature
     {
         var auth = athena.Value.Auth;
 
-        // Claim-Namen unveraendert lassen (sub, sid, role) statt sie auf lange Microsoft-URIs abzubilden.
+        // Leave claim names unchanged (sub, sid, role) instead of mapping them to long Microsoft URIs.
         options.MapInboundClaims = false;
         options.TokenValidationParameters = new TokenValidationParameters
         {
@@ -82,7 +82,7 @@ public static class IdentityFeature
             ClockSkew = TimeSpan.FromSeconds(30),
             NameClaimType = "sub",
             RoleClaimType = "role",
-            // Eigene Zeitquelle (TimeProvider), damit Tests die Zeit vorstellen koennen.
+            // Own time source (TimeProvider), so that tests can set the time forward.
             LifetimeValidator = (notBefore, expires, _, parameters) =>
             {
                 var now = timeProvider.GetUtcNow().UtcDateTime;
@@ -94,14 +94,14 @@ public static class IdentityFeature
 
         options.Events = new JwtBearerEvents
         {
-            // Das Access Token kommt aus dem HttpOnly-Cookie, nie aus einem Header oder Storage.
+            // The access token comes from the HttpOnly cookie, never from a header or storage.
             OnMessageReceived = context =>
             {
                 context.Token = context.Request.Cookies.TryGetValue(cookies.AccessName, out var token) ? token : null;
                 return Task.CompletedTask;
             },
 
-            // Sofortiger Widerruf: Das Token gilt nur, solange seine Sitzung nicht widerrufen wurde.
+            // Immediate revocation: the token is valid only as long as its session has not been revoked.
             OnTokenValidated = async context =>
             {
                 var userId = context.Principal?.GetUserId();

@@ -1,4 +1,4 @@
-/** Typen und Hilfsfunktionen fuer Werke (spiegeln die API unter /api/profiles/{name}/works, /api/shared und /api/me/works). */
+/** Types and helper functions for works (mirror the API under /api/profiles/{name}/works, /api/shared and /api/me/works). */
 import type { DisciplineInfo, ImageInfo } from '~/utils/profile'
 
 export type Visibility = 'Draft' | 'Public' | 'Private'
@@ -28,7 +28,7 @@ export interface WorkSummary {
   cover: WorkImage | null
   mediaKind: MediaKind
   audio: AudioInfo | null
-  /** 1 bis 3, wenn das Werk ein Highlight auf dem Profil ist. */
+  /** 1 to 3 if the work is a highlight on the profile. */
   featuredOrder: number | null
 }
 
@@ -51,7 +51,7 @@ export interface Work {
   images: WorkImage[]
   author: { username: string, displayName: string }
   publishedAt: string
-  /** Stellung in der Serie, zu der das Werk gehoert (nur oeffentliche Serien). */
+  /** Position in the series the work belongs to (public series only). */
   series: SeriesRef | null
 }
 
@@ -69,7 +69,7 @@ export interface SeriesRef {
   next: WorkRef | null
 }
 
-/** Ein Werk in der Entdecken-Liste (mit Autor). */
+/** A work in the Discover list (with author). */
 export interface DiscoverWork extends WorkSummary {
   author: { username: string, displayName: string }
 }
@@ -108,7 +108,7 @@ export interface CreatedShareLink {
   expiresAt: string | null
 }
 
-// Grenzen wie in der API (WorkValidation); die API prueft verbindlich.
+// Limits as in the API (WorkValidation); the API checks authoritatively.
 export const WORK_TITLE_MAX_LENGTH = 120
 export const WORK_DESCRIPTION_MAX_LENGTH = 5000
 export const WORK_MEDIUM_MAX_LENGTH = 120
@@ -133,7 +133,7 @@ export function sharePath(token: string): string {
   return `/s/${token}`
 }
 
-/** Anzeigestatus eines Werks fuer den Besitzer. */
+/** Display status of a work for the owner. */
 export type WorkStatus = 'draft' | 'scheduled' | 'public' | 'private'
 
 export function workStatus(item: { visibility: Visibility, publishAt: string | null, isLive: boolean }): WorkStatus {
@@ -146,7 +146,7 @@ export function workStatus(item: { visibility: Visibility, publishAt: string | n
   return item.visibility === 'Draft' && item.publishAt ? 'scheduled' : 'draft'
 }
 
-/** Tags aus einem Eingabefeld ("a, b ,c") in eine saubere Liste verwandeln. */
+/** Turn tags from an input field ("a, b ,c") into a clean list. */
 export function parseTags(input: string): string[] {
   const seen = new Set<string>()
   const result: string[] = []
@@ -164,7 +164,7 @@ function pad(n: number): string {
   return String(n).padStart(2, '0')
 }
 
-/** ISO-Zeitpunkt (UTC) in den Wert fuer <input type="datetime-local"> (lokale Zeit, ohne Sekunden). */
+/** ISO time (UTC) to the value for <input type="datetime-local"> (local time, without seconds). */
 export function toLocalInput(iso: string | null | undefined): string {
   if (!iso) {
     return ''
@@ -176,7 +176,7 @@ export function toLocalInput(iso: string | null | undefined): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-/** Wert aus <input type="datetime-local"> (lokale Zeit) in einen ISO-Zeitpunkt (UTC); leer bleibt null. */
+/** Value from <input type="datetime-local"> (local time) to an ISO time (UTC); empty stays null. */
 export function fromLocalInput(value: string): string | null {
   if (!value) {
     return null
@@ -185,7 +185,7 @@ export function fromLocalInput(value: string): string | null {
   return Number.isNaN(d.getTime()) ? null : d.toISOString()
 }
 
-/** Lizenzen (Kennungen wie in der API, WorkLicenses). Ohne Link: alle Rechte vorbehalten. */
+/** Licenses (identifiers as in the API, WorkLicenses). Without a link: all rights reserved. */
 export const LICENSES: Array<{ id: string, url: string | null }> = [
   { id: 'all-rights-reserved', url: null },
   { id: 'cc-by', url: 'https://creativecommons.org/licenses/by/4.0/' },
@@ -201,7 +201,7 @@ export function licenseUrl(id: string): string | null {
   return LICENSES.find(l => l.id === id)?.url ?? null
 }
 
-/** Seitenverhaeltnis des Titelbilds (Breite / Hoehe) fuer ein Raster ohne Zuschnitt; ohne Bild 4:3. */
+/** Aspect ratio of the cover image (width / height) for a grid without cropping; 4:3 without an image. */
 export function coverRatio(cover: WorkImage | null | undefined): number {
   const variants = cover ? Object.values(cover.image.variants) : []
   const first = variants.find(v => v.width > 0 && v.height > 0)
@@ -217,7 +217,7 @@ export interface DiscoverFilters {
   sort: DiscoverSort
 }
 
-/** Filter aus der Adresse (route.query) lesen; Unbekanntes wird ignoriert. */
+/** Read filters from the address (route.query); unknown ones are ignored. */
 export function filtersFromQuery(query: Record<string, unknown>): DiscoverFilters {
   const pick = (key: string): string => {
     const value = query[key]
@@ -232,7 +232,7 @@ export function filtersFromQuery(query: Record<string, unknown>): DiscoverFilter
   }
 }
 
-/** Filter als Adress-Parameter (nur gesetzte; "newest" ist der Standard und bleibt weg). */
+/** Filters as address parameters (only the set ones; "newest" is the default and is left out). */
 export function filtersToQuery(filters: DiscoverFilters): Record<string, string> {
   const query: Record<string, string> = {}
   if (filters.discipline) query.discipline = filters.discipline
@@ -242,7 +242,7 @@ export function filtersToQuery(filters: DiscoverFilters): Record<string, string>
   return query
 }
 
-/** Abfrage-String fuer die API (/api/works) inklusive Blaetterung. */
+/** Query string for the API (/api/works) including paging. */
 export function discoverApiQuery(filters: DiscoverFilters, offset = 0, limit = 24): string {
   const params = new URLSearchParams(filtersToQuery(filters))
   params.set('limit', String(limit))
@@ -250,7 +250,7 @@ export function discoverApiQuery(filters: DiscoverFilters, offset = 0, limit = 2
   return params.toString()
 }
 
-/** "4:12" oder "1:03:07" aus Sekunden. */
+/** "4:12" or "1:03:07" from seconds. */
 export function formatDuration(totalSeconds: number): string {
   const seconds = Math.max(0, Math.round(Number.isFinite(totalSeconds) ? totalSeconds : 0))
   const h = Math.floor(seconds / 3600)
@@ -259,7 +259,7 @@ export function formatDuration(totalSeconds: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`
 }
 
-/** Fuer Screenreader (aria-valuetext): "1 minute 46 seconds". */
+/** For screen readers (aria-valuetext): "1 minute 46 seconds". */
 export function spokenDuration(totalSeconds: number): string {
   const seconds = Math.max(0, Math.round(Number.isFinite(totalSeconds) ? totalSeconds : 0))
   const parts: string[] = []
@@ -273,12 +273,12 @@ export function spokenDuration(totalSeconds: number): string {
   return parts.join(' ')
 }
 
-/** Eingabefeld (eine Zeile je Eintrag) in eine saubere Liste. */
+/** Input field (one line per entry) into a clean list. */
 export function parseCredits(input: string): string[] {
   return input.split(/\r?\n/).map(line => line.trim()).filter(Boolean)
 }
 
-/** "Produced by: Ada" in Rolle und Name; ohne Doppelpunkt gibt es nur einen Namen. */
+/** "Produced by: Ada" into role and name; without a colon there is only a name. */
 export function creditParts(line: string): { role: string | null, name: string } {
   const index = line.indexOf(':')
   if (index <= 0 || index === line.length - 1) {
@@ -287,7 +287,7 @@ export function creditParts(line: string): { role: string | null, name: string }
   return { role: line.slice(0, index).trim(), name: line.slice(index + 1).trim() }
 }
 
-/** "2,4 MB" aus Bytes (eine Nachkommastelle, fuer Anzeigen). */
+/** "2.4 MB" from bytes (one decimal place, for display). */
 export function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) {
     return `${Math.max(1, Math.round(bytes / 1024))} KB`

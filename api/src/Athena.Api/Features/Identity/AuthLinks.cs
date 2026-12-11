@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.WebUtilities;
 
 namespace Athena.Api.Features.Identity;
 
-/// <summary>Links in Systemmails und Kodierung der Identity-Tokens (URL-sicher, Base64Url).</summary>
+/// <summary>Links in system mails and encoding of the Identity tokens (URL-safe, Base64Url).</summary>
 public static class AuthLinks
 {
     public static string EncodeToken(string token) => WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));

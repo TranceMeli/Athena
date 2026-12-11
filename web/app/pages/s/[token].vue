@@ -6,7 +6,7 @@ const { t } = useI18n()
 
 const token = computed(() => String(route.params.token ?? ''))
 
-// Freundes-Link: nur ansehen. Nicht indexierbar, und der Link (mit Token) wird beim Anklicken externer Links nicht als Referrer weitergegeben.
+// Friend link: view only. Not indexable, and the link (with token) is not passed on as a referrer when external links are clicked.
 const { data, error } = await useApiFetch<Work>(() => `/api/shared/${encodeURIComponent(token.value)}`)
 
 if (error.value || !data.value) {

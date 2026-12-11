@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { pngBuffer, signedInUser } from './accounts'
 import { open, waitForHydration } from './helpers'
 
-/** Fuellt das Profil im Studio: Texte, Disziplinen, ein Link, Avatar und Banner. */
+/** Fills the profile in the studio: texts, disciplines, a link, avatar and banner. */
 async function fillProfile(page: Page) {
   await page.getByRole('link', { name: 'Studio', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Edit profile' })).toBeVisible()
@@ -37,25 +37,25 @@ test('Edit the profile in the studio and see it on the public page', async ({ pa
   await expect(page.getByRole('heading', { level: 1, name: 'Mira Valen' })).toBeVisible()
 
   const disciplines = page.getByRole('list', { name: 'Disciplines' })
-  // Reihenfolge der Auswahl bleibt erhalten.
+  // The order of the selection is preserved.
   await expect(disciplines.getByRole('listitem')).toHaveText(['Photography', 'Music and audio'])
   await expect(page.getByText('Painter and sound artist.')).toBeVisible()
 
-  // Externe Links oeffnen in neuem Tab, ohne Referrer und mit nofollow.
+  // External links open in a new tab, without a referrer and with nofollow.
   const link = page.getByRole('link', { name: /Website/ })
   await expect(link).toHaveAttribute('href', 'https://example.com/')
   await expect(link).toHaveAttribute('target', '_blank')
   await expect(link).toHaveAttribute('rel', /noopener/)
   await expect(link).toHaveAttribute('rel', /nofollow/)
 
-  // Die Bilder sind tatsaechlich geladen (WebP von der API).
+  // The images are actually loaded (WebP from the API).
   const avatar = page.locator('.profile__avatar img')
   await expect(avatar).toBeVisible()
   expect(await avatar.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
   const banner = page.locator('.profile__banner img')
   expect(await banner.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
 
-  // Ein Besucher ohne Anmeldung sieht dieselbe Seite, serverseitig gerendert (Titel und Vorschau-Angaben).
+  // A visitor without a sign-in sees the same page, rendered on the server (title and preview details).
   const visitor = await (await browser.newContext()).newPage()
   const response = await visitor.goto(`/@${user.username}`)
   expect(response?.status()).toBe(200)
@@ -64,7 +64,7 @@ test('Edit the profile in the studio and see it on the public page', async ({ pa
   await expect(visitor.locator('meta[property="og:type"]')).toHaveAttribute('content', 'profile')
   await expect(visitor.locator('meta[name="description"]')).toHaveAttribute('content', /Painter and sound artist/)
   await expect(visitor.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/api\/media\/profiles\/.+\.webp$/)
-  await expect(visitor.getByRole('link', { name: 'Edit profile' })).toHaveCount(0) // nur der Besitzer sieht den Link
+  await expect(visitor.getByRole('link', { name: 'Edit profile' })).toHaveCount(0) // only the owner sees the link
   await visitor.close()
 })
 

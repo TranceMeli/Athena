@@ -11,8 +11,8 @@ public static class RateLimitingExtensions
     public const string InquiryPolicy = "inquiry";
 
     /// <summary>
-    /// Begrenzt Anfragen an Auth-Endpunkte je Absender-IP. Hinter einem Proxy muss spaeter die
-    /// Weiterleitung der Client-IP (Forwarded Headers) konfiguriert werden, sonst zaehlt die Proxy-IP.
+    /// Limits requests to auth endpoints per sender IP. Behind a proxy the
+    /// forwarding of the client IP (forwarded headers) must be configured later, otherwise the proxy IP counts.
     /// </summary>
     public static IServiceCollection AddAthenaRateLimiting(this IServiceCollection services, int authPerMinute, int commentsPerMinute = 10, int inquiriesPer10Minutes = 5)
     {
@@ -33,12 +33,12 @@ public static class RateLimitingExtensions
                         Window = TimeSpan.FromMinutes(1),
                         QueueLimit = 0,
                     }));
-            // Kommentare: je angemeldetem Nutzer (sonst je IP) hoechstens CommentsPerMinute (Standard 10) pro Minute.
+            // Comments: per signed-in user (otherwise per IP) at most CommentsPerMinute (default 10) per minute.
             options.AddPolicy(CommentPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter(
                     "c:" + (context.User.FindFirst("sub")?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown"),
                     _ => new FixedWindowRateLimiterOptions { PermitLimit = commentsPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
-            // Anfragen an Kuenstler: je IP hoechstens InquiriesPer10Minutes (Standard 5) in 10 Minuten.
+            // Inquiries to artists: per IP at most InquiriesPer10Minutes (default 5) in 10 minutes.
             options.AddPolicy(InquiryPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter(
                     "i:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown"),

@@ -1,4 +1,4 @@
-/** Typen fuer Kommentare, Anfragen und Meldungen (spiegeln die API unter Conversations). */
+/** Types for comments, inquiries and reports (mirror the API under Conversations). */
 
 export interface CommentItem {
   id: string
@@ -67,7 +67,7 @@ export interface AdminReport {
   firstReportedAt: string
 }
 
-/** Adresse, unter der ein Link geteilt wird: immer die oeffentliche Adresse der Seite. */
+/** Address under which a link is shared: always the public address of the site. */
 export function absoluteUrl(path: string, origin: string): string {
   return new URL(path, origin).toString()
 }

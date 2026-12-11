@@ -3,8 +3,8 @@ using NetArchTest.Rules;
 namespace Athena.ArchitectureTests;
 
 /// <summary>
-/// Modularer Monolith: Feature-Module (Athena.Api.Features.*) duerfen sich nicht direkt
-/// aufeinander beziehen. Gemeinsamer Code liegt in Athena.Api.Common bzw. Infrastructure.
+/// Modular monolith: feature modules (Athena.Api.Features.*) must not reference each other
+/// directly. Shared code lives in Athena.Api.Common or Infrastructure.
 /// </summary>
 public class FeatureBoundaryTests
 {
@@ -37,7 +37,7 @@ public class FeatureBoundaryTests
                 .GetResult();
 
             Assert.True(result.IsSuccessful,
-                $"Feature '{feature}' hat unerlaubte Abhaengigkeiten: {string.Join(", ", result.FailingTypeNames ?? [])}");
+                $"Feature '{feature}' has forbidden dependencies: {string.Join(", ", result.FailingTypeNames ?? [])}");
         }
     }
 

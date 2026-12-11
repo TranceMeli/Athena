@@ -38,7 +38,7 @@ test('Create a collection in the studio, add works in order and see it publicly'
   await expect(page).toHaveURL(/\/studio\/collections\/[0-9a-f-]{36}/)
   await expect(page.getByText('Saved.')).toBeVisible()
 
-  // Werke hinzufuegen und die Reihenfolge aendern.
+  // Add works and change the order.
   await page.getByRole('button', { name: 'Add Alpha piece' }).click()
   await page.getByRole('button', { name: 'Add Beta piece' }).click()
   await page.getByRole('button', { name: 'Add Gamma piece' }).click()
@@ -53,12 +53,12 @@ test('Create a collection in the studio, add works in order and see it publicly'
   await expect(page).toHaveURL(new RegExp(`/@${user.username}/c/night-walks$`))
   await expect(page.getByRole('heading', { level: 1, name: 'Night walks' })).toBeVisible()
   const links = page.getByRole('list', { name: 'Works' }).getByRole('link')
-  await expect(links).toHaveCount(3) // das private Werk fehlt
+  await expect(links).toHaveCount(3) // the private work is missing
   await expect(links.nth(0)).toContainText('Alpha piece')
   await expect(links.nth(1)).toContainText('Gamma piece') // wie sortiert
   await expect(links.nth(2)).toContainText('Beta piece')
 
-  // Ein Besucher sieht dieselbe Seite serverseitig gerendert.
+  // A visitor sees the same page rendered on the server.
   const visitor = await (await browser.newContext()).newPage()
   const response = await visitor.goto(`/@${user.username}/c/night-walks`)
   expect(response?.status()).toBe(200)
@@ -93,7 +93,7 @@ test('A series shows its position and neighbours on each work and appears on the
   await expect(page.getByRole('heading', { level: 1, name: 'Part three' })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Series navigation' }).getByRole('link', { name: /Next in series/ })).toHaveCount(0)
 
-  // Die Serie hat eine eigene Seite mit nummerierten Teilen.
+  // The series has its own page with numbered parts.
   await page.getByRole('navigation', { name: 'Series navigation' }).getByRole('link', { name: 'The series' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'The series' })).toBeVisible()
   await expect(page.getByText('Part 1')).toBeVisible()
@@ -136,7 +136,7 @@ test('A private link shows a private collection with its private works and can b
   await expect(visitor.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
   await expect(visitor.getByRole('list', { name: 'Works' }).getByRole('link')).toHaveCount(2)
 
-  // Das private Werk laesst sich ueber den Link der Sammlung oeffnen, ueber seine normale Adresse nicht.
+  // The private work can be opened through the link of the collection, not through its normal address.
   await visitor.getByRole('link', { name: /Secret piece/ }).click()
   await expect(visitor.getByRole('heading', { level: 1, name: 'Secret piece' })).toBeVisible()
   await expect(visitor.getByRole('link', { name: 'Collection', exact: true })).toBeVisible()
@@ -166,10 +166,10 @@ test('Up to three highlights come first on the profile', async ({ page }) => {
   await open(page, `/@${user.username}`)
   const highlights = page.getByRole('region', { name: 'Highlights' })
   await expect(highlights.getByRole('link')).toHaveCount(2)
-  await expect(highlights.getByRole('link').nth(0)).toContainText('Highlight B') // zuerst gesetzt, zuerst gezeigt
+  await expect(highlights.getByRole('link').nth(0)).toContainText('Highlight B') // set first, shown first
   await expect(highlights.getByRole('link').nth(1)).toContainText('Highlight A')
 
-  // Ein viertes ist nicht moeglich.
+  // A fourth is not possible.
   expect(await apiPut(page, '/api/me/featured', { workIds: [a.id, b.id, c.id] })).toBe(204)
   await open(page, `/studio/works/${d.id}`)
   await page.getByRole('checkbox', { name: /Show as a highlight/ }).click()

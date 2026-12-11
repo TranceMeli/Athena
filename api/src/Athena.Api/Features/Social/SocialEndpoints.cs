@@ -58,12 +58,12 @@ public static class SocialEndpoints
             : await portfolio.IsPublicCollectionAsync(id, cancellationToken);
         if (!visible)
         {
-            return Results.NotFound(); // nicht oeffentlich (oder weg): es gibt nichts zu merken
+            return Results.NotFound(); // not public (or gone): there is nothing to save
         }
 
         if (await db.Favorites.AnyAsync(f => f.UserId == userId && f.Kind == kind && f.TargetId == id, cancellationToken))
         {
-            return Results.NoContent(); // schon vorhanden: nichts zu tun
+            return Results.NoContent(); // already present: nothing to do
         }
 
         if (await db.Favorites.CountAsync(f => f.UserId == userId, cancellationToken) >= MaxFavorites)

@@ -36,7 +36,7 @@ public static class WorkLicenses
 {
     public const string AllRightsReserved = "all-rights-reserved";
 
-    /// <summary>Erlaubte Kennungen. Die Anzeigenamen und Links liegen im Frontend.</summary>
+    /// <summary>Allowed identifiers. The display names and links are in the frontend.</summary>
     public static readonly IReadOnlyList<string> All =
     [
         AllRightsReserved, "cc-by", "cc-by-sa", "cc-by-nc", "cc-by-nc-sa", "cc-by-nd", "cc-by-nc-nd", "cc0",
@@ -60,8 +60,8 @@ public static class WorkValidation
     public const int MinYear = 1000;
 
     /// <summary>
-    /// Prueft die Eingaben. Feldnamen: title, description, discipline, year, medium, dimensions, license, tags, visibility, publishAt.
-    /// <paramref name="existingPublishAt"/>: der bisherige Wert beim Bearbeiten; ein unveraenderter Zeitpunkt darf in der Vergangenheit liegen.
+    /// Checks the input. Field names: title, description, discipline, year, medium, dimensions, license, tags, visibility, publishAt.
+    /// <paramref name="existingPublishAt"/>: the previous value when editing; an unchanged time may be in the past.
     /// </summary>
     public static (ValidatedWork? Value, Dictionary<string, string[]> Errors) Validate(
         WorkRequest request, DateTimeOffset now, DateTimeOffset? existingPublishAt = null)
@@ -202,7 +202,7 @@ public static class WorkValidation
             var line = raw?.Trim();
             if (string.IsNullOrEmpty(line))
             {
-                continue; // leere Zeilen werden ignoriert
+                continue; // empty lines are ignored
             }
 
             if (line.Length > CreditMaxLength || line.Any(char.IsControl))

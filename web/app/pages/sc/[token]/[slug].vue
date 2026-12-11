@@ -8,7 +8,7 @@ const { t } = useI18n()
 const token = computed(() => String(route.params.token ?? ''))
 const slug = computed(() => String(route.params.slug ?? ''))
 
-// Ein Werk ueber den Freundes-Link seiner Sammlung (auch wenn das Werk privat ist): nur ansehen.
+// A work through the friend link of its collection (even if the work is private): view only.
 const { data, error } = await useApiFetch<Work>(
   () => `/api/shared/collections/${encodeURIComponent(token.value)}/works/${encodeURIComponent(slug.value)}`
 )

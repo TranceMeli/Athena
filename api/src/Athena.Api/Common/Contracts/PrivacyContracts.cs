@@ -1,23 +1,29 @@
 namespace Athena.Api.Common.Contracts;
 
-/// <summary>Belegter Speicher eines Profils: Anzahl Dateien und Gesamtgroesse.</summary>
+/// <summary>Storage used by a profile: number of files and total size.</summary>
 public sealed record MediaUsage(int Files, long Bytes);
 
-/// <summary>Vertrag des Media-Moduls zum Aufraeumen: Dateien und Eintraege endgueltig entfernen, Speicherverbrauch lesen.</summary>
+/// <summary>Contract of the Media module for cleanup: remove files and entries for good, read storage usage.</summary>
 public interface IMediaCleanup
 {
-    /// <summary>Loescht die genannten Medien samt Dateien. Unbekannte Ids werden ignoriert.</summary>
+    /// <summary>Deletes the given media including files. Unknown ids are ignored.</summary>
     Task DeleteAssetsAsync(IReadOnlyCollection<Guid> assetIds, CancellationToken cancellationToken);
 
-    /// <summary>Loescht alle Medien eines Profils (bei der Kontoloeschung).</summary>
+    /// <summary>Deletes all media of a profile (on account deletion).</summary>
     Task DeleteAllForProfileAsync(Guid profileId, CancellationToken cancellationToken);
 
     Task<MediaUsage> GetUsageAsync(Guid profileId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Deletes media that is used nowhere (no avatar, banner, work image or audio) and older than the given time,
+    /// e.g. after aborted uploads. Returns the count.
+    /// </summary>
+    Task<int> DeleteUnreferencedAsync(DateTimeOffset olderThan, CancellationToken cancellationToken);
 }
 
 /// <summary>
-/// Ein Modul steuert einen Abschnitt zum Datenexport bei (Art. 15 und 20 DSGVO). Der Identity-Endpunkt sammelt alle Abschnitte
-/// in einer JSON-Datei, ohne die Module zu kennen. Rueckgabe null = nichts zu exportieren.
+/// A module contributes a section to the data export (Art. 15 and 20 GDPR). The Identity endpoint collects all sections
+/// into one JSON file, without knowing the modules. Returning null = nothing to export.
 /// </summary>
 public interface IUserDataSource
 {
@@ -26,15 +32,15 @@ public interface IUserDataSource
     Task<object?> ExportAsync(Guid userId, CancellationToken cancellationToken);
 }
 
-/// <summary>Vertrag des Media-Moduls: alle Dateien eines Profils als ZIP schreiben (Datenexport).</summary>
+/// <summary>Contract of the Media module: write all files of a profile as a ZIP (data export).</summary>
 public interface IMediaArchive
 {
     Task WriteZipAsync(Guid profileId, Stream output, CancellationToken cancellationToken);
 }
 
 /// <summary>
-/// Protokoll sicherheitsrelevanter Ereignisse (Passwort- und E-Mail-Aenderung, MFA, Admin-Aktionen, Kontoloeschung).
-/// Es speichert nur Ereignisname, Zeit, auslosende Konto-Id und eine kurze Angabe ohne personenbezogene Daten.
+/// Log of security-relevant events (password and email change, MFA, admin actions, account deletion).
+/// It stores only the event name, time, triggering account id and a short note without personal data.
 /// </summary>
 public interface IAuditLog
 {

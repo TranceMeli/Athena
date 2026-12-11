@@ -5,8 +5,8 @@ import type { InboxResponse, InquiryListResponse } from '~/utils/conversations'
 import { profilePath } from '~/utils/profile'
 
 /**
- * Studio-Uebersicht: Zahlen zum eigenen Inhalt. ATHENA zaehlt keine Besuche, Aufrufe oder Favoriten:
- * es gibt kein Tracking und keine Statistik ueber Besucher.
+ * Studio overview: numbers about your own content. ATHENA counts no visits, views or favorites:
+ * there is no tracking and no statistics about visitors.
  */
 definePageMeta({ middleware: 'auth' })
 

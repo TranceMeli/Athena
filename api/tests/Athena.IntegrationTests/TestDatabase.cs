@@ -3,9 +3,9 @@ using Npgsql;
 namespace Athena.IntegrationTests;
 
 /// <summary>
-/// Legt fuer einen Testlauf eine frische, leere PostgreSQL-Datenbank an und loescht sie danach wieder.
-/// Verbindung: Umgebungsvariable TEST_DB_CONNECTION (ein Benutzer mit CREATEDB-Recht, Datenbank egal),
-/// Standard ist der lokale Entwicklungsbenutzer "athena". Es wird nie in der Entwicklungsdatenbank getestet.
+/// Creates a fresh, empty PostgreSQL database for a test run and drops it afterwards.
+/// Connection: environment variable TEST_DB_CONNECTION (a user with the CREATEDB right, any database),
+/// the default is the local development user "athena". It never tests against the development database.
 /// </summary>
 public sealed class TestDatabase : IAsyncDisposable
 {
@@ -32,7 +32,7 @@ public sealed class TestDatabase : IAsyncDisposable
             ? value
             : DefaultAdminConnection;
 
-    /// <summary>Ist der Datenbankserver mit diesen Zugangsdaten erreichbar?</summary>
+    /// <summary>Is the database server reachable with these credentials?</summary>
     public static bool IsAvailable()
     {
         try

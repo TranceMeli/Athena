@@ -19,7 +19,7 @@ public sealed record ProfileResponse(
 
 public static class ProfileEndpoints
 {
-    // Grobe Obergrenze auf HTTP-Ebene; die genauen Grenzen je Bildart prueft ProfileImages (StorageOptions).
+    // Rough upper limit at HTTP level; the exact limits per image kind are checked by ProfileImages (StorageOptions).
     private const long UploadRequestLimit = 50 * 1024 * 1024;
 
     public static IEndpointRouteBuilder MapProfileEndpoints(this IEndpointRouteBuilder app)
@@ -30,7 +30,7 @@ public static class ProfileEndpoints
         own.MapGet("", GetOwn);
         own.MapPut("", Update);
 
-        // Upload: Anti-Forgery der Minimal-API aus, weil die eigene CSRF-Middleware (Header-Token) bereits schuetzt.
+        // Upload: anti-forgery of the minimal API is off because our own CSRF middleware (header token) already protects.
         own.MapPost("/avatar", (IFormFile file, ClaimsPrincipal user, AthenaDbContext db, IProfileImages images, CancellationToken ct) =>
                 UploadImage(ProfileImageKind.Avatar, file, user, db, images, ct))
             .DisableAntiforgery()
@@ -53,7 +53,7 @@ public static class ProfileEndpoints
         public long? MaxRequestBodySize { get; } = maxRequestBodySize;
     }
 
-    /// <summary>Oeffentliche Profilseite. Profile unbestaetigter Konten sind nicht sichtbar (404).</summary>
+    /// <summary>Public profile page. Profiles of unconfirmed accounts are not visible (404).</summary>
     private static async Task<IResult> GetPublic(
         string username,
         AthenaDbContext db,
@@ -108,7 +108,7 @@ public static class ProfileEndpoints
             return NoProfile();
         }
 
-        // Disziplinen, Links und Profilfelder gehoeren zusammen: alles oder nichts.
+        // Disciplines, links and profile fields belong together: all or nothing.
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
         var setResult = await disciplines.SetForProfileAsync(profile.Id, value.Disciplines, cancellationToken);

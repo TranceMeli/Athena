@@ -1,9 +1,9 @@
 /*
  * ATHENA Design-Tokens, Palette "Indigo-Tinte".
- * Einzige Stelle fuer Farbwerte. Komponenten verwenden ausschliesslich var(--...).
- * Moduswechsel ueber data-theme am <html>-Element.
+ * The only place for color values. Components use only var(--...).
+ * Mode switch through data-theme on the <html> element.
  *
- * Gegenueber der bestaetigten Palette (zur Freigabe):
+ * Compared with the confirmed palette (for approval):
  *   --muted2 (hell)  #6A7096 -> #5C6390  (Kontrast auf --surface2 >= 4,5:1)
  *   --input-line     neu: Rahmen von Eingabefeldern, >= 3:1 (WCAG 1.4.11)
  */
@@ -63,7 +63,7 @@
   --warn-text: #7a5a00;
 }
 
-/* Nicht-farbliche Tokens (modusunabhaengig) */
+/* Non-color tokens (independent of the mode) */
 :root {
   --font-head: "Space Grotesk Variable", system-ui, sans-serif;
   --font-body: "Inter Variable", system-ui, sans-serif;

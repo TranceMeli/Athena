@@ -10,7 +10,7 @@ useHead({
   title: () => `${isNotFound.value ? t('errorPage.notFoundTitle') : t('errorPage.genericTitle')} – ${t('app.name')}`
 })
 
-// Die Fehlerseite ersetzt app.vue: die Markierung fuer "Seite ist bereit" setzen wir hier ebenfalls.
+// The error page replaces app.vue: we set the marker for "page is ready" here as well.
 onMounted(() => {
   document.documentElement.dataset.hydrated = 'true'
 })

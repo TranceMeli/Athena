@@ -1,16 +1,16 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// Erwartet eine laufende Umgebung (npm run dev oder docker compose). Standard: Nuxt-Entwicklungsserver.
+// Expects a running environment (npm run dev or docker compose). Default: the Nuxt development server.
 const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:3000'
 
-// Lokal ohne Browser-Download testen: E2E_BROWSER_CHANNEL=msedge (oder chrome) nutzt den installierten Browser.
+// Test locally without a browser download: E2E_BROWSER_CHANNEL=msedge (or chrome) uses the installed browser.
 const channel = process.env.E2E_BROWSER_CHANNEL
 
 export default defineConfig({
   testDir: './e2e',
   timeout: 30_000,
   retries: process.env.CI ? 1 : 0,
-  // Die Tests legen Konten an und lesen Mails aus einem gemeinsamen Ordner: nacheinander ausfuehren.
+  // The tests create accounts and read mails from a shared folder: run them one after another.
   workers: 1,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {

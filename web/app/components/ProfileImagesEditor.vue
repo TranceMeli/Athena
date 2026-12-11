@@ -3,9 +3,9 @@ import { parseApiError } from '~/utils/api'
 import { AVATAR_MAX_BYTES, BANNER_MAX_BYTES, IMAGE_ACCEPT, megabytes, type ImageInfo, type Profile } from '~/utils/profile'
 
 /**
- * Bilder des Profils: oben die Vorschau genau wie auf der oeffentlichen Seite (Banner, Profilbild darueber),
- * darunter je Bild klare Schaltflaechen. Die Dateiauswahl ist ein echtes Eingabefeld (Tastatur, Screenreader),
- * nur unsichtbar; die Schaltflaeche davor ist sein Beschriftungs-Element.
+ * Images of the profile: at the top the preview exactly like on the public page (banner, profile image above it),
+ * below it clear buttons per image. The file choice is a real input field (keyboard, screen reader),
+ * only invisible; the button in front of it is its label element.
  */
 const props = defineProps<{
   profile: Pick<Profile, 'avatar' | 'banner'>
@@ -34,7 +34,7 @@ async function onFileChange(kind: Kind, event: Event) {
   error.value = null
   notice.value = null
 
-  // Schnelle Vorpruefung; verbindlich prueft die API (Inhalt, Format, Groesse).
+  // Quick pre-check; the API checks authoritatively (content, format, size).
   if (file.size > maxBytes[kind]) {
     error.value = t('studio.profile.images.tooLarge', { size: megabytes(maxBytes[kind]) })
     input.value = ''
@@ -52,7 +52,7 @@ async function onFileChange(kind: Kind, event: Event) {
     error.value = parsed.fieldErrors.file?.[0] ?? parsed.title ?? t('errors.generic')
   } finally {
     pending.value = null
-    input.value = '' // dieselbe Datei spaeter nochmals waehlen koennen
+    input.value = '' // allow choosing the same file again later
   }
 }
 
@@ -179,7 +179,7 @@ const controls = computed(() => [
 
   &__preview {
     position: relative;
-    padding-bottom: 44px; // Platz fuer das halb ueberlappende Profilbild
+    padding-bottom: 44px; // room for the half-overlapping profile image
   }
 
   &__banner {

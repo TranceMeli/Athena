@@ -10,7 +10,7 @@ namespace Athena.Api.Features.Identity;
 
 public sealed record DeleteAccountRequest(string? Password);
 
-/// <summary>Auskunft, Datenuebertragbarkeit und Loeschung des eigenen Kontos (Art. 15, 17 und 20 DSGVO).</summary>
+/// <summary>Access, data portability and deletion of your own account (Art. 15, 17 and 20 GDPR).</summary>
 public static class PrivacyEndpoints
 {
     private static readonly JsonSerializerOptions ExportOptions = new(JsonSerializerDefaults.Web) { WriteIndented = true };
@@ -28,7 +28,7 @@ public static class PrivacyEndpoints
         return app;
     }
 
-    /// <summary>Alle eigenen Daten als eine JSON-Datei. Die Abschnitte liefern die Module (IUserDataSource).</summary>
+    /// <summary>All own data as one JSON file. The modules provide the sections (IUserDataSource).</summary>
     private static async Task<IResult> Export(
         ClaimsPrincipal principal,
         UserManager<AppUser> users,
@@ -68,7 +68,7 @@ public static class PrivacyEndpoints
         return Results.File(bytes, "application/json", "athena-export.json");
     }
 
-    /// <summary>Alle eigenen Mediendateien als ZIP. Wird beim Erzeugen direkt an den Browser geschrieben (nicht im Speicher gesammelt).</summary>
+    /// <summary>All own media files as a ZIP. Written directly to the browser while being created (not collected in memory).</summary>
     private static async Task<IResult> ExportMedia(
         ClaimsPrincipal principal, IProfileLookup profiles, IMediaArchive archive, CancellationToken cancellationToken)
     {
@@ -78,7 +78,7 @@ public static class PrivacyEndpoints
             return Results.NotFound();
         }
 
-        // ZipArchive schreibt synchron: erst in eine Temp-Datei (die beim Schliessen verschwindet), dann asynchron an den Browser.
+        // ZipArchive writes synchronously: first into a temp file (which disappears on closing), then asynchronously to the browser.
         var temp = new FileStream(Path.Combine(Path.GetTempPath(), "athena-export-" + Guid.NewGuid().ToString("N")), FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 81920, FileOptions.DeleteOnClose | FileOptions.Asynchronous);
         try
         {
@@ -95,8 +95,8 @@ public static class PrivacyEndpoints
     }
 
     /// <summary>
-    /// Konto endgueltig loeschen. Verlangt das Passwort. Zuerst gehen die Mediendateien, dann das Konto
-    /// (Profil, Werke, Sammlungen, Favoriten, Sitzungen verschwinden per Kaskade). Kommentare auf fremden Seiten bleiben anonymisiert.
+    /// Delete the account for good. Requires the password. First the media files go, then the account
+    /// (profile, works, collections, favorites, sessions disappear by cascade). Comments on other people's pages stay anonymized.
     /// </summary>
     private static async Task<IResult> DeleteAccount(
         [Microsoft.AspNetCore.Mvc.FromBody] DeleteAccountRequest? request,

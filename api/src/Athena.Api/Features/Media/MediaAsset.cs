@@ -3,22 +3,22 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Athena.Api.Features.Media;
 
-/// <summary>Ein hochgeladenes Bild. Das Original wird nicht gespeichert, nur die erzeugten Varianten (WebP ohne Metadaten).</summary>
+/// <summary>An uploaded image. The original is not stored, only the generated variants (WebP without metadata).</summary>
 public sealed class MediaAsset
 {
     public Guid Id { get; set; }
 
-    /// <summary>Profil, dem das Bild gehoert. Die Beziehung wird in AthenaDbContext konfiguriert (modulübergreifend).</summary>
+    /// <summary>Profile the image belongs to. The relationship is configured in AthenaDbContext (across modules).</summary>
     public Guid OwnerProfileId { get; set; }
 
-    /// <summary>Avatar oder Banner (spaeter weitere Rollen, z. B. Werkbilder).</summary>
+    /// <summary>Avatar or banner (more roles later, e.g. work images).</summary>
     public string Role { get; set; } = "";
 
     public string ContentType { get; set; } = "image/webp";
 
     public DateTimeOffset CreatedAt { get; set; }
 
-    /// <summary>Nur bei Audio: Dauer in Sekunden.</summary>
+    /// <summary>Audio only: duration in seconds.</summary>
     public int? DurationSeconds { get; set; }
 
     public List<MediaVariant> Variants { get; set; } = [];
@@ -30,7 +30,7 @@ public sealed class MediaVariant
 
     public Guid AssetId { get; set; }
 
-    /// <summary>Name der Variante: s, m, l.</summary>
+    /// <summary>Name of the variant: s, m, l.</summary>
     public string Name { get; set; } = "";
 
     public string StorageKey { get; set; } = "";

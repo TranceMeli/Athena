@@ -44,7 +44,7 @@ public partial class MediaApiTests(ApiFixture fixture) : IClassFixture<ApiFixtur
         var url = variants.GetProperty("m").GetProperty("url").GetString()!;
         Assert.StartsWith("/api/media/profiles/", url);
 
-        var file = await fixture.NewClient().GetAsync(url); // oeffentlich, ohne Anmeldung
+        var file = await fixture.NewClient().GetAsync(url); // public, without a sign-in
         Assert.Equal(HttpStatusCode.OK, file.StatusCode);
         Assert.Equal("image/webp", file.Content.Headers.ContentType!.MediaType);
         Assert.Contains("nosniff", file.Headers.GetValues("X-Content-Type-Options"));
@@ -82,7 +82,7 @@ public partial class MediaApiTests(ApiFixture fixture) : IClassFixture<ApiFixtur
         var second = await Upload(client, "avatar", TestImages.Png(500, 500, SkiaSharp.SKColors.Crimson));
 
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
-        Assert.False(Directory.Exists(oldDirectory), "alte Dateien sollten gelöscht sein");
+        Assert.False(Directory.Exists(oldDirectory), "old files should be deleted");
         Assert.Equal(HttpStatusCode.NotFound, (await fixture.NewClient().GetAsync(oldUrl)).StatusCode);
         var newUrl = (await Json(second)).GetProperty("variants").GetProperty("m").GetProperty("url").GetString()!;
         Assert.Equal(HttpStatusCode.OK, (await fixture.NewClient().GetAsync(newUrl)).StatusCode);

@@ -11,8 +11,8 @@ public enum FavoriteKind
 }
 
 /// <summary>
-/// Ein Favorit eines angemeldeten Nutzers: ein oeffentliches Werk oder eine oeffentliche Sammlung.
-/// Nur der Nutzer selbst sieht seine Favoriten; die Kuenstler erfahren nicht, wer ihr Werk gemerkt hat, und es gibt keine Zaehler.
+/// A favorite of a signed-in user: a public work or a public collection.
+/// Only the user sees their own favorites; artists do not learn who saved their work, and there are no counters.
 /// </summary>
 public sealed class Favorite
 {
@@ -20,13 +20,13 @@ public sealed class Favorite
 
     public FavoriteKind Kind { get; set; }
 
-    /// <summary>Id des Werks oder der Sammlung. Kein Fremdschluessel (zwei Ziele); veraltete Eintraege werden beim Lesen ignoriert.</summary>
+    /// <summary>Id of the work or collection. No foreign key (two targets); stale entries are ignored when reading.</summary>
     public Guid TargetId { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
 }
 
-/// <summary>Ein Nutzer folgt einem Kuenstler (privat, nur fuer den Nutzer sichtbar).</summary>
+/// <summary>A user follows an artist (private, visible only to the user).</summary>
 public sealed class Follow
 {
     public Guid UserId { get; set; }

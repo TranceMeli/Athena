@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { apiPost, pngBuffer, signedInUser, wavBuffer } from './accounts'
 import { open, waitForHydration } from './helpers'
 
-/** Legt ein Audio-Werk per API an (mit Genre, Credits und Transkript), oeffnet es im Studio und laedt auf Wunsch eine Datei hoch. */
+/** Creates an audio work through the API (with genre, credits and transcript), opens it in the studio and uploads a file if wanted. */
 async function createAudioWork(page: Page, title: string, options: { upload?: boolean } = {}) {
   const created = await apiPost<{ work: { id: string } }>(page, '/api/me/works', {
     title,
@@ -45,7 +45,7 @@ test('Create an audio work, publish it and play it on the public page', async ({
   await expect(page.getByText('Produced by:')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Read the transcript' })).toHaveAttribute('href', '#transcript')
 
-  // Der Player steht still, bis man ihn startet; der Suchregler sagt die Position an.
+  // The player stands still until it is started; the seek slider announces the position.
   const player = page.getByRole('region', { name: 'Audio player for Low Tide' })
   await expect(player.getByRole('button', { name: 'Play' })).toBeVisible()
   const seek = player.getByRole('slider', { name: 'Seek' })
@@ -80,12 +80,12 @@ test('Audio can be previewed from Discover and keeps playing in the mini player'
   await expect(mini.getByRole('link', { name: title })).toHaveAttribute('href', `/@${user.username}/mini-${user.id}`)
   await expect(mini.getByRole('button', { name: 'Pause' })).toBeVisible()
 
-  // Beim Navigieren laeuft die Wiedergabe weiter.
+  // While navigating, playback continues.
   await page.getByRole('navigation', { name: 'Legal' }).getByRole('link', { name: 'System status' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'System status' })).toBeVisible()
   await expect(mini.getByRole('button', { name: 'Pause' })).toBeVisible()
 
-  // Auf der Seite des Titels uebernimmt der grosse Player, der Mini-Player verschwindet.
+  // On the page of the track the large player takes over, the mini player disappears.
   await mini.getByRole('link', { name: title }).click()
   await expect(page.getByRole('region', { name: 'Mini player' })).toHaveCount(0)
   await expect(page.getByRole('region', { name: `Audio player for ${title}` }).getByRole('button', { name: 'Pause' })).toBeVisible()

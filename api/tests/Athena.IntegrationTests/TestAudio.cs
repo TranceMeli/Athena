@@ -2,11 +2,11 @@ using System.Text;
 
 namespace Athena.IntegrationTests;
 
-/// <summary>Erzeugt Test-Audio zur Laufzeit (keine Binaerdateien im Repo). Die Tags enthalten das Wort SECRET.</summary>
+/// <summary>Generates test audio at runtime (no binary files in the repo). The tags contain the word SECRET.</summary>
 internal static class TestAudio
 {
     public const string Secret = "SECRET-ARTIST";
-    public const int FrameLength = 417; // MPEG-1 Layer III, 128 kbit/s, 44,1 kHz, ohne Padding
+    public const int FrameLength = 417; // MPEG-1 Layer III, 128 kbit/s, 44.1 kHz, without padding
 
     /// <summary>16-bit-Mono-PCM, still. Mit Metadaten: ein LIST/INFO-Block vor den Daten.</summary>
     public static byte[] Wav(int seconds, bool withMetadata = true, ushort formatTag = 1, int sampleRate = 8000)
@@ -55,7 +55,7 @@ internal static class TestAudio
         return all;
     }
 
-    /// <summary>MP3 mit ID3v2 am Anfang und ID3v1 am Ende (beide mit Geheimtext).</summary>
+    /// <summary>MP3 with ID3v2 at the start and ID3v1 at the end (both with secret text).</summary>
     public static byte[] Mp3WithTags(int frames)
     {
         var v2Body = new byte[200];
@@ -73,7 +73,7 @@ internal static class TestAudio
     {
         var ape = new byte[32];
         Encoding.ASCII.GetBytes("APETAGEX").CopyTo(ape, 0);
-        BitConverter.GetBytes(32u + 20u).CopyTo(ape, 12); // Groesse inkl. Footer, hier mit 20 Bytes Inhalt
+        BitConverter.GetBytes(32u + 20u).CopyTo(ape, 12); // size incl. footer, here with 20 bytes of content
         var body = Encoding.ASCII.GetBytes(Secret + new string('x', 7));
         return [.. mp3, .. body, .. ape];
     }

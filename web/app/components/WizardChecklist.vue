@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CheckItem } from '~/utils/wizard'
 
-/** Checkliste vor dem Veroeffentlichen: ok, Hinweis (!) oder fehlt (blockiert). Status steht auch als Text da, nie nur als Farbe. */
+/** Checklist before publishing: ok, hint (!) or missing (blocks). The status is also shown as text, never only as color. */
 defineProps<{
   checks: CheckItem[]
 }>()

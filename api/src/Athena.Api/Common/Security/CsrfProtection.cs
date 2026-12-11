@@ -26,7 +26,7 @@ public static class CsrfProtection
         return services;
     }
 
-    /// <summary>Liefert das Anfrage-Token fuer den Header X-XSRF-TOKEN (und setzt das zugehoerige Cookie).</summary>
+    /// <summary>Delivers the request token for the header X-XSRF-TOKEN (and sets the matching cookie).</summary>
     public static IEndpointRouteBuilder MapCsrfEndpoint(this IEndpointRouteBuilder app)
     {
         app.MapGet("/api/auth/csrf", (HttpContext context, IAntiforgery antiforgery) =>
@@ -43,10 +43,10 @@ public static class CsrfProtection
 public sealed record CsrfResponse(string Token);
 
 /// <summary>
-/// Schuetzt alle zustandsaendernden Anfragen unter /api (POST, PUT, PATCH, DELETE):
-/// 1) Ein vorhandener Origin-Header muss zur Allowlist gehoeren.
-/// 2) Ein gueltiges Anti-Forgery-Token im Header X-XSRF-TOKEN ist Pflicht (auch fuer Login).
-/// Das Token ist an den angemeldeten Benutzer gebunden und muss nach Login/Logout neu geholt werden.
+/// Protects all state-changing requests under /api (POST, PUT, PATCH, DELETE):
+/// 1) An existing Origin header must be on the allowlist.
+/// 2) A valid anti-forgery token in the header X-XSRF-TOKEN is mandatory (also for login).
+/// The token is bound to the signed-in user and must be fetched again after login/logout.
 /// </summary>
 public sealed class CsrfProtectionMiddleware(
     RequestDelegate next,

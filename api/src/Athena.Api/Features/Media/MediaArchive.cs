@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athena.Api.Features.Media;
 
-/// <summary>Schreibt alle Dateien eines Profils in ein ZIP, Ordner nach Rolle (Avatar, Banner, Work, Audio).</summary>
+/// <summary>Writes all files of a profile into a ZIP, folders by role (Avatar, Banner, Work, Audio).</summary>
 public sealed class MediaArchive(AthenaDbContext db, IMediaStorage storage) : IMediaArchive
 {
     public async Task WriteZipAsync(Guid profileId, Stream output, CancellationToken cancellationToken)

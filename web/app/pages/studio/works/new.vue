@@ -20,9 +20,9 @@ import {
 } from '~/utils/wizard'
 
 /**
- * Upload-Assistent in vier Schritten: Medium, Dateien, Details, Sichtbarkeit.
- * Nach Schritt 1 gibt es einen Entwurf (Adresse ?work=<id>), der Assistent laesst sich also jederzeit verlassen
- * und spaeter fortsetzen; ein Neuladen verliert nichts.
+ * Upload wizard in four steps: medium, files, details, visibility.
+ * After step 1 there is a draft (address ?work=<id>), so the wizard can be left at any time
+ * and resumed later; a reload loses nothing.
  */
 definePageMeta({ middleware: 'auth' })
 
@@ -155,7 +155,7 @@ async function onStart() {
   await router.push({ path: '/studio/works/new', query: { work: result.work.id, step: 'files' } })
 }
 
-// ---------- Schritt 2: Dateien ----------
+// ---------- Step 2: Files ----------
 
 const hasFiles = computed(() => (kind.value === 'Audio' ? Boolean(work.value?.audio) : (work.value?.images.length ?? 0) > 0))
 
@@ -172,7 +172,7 @@ async function saveDetails(asChoice: VisibilityChoice = 'Draft') {
     buildWorkPayload(form, owner.value!.work.mediaKind, asChoice, asChoice === 'Draft' ? publishAt.value : '')
   ))
   if (result) {
-    // Bilder und Audio bleiben wie sie sind, der Rest kommt frisch von der API (inklusive neuem Slug).
+    // Images and audio stay as they are, the rest comes fresh from the API (including the new slug).
     owner.value = { ...result, work: { ...result.work, images: owner.value.work.images, audio: owner.value.work.audio } }
   }
   return result
@@ -208,7 +208,7 @@ async function saveAlt(imageId: string) {
   }
 }
 
-// ---------- Schritt 4: Sichtbarkeit ----------
+// ---------- Step 4: Visibility ----------
 
 interface Finished {
   choice: VisibilityChoice
@@ -252,7 +252,7 @@ async function copyLink() {
     await navigator.clipboard.writeText(finished.value?.shareUrl ?? '')
     copied.value = true
   } catch {
-    copied.value = false // Kopieren nicht erlaubt: der Link steht im Feld und laesst sich markieren.
+    copied.value = false // Copying not allowed: the link is in the field and can be selected.
   }
 }
 
@@ -445,7 +445,7 @@ const stepIndex = computed(() => WIZARD_STEPS.indexOf(step.value))
         </div>
       </form>
 
-      <!-- Schritt 2: Dateien -->
+      <!-- Step 2: Files -->
       <div
         v-else-if="step === 'files' && owner && work"
         class="wizard__body"
@@ -801,7 +801,7 @@ const stepIndex = computed(() => WIZARD_STEPS.indexOf(step.value))
         </aside>
       </form>
 
-      <!-- Schritt 4: Sichtbarkeit -->
+      <!-- Step 4: Visibility -->
       <form
         v-else-if="step === 'visibility' && owner && work"
         class="wizard__body wizard__two"

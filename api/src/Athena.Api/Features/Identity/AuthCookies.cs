@@ -4,8 +4,8 @@ using Microsoft.Extensions.Options;
 namespace Athena.Api.Features.Identity;
 
 /// <summary>
-/// Cookie-Namen und -Attribute fuer Access und Refresh Token. Beide sind HttpOnly, damit JavaScript
-/// sie nie lesen kann. Mit CookieSecure (Produktion) gelten die Praefixe __Host- bzw. __Secure-.
+/// Cookie names and attributes for access and refresh tokens. Both are HttpOnly so that JavaScript
+/// can never read them. With CookieSecure (production) the prefixes __Host- and __Secure- apply.
 /// </summary>
 public sealed class AuthCookies(IOptions<AthenaOptions> options)
 {
@@ -15,7 +15,7 @@ public sealed class AuthCookies(IOptions<AthenaOptions> options)
 
     public string AccessName => Auth.CookieSecure ? "__Host-athena_at" : "athena_at";
 
-    // __Host- verlangt Path=/, der Refresh-Cookie ist auf /api/auth beschraenkt, daher __Secure-.
+    // __Host- requires Path=/, the refresh cookie is restricted to /api/auth, hence __Secure-.
     public string RefreshName => Auth.CookieSecure ? "__Secure-athena_rt" : "athena_rt";
 
     public void SetAccess(HttpResponse response, string token, DateTimeOffset expires) =>

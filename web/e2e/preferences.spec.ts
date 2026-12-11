@@ -33,7 +33,7 @@ test('Reduced motion, text size and contrast apply to the whole page and survive
   await expect(html).toHaveAttribute('data-contrast', 'high')
   expect(await html.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeCloseTo(baseSize * 1.125)
 
-  // Bleibt nach dem Neuladen (und wird schon vor dem ersten Zeichnen gesetzt, ohne Flackern).
+  // Stays after a reload (and is already set before the first paint, without flicker).
   await page.reload()
   await expect(html).toHaveAttribute('data-motion', 'reduce')
   await expect(html).toHaveAttribute('data-text-size', 'large')

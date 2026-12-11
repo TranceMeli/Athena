@@ -6,7 +6,7 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Athena.Api.Features.Identity;
 
-/// <summary>Erzeugt kurzlebige JWT-Access-Tokens (HS256). Enthalten sind nur sub, sid, jti und Rollen.</summary>
+/// <summary>Creates short-lived JWT access tokens (HS256). Only sub, sid, jti and roles are included.</summary>
 public sealed class TokenService(IOptions<AthenaOptions> options, TimeProvider timeProvider)
 {
     private readonly JsonWebTokenHandler _handler = new();

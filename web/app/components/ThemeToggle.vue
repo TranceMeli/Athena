@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const { theme, toggle, sync } = useTheme()
 
-// Anfangswert aus dem Boot-Skript (data-theme) uebernehmen, nach der Hydration.
+// Take over the initial value from the boot script (data-theme), after hydration.
 onMounted(sync)
 </script>
 

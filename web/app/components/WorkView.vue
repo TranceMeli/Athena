@@ -4,12 +4,12 @@ import { profilePath } from '~/utils/profile'
 import { trackFromWork } from '~/utils/player'
 import { creditParts, formatDuration, licenseUrl, workPath, type Work } from '~/utils/works'
 
-/** Darstellung eines Werks (oeffentliche Werkseite und Freundes-Link): Betrachter links, Angaben rechts. */
+/** Presentation of a work (public work page and friend link): viewer on the left, details on the right. */
 const props = defineProps<{
   work: Work
-  /** Ansicht ueber einen Freundes-Link: Hinweis anzeigen. */
+  /** View through a friend link: show the hint. */
   shared?: boolean
-  /** Zurueck zur Sammlung, ueber deren Freundes-Link das Werk geoeffnet wurde. */
+  /** Back to the collection through whose friend link the work was opened. */
   backTo?: { to: string, label: string }
 }>()
 
@@ -17,7 +17,7 @@ const route = useRoute()
 const auth = useAuth()
 const isOwner = computed(() => auth.user.value?.profile?.username?.toLowerCase() === props.work.author.username.toLowerCase())
 
-// Audio-Werke bekommen einen Player. Der Pfad (auch eines Freundes-Links) dient dem Mini-Player zum Zurueckfinden.
+// Audio works get a player. The path (also of a friend link) lets the mini player find its way back.
 const track = computed(() => (props.work.audio ? trackFromWork(props.work, props.work.audio, route.path) : null))
 const showViewer = computed(() => props.work.images.length > 0 || props.work.mediaKind !== 'Audio')
 </script>

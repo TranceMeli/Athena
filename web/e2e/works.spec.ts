@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { apiPost, pngBuffer, signedInUser } from './accounts'
 import { open, waitForHydration } from './helpers'
 
-/** Legt ein Werk per API an (schnell) und oeffnet seine Bearbeitungsseite im Studio. */
+/** Creates a work through the API (quickly) and opens its edit page in the studio. */
 async function createWork(page: Page, title: string) {
   const created = await apiPost<{ work: { id: string } }>(page, '/api/me/works', {
     title,
@@ -39,7 +39,7 @@ test('Create a work with an image, publish it and see it on the public pages', a
   await createWork(page, 'Blue Hour')
   await addImage(page, 'A blue street at dusk')
 
-  // Entwurf: Besucher sehen nichts.
+  // Draft: visitors see nothing.
   const visitor = await (await browser.newContext()).newPage()
   const draftResponse = await visitor.goto(`/@${user.username}/blue-hour`)
   expect(draftResponse?.status()).toBe(404)
@@ -57,14 +57,14 @@ test('Create a work with an image, publish it and see it on the public pages', a
   await expect(image).toBeVisible()
   expect(await image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
 
-  // Ein Besucher sieht das Werk serverseitig gerendert, mit Vorschau-Angaben.
+  // A visitor sees the work rendered on the server, with preview details.
   const response = await visitor.goto(`/@${user.username}/blue-hour`)
   expect(response?.status()).toBe(200)
   await expect(visitor).toHaveTitle(/^Blue Hour – E2E .+ – ATHENA$/)
   await expect(visitor.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article')
   await expect(visitor.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/api\/media\/profiles\/.+\.webp$/)
 
-  // Und auf dem Profil als Kachel.
+  // And on the profile as a tile.
   await visitor.goto(`/@${user.username}`)
   await waitForHydration(visitor)
   await visitor.getByRole('link', { name: /Blue Hour/ }).click()
@@ -97,7 +97,7 @@ test('The viewer zooms, switches images and shows license and dimensions', async
   await expect(license).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-nc/4.0/')
   await expect(license).toHaveAttribute('rel', /noopener/)
 
-  // Zoom per Schaltflaeche und Tastatur.
+  // Zoom by button and keyboard.
   const level = page.getByRole('status').filter({ hasText: /Zoom \d+%/ })
   await expect(level).toHaveText('Zoom 100%')
   await page.getByRole('button', { name: 'Zoom in' }).click()
@@ -113,11 +113,11 @@ test('The viewer zooms, switches images and shows license and dimensions', async
   await page.getByRole('button', { name: 'Fit to screen' }).click()
   await expect(level).toHaveText('Zoom 100%')
 
-  // Die Beschreibung steht auch als Text da.
+  // The description is also shown as text.
   await page.getByText('Image description', { exact: true }).click()
   await expect(page.getByText('First picture', { exact: true }).last()).toBeVisible()
 
-  // Wechsel per Vorschaubild und per Pfeiltaste.
+  // Switching by thumbnail and by arrow key.
   await page.getByRole('button', { name: 'Show image 2 of 2' }).click()
   await expect(page.getByText('Image 2 of 2', { exact: true }).first()).toBeVisible()
   await page.getByRole('group', { name: /Image 2 of 2/ }).focus()
@@ -145,7 +145,7 @@ test('A private link shows a private work and can be revoked', async ({ page, br
   await expect(visitor.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
   await expect(visitor.locator('meta[name="referrer"]')).toHaveAttribute('content', 'no-referrer')
 
-  // Auf der normalen Adresse bleibt es unsichtbar.
+  // On the normal address it stays invisible.
   const direct = await visitor.goto(`/@${user.username}/secret-sketch`)
   expect(direct?.status()).toBe(404)
 

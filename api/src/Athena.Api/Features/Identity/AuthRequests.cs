@@ -27,7 +27,7 @@ public sealed record ConfirmEmailChangeRequest(Guid? UserId, string? NewEmail, s
 
 public sealed record MeProfile(string Username, string DisplayName);
 
-/// <summary>Angemeldeter Benutzer, wie ihn das Frontend braucht (Antwort auf Login, Refresh und /api/me).</summary>
+/// <summary>Signed-in user as the frontend needs it (answer to login, refresh and /api/me).</summary>
 public sealed record MeResponse(Guid Id, string Email, string[] Roles, MeProfile? Profile);
 
 public sealed record SessionResponse(Guid Id, DateTimeOffset StartedAt, DateTimeOffset LastSeenAt, string? UserAgent, bool IsCurrent);
@@ -44,11 +44,11 @@ public static class AuthValidation
             return false;
         }
 
-        // Nur die nackte Adresse zulassen, keine Anzeigenamen wie "Name <a@b.de>".
+        // Allow only the bare address, no display names like "Name <a@b.de>".
         return MailAddress.TryCreate(email, out var parsed) && parsed.Address == email;
     }
 
-    /// <summary>Laengenpruefung eines neuen Passworts (Staerke prueft Identity). Gibt Fehlertexte zurueck, leer = ok.</summary>
+    /// <summary>Length check of a new password (Identity checks the strength). Returns error texts, empty = ok.</summary>
     public static string[] ValidateNewPassword(string? password)
     {
         if (string.IsNullOrEmpty(password))
@@ -61,7 +61,7 @@ public static class AuthValidation
             : [];
     }
 
-    /// <summary>Prueft die Felder der Registrierung, die nicht das Profil betreffen.</summary>
+    /// <summary>Checks the registration fields that do not concern the profile.</summary>
     public static Dictionary<string, string[]> ValidateRegistration(RegisterRequest request)
     {
         var errors = new Dictionary<string, string[]>();

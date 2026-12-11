@@ -1,4 +1,4 @@
-/** Typen und Hilfsfunktionen fuer Profile (spiegeln die API unter /api/profiles und /api/me/profile). */
+/** Types and helper functions for profiles (mirror the API under /api/profiles and /api/me/profile). */
 
 export interface ImageVariant {
   url: string
@@ -32,7 +32,7 @@ export interface Profile {
   commentsEnabled: boolean
 }
 
-// Grenzen wie in der API (ProfileValidation); die API prueft verbindlich, das Frontend hilft nur beim Ausfuellen.
+// Limits as in the API (ProfileValidation); the API checks authoritatively, the frontend only helps with filling in.
 export const BIO_MAX_LENGTH = 2000
 export const MAX_DISCIPLINES = 8
 export const MAX_LINKS = 8
@@ -43,12 +43,12 @@ export const AVATAR_MAX_BYTES = 5 * 1024 * 1024
 export const BANNER_MAX_BYTES = 10 * 1024 * 1024
 export const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp'
 
-/** Adresse der oeffentlichen Profilseite. */
+/** Address of the public profile page. */
 export function profilePath(username: string): string {
   return `/@${username}`
 }
 
-/** Fuer srcset: alle Varianten, aufsteigend nach Breite ("url 96w, url 256w"). */
+/** For srcset: all variants, ascending by width ("url 96w, url 256w"). */
 export function srcSet(image: ImageInfo | null | undefined): string | undefined {
   if (!image) {
     return undefined
@@ -59,7 +59,7 @@ export function srcSet(image: ImageInfo | null | undefined): string | undefined 
   return parts.length > 0 ? parts.join(', ') : undefined
 }
 
-/** Waehlt die erste vorhandene Variante aus der Wunschliste (z. B. ['m', 'l', 's']). */
+/** Picks the first available variant from the wish list (e.g. ['m', 'l', 's']). */
 export function pickVariant(image: ImageInfo | null | undefined, preferred: string[]): ImageVariant | undefined {
   if (!image) {
     return undefined
@@ -73,7 +73,7 @@ export function pickVariant(image: ImageInfo | null | undefined, preferred: stri
   return Object.values(image.variants)[0]
 }
 
-/** Kurzer Vorschautext (z. B. fuer die Meta-Beschreibung): Leerraum zusammenfassen, an Wortgrenze kuerzen. */
+/** Short preview text (e.g. for the meta description): collapse whitespace, shorten at a word boundary. */
 export function excerpt(text: string | null | undefined, max = 160): string {
   const clean = (text ?? '').replace(/\s+/g, ' ').trim()
   if (clean.length <= max) {
@@ -85,7 +85,7 @@ export function excerpt(text: string | null | undefined, max = 160): string {
   return `${base.replace(/[\s.,;:!?-]+$/, '')}…`
 }
 
-/** Macht aus einer relativen Adresse eine absolute (fuer Open-Graph-Bilder). Schon absolute bleiben unveraendert. */
+/** Turns a relative address into an absolute one (for Open Graph images). Already absolute ones stay unchanged. */
 export function absoluteUrl(origin: string, path: string): string {
   if (/^https?:\/\//i.test(path)) {
     return path
@@ -93,7 +93,7 @@ export function absoluteUrl(origin: string, path: string): string {
   return `${origin.replace(/\/+$/, '')}${path.startsWith('/') ? '' : '/'}${path}`
 }
 
-/** "5 MB" aus Bytes (nur ganze Megabyte, reicht fuer Hinweise). */
+/** "5 MB" from bytes (whole megabytes only, enough for hints). */
 export function megabytes(bytes: number): number {
   return Math.round(bytes / (1024 * 1024))
 }

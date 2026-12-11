@@ -1,41 +1,41 @@
-# Domänenmodell
+# Domain model
 
-Entitäten und Beziehungen von ATHENA, so wie sie in der Datenbank stehen (Stand Phase 6). Enums stehen als Text im Kommentar der jeweiligen Spalte, `text_array` ist eine PostgreSQL-Textliste.
+Entities and relationships of ATHENA as they are in the database (status Phase 6). Enums are listed as text in the comment of the respective column, `text_array` is a PostgreSQL text list.
 
-Regeln, die das Diagramm nicht ausdrückt:
+Rules the diagram does not express:
 
-- `CreativeWork`: `publish_at` gibt es nur bei `visibility = Draft` (CHECK). `featured_order` ist 1 bis 3 und je Profil eindeutig (nur wenn gesetzt). `slug` ist je Profil eindeutig, klein geschrieben und folgt dem Titel, bis `has_been_public` gesetzt ist. Der Slug `c` ist reserviert (Sammlungen liegen unter `/@name/c/…`). Die Disziplin ist nur ein Verweis über `discipline_slug` (Disziplinen sind Daten, aber kein Fremdschlüssel).
-- `media_kind = Audio`: genau eine Audiodatei (`audio_asset_id`), Cover sind normale `WorkImage`. Ein Audio-Werk kann erst `Public` werden, wenn die Datei da ist.
-- `WorkCollection`: `kind` ist `Collection` (freie Auswahl) oder `Series` (feste Reihe). Ein Werk gehört höchstens zu einer Serie (wird beim Speichern geprüft), aber zu beliebig vielen Sammlungen.
-- Freundes-Links (`WorkShareLink`, `CollectionShareLink`): gespeichert wird nur der Hash des Tokens. Ein Werk oder eine Sammlung hat höchstens einen aktiven Link, ein neuer widerruft den alten.
-- `Favorite`: `kind` ist `Work` oder `Collection`, `target_id` verweist auf das jeweilige Ziel (zwei Ziele, daher kein Fremdschlüssel; veraltete Einträge werden beim Lesen ignoriert). Favoriten und Folgen sieht nur der Nutzer selbst, es gibt keine Zähler.
-- Soft Delete (`deleted_at`) bei Werken und Sammlungen; endgültiges Entfernen kommt mit den Aufräumjobs (Phase 6).
+- `CreativeWork`: `publish_at` exists only with `visibility = Draft` (CHECK). `featured_order` is 1 to 3 and unique per profile (only when set). `slug` is unique per profile, lowercase and follows the title until `has_been_public` is set. The slug `c` is reserved (collections live under `/@name/c/…`). The discipline is only a reference through `discipline_slug` (disciplines are data, but not a foreign key).
+- `media_kind = Audio`: exactly one audio file (`audio_asset_id`), covers are ordinary `WorkImage` rows. An audio work can only become `Public` once the file exists.
+- `WorkCollection`: `kind` is `Collection` (free selection) or `Series` (fixed sequence). A work belongs to at most one series (checked on save), but to any number of collections.
+- Friend links (`WorkShareLink`, `CollectionShareLink`): only the hash of the token is stored. A work or collection has at most one active link; a new one revokes the old one.
+- `Favorite`: `kind` is `Work` or `Collection`, `target_id` points to the respective target (two targets, hence no foreign key; stale entries are ignored when reading). Only the user sees their own favorites and follows, there are no counters.
+- Soft delete (`deleted_at`) for works and collections; final removal is done by the cleanup jobs (Phase 6).
 
 ```mermaid
 erDiagram
-    User ||--|| ArtistProfile : "besitzt"
-    User ||--o{ RefreshToken : "hat Sitzungen"
-    User ||--o{ Favorite : "merkt"
-    User ||--o{ Follow : "folgt"
-    ArtistProfile ||--o{ Follow : "wird gefolgt"
-    ArtistProfile ||--o{ ExternalLink : "verlinkt"
-    ArtistProfile ||--o{ ArtistDiscipline : "übt aus"
-    Discipline ||--o{ ArtistDiscipline : "zugeordnet"
-    ArtistProfile ||--o{ MediaAsset : "lädt hoch"
-    MediaAsset ||--|{ MediaVariant : "hat"
-    ArtistProfile }o--o| MediaAsset : "Avatar und Banner"
-    ArtistProfile ||--o{ CreativeWork : "veröffentlicht"
+    User ||--|| ArtistProfile : "owns"
+    User ||--o{ RefreshToken : "has sessions"
+    User ||--o{ Favorite : "saves"
+    User ||--o{ Follow : "follows"
+    ArtistProfile ||--o{ Follow : "is followed"
+    ArtistProfile ||--o{ ExternalLink : "links to"
+    ArtistProfile ||--o{ ArtistDiscipline : "practices"
+    Discipline ||--o{ ArtistDiscipline : "assigned"
+    ArtistProfile ||--o{ MediaAsset : "uploads"
+    MediaAsset ||--|{ MediaVariant : "has"
+    ArtistProfile }o--o| MediaAsset : "avatar and banner"
+    ArtistProfile ||--o{ CreativeWork : "publishes"
     Discipline ||..o{ CreativeWork : "discipline_slug"
-    CreativeWork ||--o{ WorkImage : "zeigt"
-    MediaAsset ||--o| WorkImage : "Bilddatei"
-    CreativeWork }o--o| MediaAsset : "Audiodatei"
-    CreativeWork ||--o{ WorkShareLink : "teilbar über"
-    ArtistProfile ||--o{ WorkCollection : "kuratiert"
-    WorkCollection ||--o{ CollectionItem : "ordnet"
-    CreativeWork ||--o{ CollectionItem : "gehört zu"
-    WorkCollection ||--o{ CollectionShareLink : "teilbar über"
-    Favorite }o..o| CreativeWork : "Ziel Werk"
-    Favorite }o..o| WorkCollection : "Ziel Sammlung"
+    CreativeWork ||--o{ WorkImage : "shows"
+    MediaAsset ||--o| WorkImage : "image file"
+    CreativeWork }o--o| MediaAsset : "audio file"
+    CreativeWork ||--o{ WorkShareLink : "shareable via"
+    ArtistProfile ||--o{ WorkCollection : "curates"
+    WorkCollection ||--o{ CollectionItem : "orders"
+    CreativeWork ||--o{ CollectionItem : "belongs to"
+    WorkCollection ||--o{ CollectionShareLink : "shareable via"
+    Favorite }o..o| CreativeWork : "target work"
+    Favorite }o..o| WorkCollection : "target collection"
 
     User {
         uuid id PK
@@ -47,9 +47,9 @@ erDiagram
     RefreshToken {
         uuid id PK
         uuid user_id FK
-        uuid family_id "Sitzung"
+        uuid family_id "session"
         string token_hash UK
-        datetime session_started_at "begrenzt die Gesamtdauer"
+        datetime session_started_at "limits the total duration"
         datetime expires_at
         datetime used_at
         datetime revoked_at
@@ -60,9 +60,9 @@ erDiagram
     ArtistProfile {
         uuid id PK
         uuid user_id FK
-        string username UK "immer klein geschrieben"
+        string username UK "always lowercase"
         string display_name
-        string bio "reiner Text, max 2000 Zeichen"
+        string bio "plain text, max 2000 characters"
         uuid avatar_asset_id FK
         uuid banner_asset_id FK
         bool comments_enabled
@@ -73,7 +73,7 @@ erDiagram
         uuid id PK
         uuid profile_id FK
         string label
-        string url "nur https"
+        string url "https only"
         int sort_order
     }
     Discipline {
@@ -93,13 +93,13 @@ erDiagram
         uuid owner_profile_id FK
         string role "Avatar, Banner, Work, Audio"
         string content_type "image/webp, audio/mpeg, audio/wav"
-        int duration_seconds "nur Audio"
+        int duration_seconds "audio only"
         datetime created_at
     }
     MediaVariant {
         uuid id PK
         uuid asset_id FK
-        string name "s, m, l oder audio"
+        string name "s, m, l or audio"
         string storage_key UK
         int width
         int height
@@ -109,23 +109,23 @@ erDiagram
         uuid id PK
         uuid profile_id FK
         string title
-        string slug "je Profil eindeutig"
+        string slug "unique per profile"
         string description
         string discipline_slug
         int year
-        string medium "Technik, Freitext"
-        string dimensions "Freitext"
+        string medium "technique, free text"
+        string dimensions "free text"
         string license "all-rights-reserved, cc-by, ..."
         string media_kind "Image, Audio"
-        string genre "nur Audio"
-        text_array credits "nur Audio"
-        string transcript "nur Audio"
+        string genre "audio only"
+        text_array credits "audio only"
+        string transcript "audio only"
         uuid audio_asset_id FK
         text_array tags
         string visibility "Draft, Public, Private"
-        datetime publish_at "nur bei Draft"
+        datetime publish_at "only for Draft"
         bool has_been_public
-        int featured_order "1 bis 3, Highlight"
+        int featured_order "1 to 3, highlight"
         datetime created_at
         datetime updated_at
         datetime deleted_at
@@ -134,7 +134,7 @@ erDiagram
         uuid id PK
         uuid work_id FK
         uuid asset_id FK
-        int position "erstes Bild ist das Titelbild"
+        int position "first image is the cover"
         string alt_text
     }
     WorkShareLink {
@@ -150,10 +150,10 @@ erDiagram
         uuid profile_id FK
         string kind "Collection, Series"
         string title
-        string slug "je Profil eindeutig"
+        string slug "unique per profile"
         string description
         string visibility "Draft, Public, Private"
-        datetime publish_at "nur bei Draft"
+        datetime publish_at "only for Draft"
         datetime created_at
         datetime updated_at
         datetime deleted_at
@@ -184,30 +184,30 @@ erDiagram
     }
 ```
 
-## Kommentare, Meldungen und Anfragen (Phase 5)
+## Comments, reports and inquiries (Phase 5)
 
-- `Comment`: `profile_id` ist immer das Profil, dem das Ziel gehört; `work_id` ist leer bei Kommentaren auf dem Profil. Antworten nur auf Hauptkommentare (`parent_id` leer, eine Ebene). Gelöscht heißt `status = Deleted` und leerer Text. `author_user_id` wird leer, wenn das Konto des Autors gelöscht wird (Kommentar bleibt anonym). Keine IP-Speicherung. `seen_by_owner_at` leer = neu im Posteingang.
-- `CommentReport`: Meldung eines sichtbaren Kommentars durch einen Nutzer, je Nutzer und Kommentar einmal. `resolved_at` setzt der Admin.
-- `Inquiry`: Anfrage eines Besuchers an einen Künstler. Wird das Werk gelöscht, bleibt die Anfrage (Verweis wird leer).
+- `Comment`: `profile_id` is always the profile that owns the target; `work_id` is empty for comments on the profile. Replies only to top-level comments (`parent_id` empty, one level). Deleted means `status = Deleted` and an empty body. `author_user_id` becomes empty when the author's account is deleted (the comment stays anonymous). No IP storage. `seen_by_owner_at` empty = new in the inbox.
+- `CommentReport`: a user's report of a visible comment, once per user and comment. The admin sets `resolved_at`.
+- `Inquiry`: a visitor's inquiry to an artist. If the work is deleted, the inquiry stays (the reference becomes empty).
 
 ```mermaid
 erDiagram
-    User ||--o{ Comment : "schreibt"
-    ArtistProfile ||--o{ Comment : "Ziel Profil oder Werk"
-    CreativeWork |o--o{ Comment : "Ziel Werk"
-    Comment |o--o{ Comment : "Antwort"
-    Comment ||--o{ CommentReport : "gemeldet"
-    User ||--o{ CommentReport : "meldet"
-    ArtistProfile ||--o{ Inquiry : "erhält"
-    CreativeWork |o--o{ Inquiry : "bezieht sich auf"
+    User ||--o{ Comment : "writes"
+    ArtistProfile ||--o{ Comment : "target profile or work"
+    CreativeWork |o--o{ Comment : "target work"
+    Comment |o--o{ Comment : "reply"
+    Comment ||--o{ CommentReport : "reported"
+    User ||--o{ CommentReport : "reports"
+    ArtistProfile ||--o{ Inquiry : "receives"
+    CreativeWork |o--o{ Inquiry : "refers to"
 
     Comment {
         uuid id PK
-        uuid author_user_id FK "leer nach Kontolöschung"
+        uuid author_user_id FK "empty after account deletion"
         uuid profile_id FK
         uuid work_id FK
         uuid parent_id FK
-        string body "reiner Text, max 2000"
+        string body "plain text, max 2000"
         string status "Visible, Hidden, Deleted"
         datetime created_at
         datetime edited_at

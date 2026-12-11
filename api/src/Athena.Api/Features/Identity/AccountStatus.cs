@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athena.Api.Features.Identity;
 
-/// <summary>Ein Konto ist aktiv, wenn es existiert und die E-Mail-Adresse bestaetigt ist.</summary>
+/// <summary>An account is active if it exists and the email address is confirmed.</summary>
 public sealed class AccountStatus(UserManager<AppUser> users) : IAccountStatus
 {
     public async Task<bool> IsActiveAsync(Guid userId, CancellationToken cancellationToken)

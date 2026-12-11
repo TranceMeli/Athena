@@ -133,13 +133,13 @@ public class ConversationsApiTests(ApiFixture fixture) : IClassFixture<ApiFixtur
         Assert.Equal("Second draft", edited.GetProperty("body").GetString());
         Assert.NotEqual(JsonValueKind.Null, edited.GetProperty("editedAt").ValueKind);
 
-        // Der Kuenstler blendet aus: fuer Besucher weg, wieder einblendbar.
+        // The artist hides: gone for visitors, can be shown again.
         Assert.Equal(HttpStatusCode.NoContent, (await artist.PutAsync($"/api/me/comments/{mine}/hidden", new { hidden = true })).StatusCode);
         Assert.Equal(0, (await List(stranger, path)).GetProperty("items").GetArrayLength());
         Assert.Equal(HttpStatusCode.NoContent, (await artist.PutAsync($"/api/me/comments/{mine}/hidden", new { hidden = false })).StatusCode);
         Assert.Equal(1, (await List(stranger, path)).GetProperty("items").GetArrayLength());
 
-        // Eine geloeschte Wurzel mit Antwort bleibt als Platzhalter ohne Text und Namen; ohne Antwort verschwindet sie.
+        // A deleted root with a reply stays as a placeholder without text and name; without a reply it disappears.
         await Comment(artist, path, "Answer", mine);
         Assert.Equal(HttpStatusCode.NoContent, (await fan.DeleteAsync($"/api/me/comments/{mine}")).StatusCode);
         var placeholder = (await List(stranger, path)).GetProperty("items")[0];
@@ -149,7 +149,7 @@ public class ConversationsApiTests(ApiFixture fixture) : IClassFixture<ApiFixtur
         Assert.Equal("Answer", placeholder.GetProperty("replies")[0].GetProperty("body").GetString());
 
         var lone = await Comment(fan, path, "Alone");
-        Assert.Equal(HttpStatusCode.NoContent, (await artist.DeleteAsync($"/api/me/comments/{lone}")).StatusCode); // Besitzer darf loeschen
+        Assert.Equal(HttpStatusCode.NoContent, (await artist.DeleteAsync($"/api/me/comments/{lone}")).StatusCode); // the owner may delete
         Assert.Equal(1, (await List(stranger, path)).GetProperty("items").GetArrayLength());
     }
 
@@ -160,7 +160,7 @@ public class ConversationsApiTests(ApiFixture fixture) : IClassFixture<ApiFixtur
         var (fan, fanUser) = await fixture.CreateLoggedInUserAsync();
         var slug = await CreateWork(artist, "Open");
         await Comment(fan, $"/api/profiles/{user.Username}/works/{slug}/comments", "Nice");
-        await Comment(artist, $"/api/profiles/{user.Username}/comments", "My own note"); // eigener Kommentar ist nie neu
+        await Comment(artist, $"/api/profiles/{user.Username}/comments", "My own note"); // your own comment is never new
 
         var inbox = await Json(await artist.GetAsync("/api/me/comments/inbox"));
         Assert.Equal(1, inbox.GetProperty("unseen").GetInt32());
@@ -183,7 +183,7 @@ public class ConversationsApiTests(ApiFixture fixture) : IClassFixture<ApiFixtur
         var path = $"/api/profiles/{user.Username}/comments";
         var rude = await Comment(fan, path, "Rude words");
 
-        Assert.Equal(HttpStatusCode.NotFound, (await fan.PostAsync($"/api/me/comments/{rude}/report", new { reason = "Self" })).StatusCode); // nicht den eigenen
+        Assert.Equal(HttpStatusCode.NotFound, (await fan.PostAsync($"/api/me/comments/{rude}/report", new { reason = "Self" })).StatusCode); // not your own
         Assert.Equal(HttpStatusCode.BadRequest, (await reporter.PostAsync($"/api/me/comments/{rude}/report", new { reason = "" })).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await reporter.PostAsync($"/api/me/comments/{rude}/report", new { reason = "Insulting" })).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await reporter.PostAsync($"/api/me/comments/{rude}/report", new { reason = "Insulting" })).StatusCode); // doppelt: nichts
@@ -199,7 +199,7 @@ public class ConversationsApiTests(ApiFixture fixture) : IClassFixture<ApiFixtur
 
         var adminClient = fixture.NewClient();
         Assert.True((await adminClient.PostAsync("/api/auth/login", new { email = adminUser.Email, password = adminUser.Password })).IsSuccessStatusCode);
-        await Totp.EnableAsync(adminClient); // Admin-Endpunkte verlangen die Zwei-Faktor-Anmeldung
+        await Totp.EnableAsync(adminClient); // admin endpoints require two-step verification
 
         var reports = await Json(await adminClient.GetAsync("/api/admin/reports"));
         var mine = reports.EnumerateArray().Single(r => r.GetProperty("commentId").GetGuid() == rude);
@@ -263,7 +263,7 @@ public class ConversationsApiTests(ApiFixture fixture) : IClassFixture<ApiFixtur
         Assert.True(errors.TryGetProperty("kind", out _) && errors.TryGetProperty("name", out _)
             && errors.TryGetProperty("email", out _) && errors.TryGetProperty("message", out _));
 
-        // Honeypot: scheinbar erfolgreich, aber nichts gespeichert und keine Mail.
+        // Honeypot: apparently successful, but nothing stored and no mail.
         var before = fixture.Emails.Messages.Count;
         var bot = await visitor.PostAsync(path, new { kind = "other", name = "Bot", email = "bot@example.org", message = "Buy cheap watches now", website = "http://spam.example" });
         Assert.Equal(HttpStatusCode.NoContent, bot.StatusCode);

@@ -15,7 +15,7 @@ public class AuthValidationTests
     [Theory]
     [InlineData(null)]
     [InlineData("")]
-    [InlineData("keine-mail")]
+    [InlineData("no-email")]
     [InlineData("a@")]
     [InlineData("Name <mira@example.com>")]
     public void Malformed_email_addresses_are_invalid(string? email)
@@ -54,7 +54,7 @@ public class AuthValidationTests
     public void Complete_valid_registration_has_no_errors()
     {
         var errors = AuthValidation.ValidateRegistration(new RegisterRequest(
-            "mira@example.com", "ein-langes-passwort-123", "mira", "Mira", true));
+            "mira@example.com", "a-long-password-123", "mira", "Mira", true));
 
         Assert.Empty(errors);
     }

@@ -8,7 +8,7 @@ using Microsoft.Extensions.Options;
 
 namespace Athena.Api.Features.Identity;
 
-/// <summary>Ein sicherheitsrelevantes Ereignis. Keine IP, keine E-Mail, keine Inhalte. Die Konto-Id hat keinen Fremdschluessel und bleibt nach einer Kontoloeschung nur als Zahl stehen.</summary>
+/// <summary>A security-relevant event. No IP, no email, no content. The account id has no foreign key and remains only as a number after an account deletion.</summary>
 public sealed class AuditEvent
 {
     public Guid Id { get; set; }
@@ -65,7 +65,7 @@ public static class AuditEndpoints
     }
 }
 
-/// <summary>Loescht Protokolleintraege nach der Aufbewahrungsfrist (Standard 365 Tage), einmal am Tag.</summary>
+/// <summary>Deletes log entries after the retention period (default 365 days), once a day.</summary>
 public sealed class AuditPurgeService(IServiceScopeFactory scopes, TimeProvider time, IOptions<AthenaOptions> options, ILogger<AuditPurgeService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)

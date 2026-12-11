@@ -1,96 +1,96 @@
-# Zwei-Faktor-Anmeldung und Sicherheitsprotokoll
+# Two-step verification and security log
 
-Stand Phase 6. Die Zwei-Faktor-Anmeldung (TOTP, Authenticator-App) ist für alle Nutzer freiwillig und für Admin-Endpunkte Pflicht. Das Sicherheitsprotokoll speichert nur Ereignisname, Zeit, Konto-Id und eine kurze Angabe, keine IP und keine E-Mail-Adresse.
+Status Phase 6. Two-step verification (TOTP, authenticator app) is optional for all users and required for admin endpoints. The security log stores only the event name, time, account id and a short note, no IP and no email address.
 
-## Einrichten
+## Setting up
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as Nutzer
-    participant W as Browser (Konto-Seite)
+    actor U as User
+    participant W as Browser (account page)
     participant A as API (MfaEndpoints)
     participant I as ASP.NET Identity
-    participant L as Sicherheitsprotokoll
+    participant L as Security log
 
     U->>W: "Set up two-step verification"
     W->>A: POST /api/me/mfa/setup
-    A->>I: Authenticator-Schlüssel neu erzeugen
-    A-->>W: Schlüssel (in Vierergruppen) und otpauth-Adresse
-    U->>U: Schlüssel in der Authenticator-App eintragen
-    U->>W: 6-stelligen Code eingeben
+    A->>I: Generate a new authenticator key
+    A-->>W: Key (in groups of four) and otpauth address
+    U->>U: Enter the key in the authenticator app
+    U->>W: Enter the 6-digit code
     W->>A: POST /api/me/mfa/enable (code)
-    A->>I: Code prüfen (30 s, SHA-1)
-    alt Code stimmt
-        A->>I: Zwei-Faktor einschalten, 10 Wiederherstellungscodes erzeugen
+    A->>I: Verify the code (30 s, SHA-1)
+    alt Code is correct
+        A->>I: Switch two-step on, generate 10 recovery codes
         A->>L: mfa_enabled
-        A-->>W: 200 mit Wiederherstellungscodes (einmalig sichtbar)
-    else Code falsch
+        A-->>W: 200 with recovery codes (visible once)
+    else Code is wrong
         A-->>W: 400 invalid_mfa_code
     end
 ```
 
-## Anmeldung mit Zwei-Faktor
+## Signing in with two-step verification
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as Nutzer
-    participant W as Browser (Anmeldeseite)
-    participant A as API (Login)
+    actor U as User
+    participant W as Browser (sign-in page)
+    participant A as API (login)
     participant I as ASP.NET Identity
 
-    U->>W: E-Mail und Passwort
+    U->>W: Email and password
     W->>A: POST /api/auth/login
-    A->>I: Konto gesperrt? Passwort prüfen
-    alt Passwort falsch oder Konto gesperrt
-        A-->>W: 401 (gleiche Antwort für beides)
-    else Passwort richtig und Zwei-Faktor aus
-        A-->>W: 200, Cookies setzen
-    else Passwort richtig und Zwei-Faktor an, kein Code
+    A->>I: Account locked? Check the password
+    alt Password wrong or account locked
+        A-->>W: 401 (same answer for both)
+    else Password right and two-step off
+        A-->>W: 200, set cookies
+    else Password right and two-step on, no code
         A-->>W: 401 mfa_required
-        W->>U: Feld "Authentication code" einblenden
-        U->>W: Code aus der App oder Wiederherstellungscode
-        W->>A: POST /api/auth/login (mit code)
-        alt App-Code gültig
-            A-->>W: 200, Cookies setzen
-        else Wiederherstellungscode gültig
-            A->>I: Code verbrauchen (nur einmal nutzbar)
-            A-->>W: 200, Cookies setzen
-        else Code falsch
-            A->>I: Fehlversuch zählen (Sperre nach mehreren)
+        W->>U: Show the field "Authentication code"
+        U->>W: Code from the app or a recovery code
+        W->>A: POST /api/auth/login (with code)
+        alt App code valid
+            A-->>W: 200, set cookies
+        else Recovery code valid
+            A->>I: Redeem the code (usable only once)
+            A-->>W: 200, set cookies
+        else Code wrong
+            A->>I: Count the failed attempt (lockout after several)
             A-->>W: 401 invalid_mfa_code
         end
     end
 ```
 
-## Admin-Endpunkte und Protokoll
+## Admin endpoints and log
 
 ```mermaid
 flowchart TD
-    Req["Anfrage an /api/admin/..."] --> Auth{"Angemeldet?"}
-    Auth -- nein --> R401["401"]
-    Auth -- ja --> Role{"Rolle Admin?"}
-    Role -- nein --> R403a["403"]
-    Role -- ja --> Mfa{"Zwei-Faktor aktiv?<br/>(AdminMfaHandler)"}
-    Mfa -- nein --> R403b["403<br/>Hinweis: in der Kontoübersicht einschalten"]
-    Mfa -- ja --> Ok["Endpunkt wird ausgeführt"]
-    Ok --> Log["Protokoll: report_resolved"]
+    Req["Request to /api/admin/..."] --> Auth{"Signed in?"}
+    Auth -- no --> R401["401"]
+    Auth -- yes --> Role{"Role Admin?"}
+    Role -- no --> R403a["403"]
+    Role -- yes --> Mfa{"Two-step active?<br/>(AdminMfaHandler)"}
+    Mfa -- no --> R403b["403<br/>Hint: switch it on in the account overview"]
+    Mfa -- yes --> Ok["Endpoint runs"]
+    Ok --> Log["Log: report_resolved"]
 
-    subgraph Ereignisse["Ereignisse im Sicherheitsprotokoll"]
+    subgraph Events["Events in the security log"]
         E1["password_changed, password_reset"]
         E2["email_changed"]
         E3["mfa_enabled, mfa_disabled"]
         E4["account_deleted"]
         E5["report_resolved"]
     end
-    Log -.-> Ereignisse
-    Purge["Aufräumjob täglich:<br/>Einträge älter als 365 Tage löschen"] -.-> Ereignisse
+    Log -.-> Events
+    Purge["Daily cleanup job:<br/>delete entries older than 365 days"] -.-> Events
 ```
 
-Hinweise:
+Notes:
 
-- Das Ausschalten verlangt Passwort und einen Code. Danach wird der Schlüssel verworfen.
-- Wiederherstellungscodes werden einmalig angezeigt und nach Gebrauch ungültig.
-- Ein Admin ohne Zwei-Faktor kann sich anmelden, sieht aber auf Admin-Seiten nur den Hinweis zum Einschalten.
-- Die Seite `/admin/audit` zeigt die letzten 200 Ereignisse, nur für Admins.
+- Switching it off requires the password and a code. Afterwards the key is discarded.
+- Recovery codes are shown once and become invalid after use.
+- An admin without two-step verification can sign in, but sees only the hint to switch it on on admin pages.
+- The page `/admin/audit` shows the latest 200 events, for admins only.

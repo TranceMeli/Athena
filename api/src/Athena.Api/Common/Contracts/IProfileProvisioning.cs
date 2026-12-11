@@ -7,14 +7,14 @@ public enum ProvisionOutcome
 }
 
 /// <summary>
-/// Vertrag zwischen den Modulen Identity und Profiles: Bei der Registrierung legt das
-/// Profiles-Modul das Kuenstlerprofil an, ohne dass sich beide Module direkt kennen.
+/// Contract between the modules Identity and Profiles: on registration the
+/// Profiles module creates the artist profile, without the two modules knowing each other directly.
 /// </summary>
 public interface IProfileProvisioning
 {
-    /// <summary>Formale Pruefung von Benutzername und Kuenstlername. Leer = gueltig.</summary>
+    /// <summary>Formal check of username and artist name. Empty = valid.</summary>
     IReadOnlyDictionary<string, string[]> Validate(string? username, string? displayName);
 
-    /// <summary>Legt das Profil an. Speichert sofort (gehoert zur Transaktion des Aufrufers).</summary>
+    /// <summary>Creates the profile. Saves immediately (part of the caller's transaction).</summary>
     Task<ProvisionOutcome> CreateAsync(Guid userId, string username, string displayName, CancellationToken cancellationToken);
 }

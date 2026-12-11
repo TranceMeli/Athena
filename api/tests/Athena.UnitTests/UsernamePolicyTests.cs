@@ -9,7 +9,7 @@ public class UsernamePolicyTests
     [InlineData("mira-valen")]
     [InlineData("mira_valen_2")]
     [InlineData("abc")]
-    [InlineData("Mira")] // wird zu "mira" normalisiert
+    [InlineData("Mira")] // is normalized to "mira"
     public void Valid_usernames_are_accepted(string username)
     {
         Assert.Empty(UsernamePolicy.ValidateUsername(username));

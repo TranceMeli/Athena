@@ -3,15 +3,15 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Athena.Api.Features.Disciplines;
 
-/// <summary>Kreative Disziplin (Musik, Malerei, Fotografie, ...). Daten statt Code: neue Disziplinen entstehen ohne Frontend-Aenderung.</summary>
+/// <summary>Creative discipline (music, painting, photography, ...). Data instead of code: new disciplines appear without frontend changes.</summary>
 public sealed class Discipline
 {
     public Guid Id { get; set; }
 
-    /// <summary>Stabile Kennung (URL- und API-tauglich), z. B. "music-audio".</summary>
+    /// <summary>Stable identifier (usable in URL and API), e.g. "music-audio".</summary>
     public string Slug { get; set; } = "";
 
-    /// <summary>Uebersetzungsschluessel des Anzeigenamens, z. B. "disciplines.music-audio".</summary>
+    /// <summary>Translation key of the display name, e.g. "disciplines.music-audio".</summary>
     public string NameKey { get; set; } = "";
 
     public int SortOrder { get; set; }
@@ -19,7 +19,7 @@ public sealed class Discipline
     public bool IsActive { get; set; } = true;
 }
 
-/// <summary>Zuordnung Profil und Disziplin. Die Beziehung zum Profil wird in AthenaDbContext konfiguriert.</summary>
+/// <summary>Assignment of profile and discipline. The relationship to the profile is configured in AthenaDbContext.</summary>
 public sealed class ArtistDiscipline
 {
     public Guid ProfileId { get; set; }
@@ -40,7 +40,7 @@ public sealed class DisciplineConfiguration : IEntityTypeConfiguration<Disciplin
         builder.Property(d => d.NameKey).HasMaxLength(80).IsRequired();
         builder.HasIndex(d => d.Slug).IsUnique();
 
-        // Startdaten. Weitere Disziplinen kommen ueber Migrationen oder spaeter ueber die Verwaltung.
+        // Seed data. Further disciplines come through migrations or later through administration.
         builder.HasData(
             Seed(1, "music-audio", 10),
             Seed(2, "traditional-art", 20),
@@ -49,17 +49,18 @@ public sealed class DisciplineConfiguration : IEntityTypeConfiguration<Disciplin
             Seed(5, "cgi-3d", 50),
             Seed(6, "motion-video", 60),
             Seed(7, "graphic-design", 70),
-            Seed(8, "architecture", 80),
+            // Hidden for now: architectural photography belongs to Photography (tag), see decision of 2026-12-11.
+            Seed(8, "architecture", 80, isActive: false),
             Seed(9, "writing", 90));
     }
 
-    private static Discipline Seed(int number, string slug, int sortOrder) => new()
+    private static Discipline Seed(int number, string slug, int sortOrder, bool isActive = true) => new()
     {
         Id = new Guid($"0194a6f1-0000-7000-8000-{number:D12}"),
         Slug = slug,
         NameKey = $"disciplines.{slug}",
         SortOrder = sortOrder,
-        IsActive = true,
+        IsActive = isActive,
     };
 }
 

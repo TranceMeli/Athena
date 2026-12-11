@@ -6,7 +6,7 @@ const { mode, setMode, sync } = useTheme()
 const { prefs, load, update, reset } = usePreferences()
 useHead({ title: () => `${t('prefs.title')} – ${t('app.name')}` })
 
-// Einstellungen gibt es nur im Browser: nach der Hydration einlesen.
+// Settings exist only in the browser: read them after hydration.
 onMounted(() => {
   sync()
   load()

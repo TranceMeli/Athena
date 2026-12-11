@@ -4,13 +4,13 @@ import { open } from '../e2e/helpers'
 
 const out = '../docs/screenshots'
 
-/** Screenshot ohne die Nuxt-DevTools-Anzeige unten rechts. */
+/** Screenshot without the Nuxt DevTools badge in the bottom right corner. */
 async function shot(page: Page, name: string, fullPage = false) {
   await page.addStyleTag({ content: 'nuxt-error-overlay-badge, devframes-onboard, #nuxt-devtools-anchor { display: none !important }' })
   await page.screenshot({ path: `${out}/${name}.png`, fullPage })
 }
 
-test('Screenshots fuer docs/tests.md', async ({ page }) => {
+test('Screenshots for docs/tests.md', async ({ page }) => {
   await open(page, '/')
   await shot(page, 'home')
 

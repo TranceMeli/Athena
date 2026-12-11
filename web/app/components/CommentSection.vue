@@ -4,13 +4,13 @@ import type { CommentItem, CommentList } from '~/utils/conversations'
 import { profilePath } from '~/utils/profile'
 
 /**
- * Kommentare unter einem Profil oder Werk. Lesen darf jeder, schreiben nur angemeldete Nutzer.
- * Antworten gehen eine Ebene tief. Autoren bearbeiten und loeschen ihre Kommentare, der Besitzer blendet aus oder loescht,
- * alle anderen melden. Der Bereich wird nur im Browser geladen (er ist persoenlich: "mein Kommentar").
+ * Comments below a profile or work. Anyone may read, only signed-in users may write.
+ * Replies go one level deep. Authors edit and delete their comments, the owner hides or deletes,
+ * everyone else reports. The area is loaded only in the browser (it is personal: "my comment").
  */
 const props = defineProps<{
   username: string
-  /** Slug des Werks; ohne Angabe sind es die Kommentare des Profils. */
+  /** Slug of the work; without it these are the comments of the profile. */
   slug?: string
 }>()
 

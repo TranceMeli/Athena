@@ -153,7 +153,7 @@ public static class CommentEndpoints
         var items = all
             .Where(c => c.ParentId is null)
             .Select(c => (Comment: c, Children: replies[c.Id].Select(r => Map(r, [])).ToList()))
-            .Where(x => x.Comment.Status == CommentStatus.Visible || x.Children.Count > 0) // geloeschte nur mit Antworten
+            .Where(x => x.Comment.Status == CommentStatus.Visible || x.Children.Count > 0) // deleted ones only with replies
             .Take(MaxRoots)
             .Select(x => Map(x.Comment, x.Children))
             .ToList();
@@ -205,7 +205,7 @@ public static class CommentEndpoints
             Body = body,
             Status = CommentStatus.Visible,
             CreatedAt = now,
-            SeenByOwnerAt = target.Profile.UserId == userId ? now : null, // eigene Kommentare sind nie "neu"
+            SeenByOwnerAt = target.Profile.UserId == userId ? now : null, // your own comments are never "new"
         };
         db.Comments.Add(comment);
         await db.SaveChangesAsync(ct);
@@ -240,7 +240,7 @@ public static class CommentEndpoints
         return Results.NoContent();
     }
 
-    /// <summary>Loeschen darf der Autor und der Besitzer des Profils. Der Text wird entfernt, nicht nur versteckt.</summary>
+    /// <summary>The author and the owner of the profile may delete. The text is removed, not just hidden.</summary>
     private static async Task<IResult> Delete(Guid id, ClaimsPrincipal user, AthenaDbContext db, IProfileLookup profiles, CancellationToken ct)
     {
         var userId = user.GetUserId()!.Value;
@@ -305,7 +305,7 @@ public static class CommentEndpoints
         return Results.NoContent();
     }
 
-    // ---------- Posteingang des Kuenstlers ----------
+    // ---------- Artist's inbox ----------
 
     private static async Task<IResult> Inbox(ClaimsPrincipal user, AthenaDbContext db, IProfileLookup profiles, IPortfolio portfolio, CancellationToken ct)
     {
@@ -438,7 +438,7 @@ public static class CommentEndpoints
 
     private sealed record Target(ProfileRef Profile, PortfolioWork? Work);
 
-    /// <summary>Ziel eines Kommentars: das Profil eines aktiven Kontos oder ein oeffentliches Werk darin. Sonst null (404).</summary>
+    /// <summary>Target of a comment: the profile of an active account or a public work in it. Otherwise null (404).</summary>
     private static async Task<Target?> ResolveAsync(
         string username, string? slug, IProfileLookup profiles, IAccountStatus accounts, IPortfolio portfolio, CancellationToken ct)
     {

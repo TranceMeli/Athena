@@ -3,7 +3,7 @@ import type { Work } from '~/utils/works'
 import type { CheckItem, WizardForm } from '~/utils/wizard'
 import { canPublish } from '~/utils/wizard'
 
-/** Vorschau, wie das Werk in Listen erscheint, plus Checkliste. Das Titelbild wird nie beschnitten. */
+/** Preview of how the work appears in lists, plus the checklist. The cover image is never cropped. */
 const props = defineProps<{
   work: Work
   title: string

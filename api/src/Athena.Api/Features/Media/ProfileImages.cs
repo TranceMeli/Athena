@@ -18,7 +18,7 @@ public sealed class ProfileImages(
     public async Task<ImageSaveResult> SaveAsync(
         Guid ownerProfileId, ProfileImageKind kind, Stream content, CancellationToken cancellationToken)
     {
-        // Werkbilder zaehlen gegen den Speicher des Profils; Avatar und Banner werden ersetzt und sind klein.
+        // Work images count against the storage of the profile; avatar and banner are replaced and are small.
         if (kind == ProfileImageKind.Work && await IsStorageFullAsync(ownerProfileId, cancellationToken))
         {
             return new ImageSaveResult(null, ImageError.QuotaExceeded);
@@ -36,7 +36,7 @@ public sealed class ProfileImages(
             return new ImageSaveResult(null, ImageError.TooLarge);
         }
 
-        // Dekodieren und Kodieren sind rechenintensiv: nicht auf dem Request-Thread.
+        // Decoding and encoding are compute-intensive: not on the request thread.
         var processed = await Task.Run(() => ImageProcessor.Process(data, kind), cancellationToken);
         if (processed.Variants is null)
         {
@@ -78,7 +78,7 @@ public sealed class ProfileImages(
         }
         catch
         {
-            // Nichts halb gespeichert zuruecklassen.
+            // Do not leave anything half-saved behind.
             foreach (var key in savedKeys)
             {
                 await TryDeleteFileAsync(key);
@@ -124,7 +124,7 @@ public sealed class ProfileImages(
         db.MediaAssets.Remove(asset);
         await db.SaveChangesAsync(cancellationToken);
 
-        // Dateien erst nach dem Datenbankeintrag loeschen: schlimmstenfalls bleibt eine verwaiste Datei, nie ein toter Verweis.
+        // Delete files only after the database entry: at worst an orphaned file remains, never a dead reference.
         foreach (var variant in asset.Variants)
         {
             await TryDeleteFileAsync(variant.StorageKey);
@@ -151,7 +151,7 @@ public sealed class ProfileImages(
         }
     }
 
-    /// <summary>Liest hoechstens maxBytes. Ist der Inhalt groesser, wird null zurueckgegeben (statt alles in den Speicher zu laden).</summary>
+    /// <summary>Reads at most maxBytes. If the content is larger, null is returned (instead of loading everything into memory).</summary>
     private static async Task<byte[]?> ReadLimitedAsync(Stream content, int maxBytes, CancellationToken cancellationToken)
     {
         using var buffer = new MemoryStream();

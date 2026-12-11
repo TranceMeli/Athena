@@ -13,14 +13,14 @@ internal sealed record ProcessResult(IReadOnlyList<ProcessedVariant>? Variants, 
 }
 
 /// <summary>
-/// Prueft hochgeladene Bilder und erzeugt daraus die Varianten.
+/// Checks uploaded images and creates the variants from them.
 ///
-/// Sicherheit und Datenschutz:
-/// - Das Format wird am Inhalt erkannt (JPEG, PNG, WebP), nie am Dateinamen oder Content-Type des Clients.
-/// - Groessen- und Pixelgrenzen schuetzen vor "Dekompressionsbomben".
-/// - Das Bild wird komplett neu kodiert (WebP). Dadurch verschwinden EXIF, GPS-Daten, Kamerainformationen
-///   und eingebettete Profile; was ausgeliefert wird, ist immer eigener, bekannter Inhalt.
-/// - Die EXIF-Drehung wird vorher angewendet, damit das Bild nicht auf der Seite liegt.
+/// Security and privacy:
+/// - The format is detected from the content (JPEG, PNG, WebP), never from the file name or content type of the client.
+/// - Size and pixel limits protect against "decompression bombs".
+/// - The image is completely re-encoded (WebP). That removes EXIF, GPS data, camera information
+///   and embedded profiles; what is delivered is always own, known content.
+/// - The EXIF rotation is applied beforehand so that the image does not lie on its side.
 /// </summary>
 internal static class ImageProcessor
 {
@@ -30,15 +30,15 @@ internal static class ImageProcessor
 
     private sealed record Spec(string Name, int Width);
 
-    /// <summary>Aspect &gt; 0: mittig auf dieses Seitenverhaeltnis zuschneiden, Spec.Width ist die Breite. Aspect = 0: nicht zuschneiden, Spec.Width ist die laengere Seite.</summary>
+    /// <summary>Aspect &gt; 0: crop centered to this aspect ratio, Spec.Width is the width. Aspect = 0: do not crop, Spec.Width is the longer side.</summary>
     private sealed record Rules(double Aspect, int MinWidth, int MinHeight, Spec[] Variants);
 
     private static readonly Rules AvatarRules = new(1.0, 128, 128, [new("s", 96), new("m", 256), new("l", 512)]);
 
-    // Banner: Seitenverhaeltnis 16:5, wird per CSS (object-fit: cover) an die Anzeige angepasst.
+    // Banner: aspect ratio 16:5, adapted to the display with CSS (object-fit: cover).
     private static readonly Rules BannerRules = new(16.0 / 5.0, 640, 200, [new("m", 960), new("l", 1920)]);
 
-    // Werkbilder: ganze Komposition behalten (Hoch- und Querformat), nie hochskalieren.
+    // Work images: keep the whole composition (portrait and landscape), never scale up.
     private static readonly Rules WorkRules = new(0, 200, 200, [new("s", 480), new("m", 960), new("l", 1920)]);
 
     public static ProcessResult Process(byte[] data, ProfileImageKind kind)
@@ -79,7 +79,7 @@ internal static class ImageProcessor
                 return ProcessResult.Fail(ImageError.TooSmall);
             }
 
-            // Streng dekodieren: abgeschnittene oder beschaedigte Dateien ergaeben sonst ein halbes Bild.
+            // Decode strictly: truncated or damaged files would otherwise yield half an image.
             var decodeInfo = new SKImageInfo(info.Width, info.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
             using var decoded = new SKBitmap(decodeInfo);
             if (codec.GetPixels(decodeInfo, decoded.GetPixels()) != SKCodecResult.Success)
@@ -102,7 +102,7 @@ internal static class ImageProcessor
         }
         catch (Exception)
         {
-            // Beschaedigte Dateien koennen im Decoder verschiedene Ausnahmen ausloesen.
+            // Damaged files can trigger different exceptions in the decoder.
             return ProcessResult.Fail(ImageError.Corrupt);
         }
     }
@@ -177,8 +177,8 @@ internal static class ImageProcessor
             or SKEncodedOrigin.RightBottom or SKEncodedOrigin.LeftBottom;
 
     /// <summary>
-    /// Wendet die EXIF-Ausrichtung an. Gibt bei normaler Ausrichtung dieselbe Instanz zurueck,
-    /// sonst ein neues Bitmap (das der Aufrufer freigeben muss).
+    /// Applies the EXIF orientation. Returns the same instance for normal orientation,
+    /// otherwise a new bitmap (which the caller has to release).
     /// </summary>
     internal static SKBitmap ApplyOrigin(SKBitmap source, SKEncodedOrigin origin)
     {
@@ -196,16 +196,16 @@ internal static class ImageProcessor
             SKColorType.Rgba8888,
             SKAlphaType.Premul));
 
-        // Abbildung der Quellkoordinaten (x, y) auf die Zielkoordinaten (x', y') je Ausrichtung (EXIF 2 bis 8).
+        // Mapping of the source coordinates (x, y) to the target coordinates (x', y') per orientation (EXIF 2 to 8).
         var matrix = origin switch
         {
             SKEncodedOrigin.TopRight => new SKMatrix(-1, 0, w, 0, 1, 0, 0, 0, 1),          // horizontal spiegeln
-            SKEncodedOrigin.BottomRight => new SKMatrix(-1, 0, w, 0, -1, h, 0, 0, 1),       // 180 Grad
+            SKEncodedOrigin.BottomRight => new SKMatrix(-1, 0, w, 0, -1, h, 0, 0, 1),       // 180 degrees
             SKEncodedOrigin.BottomLeft => new SKMatrix(1, 0, 0, 0, -1, h, 0, 0, 1),         // vertikal spiegeln
             SKEncodedOrigin.LeftTop => new SKMatrix(0, 1, 0, 1, 0, 0, 0, 0, 1),             // transponieren
-            SKEncodedOrigin.RightTop => new SKMatrix(0, -1, h, 1, 0, 0, 0, 0, 1),           // 90 Grad im Uhrzeigersinn
+            SKEncodedOrigin.RightTop => new SKMatrix(0, -1, h, 1, 0, 0, 0, 0, 1),           // 90 degrees clockwise
             SKEncodedOrigin.RightBottom => new SKMatrix(0, -1, h, -1, 0, w, 0, 0, 1),       // transversal
-            SKEncodedOrigin.LeftBottom => new SKMatrix(0, 1, 0, -1, 0, w, 0, 0, 1),         // 90 Grad gegen den Uhrzeigersinn
+            SKEncodedOrigin.LeftBottom => new SKMatrix(0, 1, 0, -1, 0, w, 0, 0, 1),         // 90 degrees counterclockwise
             _ => SKMatrix.Identity,
         };
 

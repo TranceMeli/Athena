@@ -1,9 +1,9 @@
 const KEY = 'athena-session-hint'
 
 /**
- * Merkt sich nur ein "es gab eine Anmeldung" (kein Token, kein Geheimnis), damit anonyme Besucher
- * beim Seitenaufruf keine unnoetigen Anfragen (/api/me, Erneuerung) ausloesen. Die echten Tokens
- * liegen ausschliesslich in HttpOnly-Cookies und sind fuer JavaScript unsichtbar.
+ * Remembers only that "there was a sign-in" (no token, no secret), so that anonymous visitors
+ * do not trigger unnecessary requests (/api/me, renewal) on page load. The real tokens
+ * live exclusively in HttpOnly cookies and are invisible to JavaScript.
  */
 export const sessionHint = {
   has(): boolean {
@@ -17,14 +17,14 @@ export const sessionHint = {
     try {
       localStorage.setItem(KEY, '1')
     } catch {
-      // Speicher nicht verfuegbar: der Hinweis fehlt, die Anmeldung selbst bleibt unberuehrt.
+      // Storage not available: the hint is missing, the sign-in itself stays untouched.
     }
   },
   clear(): void {
     try {
       localStorage.removeItem(KEY)
     } catch {
-      // siehe oben
+      // see above
     }
   }
 }

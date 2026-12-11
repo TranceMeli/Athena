@@ -1,7 +1,7 @@
 # Lokale Entwicklungsumgebung.
 # Hybridmodus (Alltag):  docker compose --env-file .env up -d db minio mailpit proxy
-#   -> API und Nuxt laufen nativ auf dem Host, der Proxy leitet auf host.docker.internal.
-# Alles in Docker (spaeter, wenn api/ und web/ Dockerfiles haben): docker compose --profile full up -d
+#   -> API and Nuxt run natively on the host, the proxy forwards to host.docker.internal.
+# Everything in Docker (later, when api/ and web/ have Dockerfiles): docker compose --profile full up -d
 
 name: athena
 

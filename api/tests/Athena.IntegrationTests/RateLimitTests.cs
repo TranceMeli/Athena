@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Athena.IntegrationTests;
 
-/// <summary>Fixture mit sehr niedrigem Limit, damit die Begrenzung schnell greift.</summary>
+/// <summary>Fixture with a very low limit, so that the limiting takes effect quickly.</summary>
 public sealed class LowRateLimitFixture : ApiFixture
 {
     protected override string AuthRateLimit => "3";

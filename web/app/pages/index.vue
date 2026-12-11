@@ -24,7 +24,7 @@ useSeoMeta({
   ogDescription: () => t('discover.intro')
 })
 
-// Die Filter stehen in der Adresse: Ergebnisse lassen sich teilen, "Zurueck" funktioniert, und die erste Seite kommt vom Server.
+// The filters are in the address: results can be shared, "Back" works, and the first page comes from the server.
 const filters = computed<DiscoverFilters>(() => filtersFromQuery(route.query))
 
 const { data: disciplines } = await useApiFetch<DisciplineInfo[]>('/api/disciplines')
@@ -292,7 +292,7 @@ const statusText = computed(() => (items.value.length ? t('discover.count', item
     }
   }
 
-  // Der Vorschau-Knopf liegt ueber der Kachel (nicht darin), unten rechts neben den Angaben.
+  // The preview button sits above the tile (not inside it), at the bottom right next to the details.
   &__play {
     position: absolute;
     right: var(--space-3);

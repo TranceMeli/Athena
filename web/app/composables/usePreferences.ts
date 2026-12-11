@@ -1,4 +1,4 @@
-/** Anzeige-Einstellungen: lesen, anwenden (Attribute am <html>) und im Browser speichern. */
+/** Display preferences: read, apply (attributes on <html>) and store in the browser. */
 export function usePreferences() {
   const prefs = useState<Preferences>('preferences', () => ({ ...DEFAULT_PREFERENCES }))
 
@@ -26,7 +26,7 @@ export function usePreferences() {
     try {
       localStorage.setItem(PREFS_STORAGE_KEY, serializePreferences(prefs.value))
     } catch {
-      // Speicher nicht verfuegbar: die Einstellung gilt nur fuer diese Sitzung.
+      // Storage not available: the setting applies only to this session.
     }
   }
 
@@ -35,7 +35,7 @@ export function usePreferences() {
     try {
       localStorage.removeItem(PREFS_STORAGE_KEY)
     } catch {
-      // siehe oben
+      // see above
     }
   }
 

@@ -1,10 +1,10 @@
 /**
- * API-Client fuer das Frontend (reine Logik, ohne Nuxt-Abhaengigkeit, daher gut testbar).
+ * API client for the frontend (pure logic, without a Nuxt dependency, hence easy to test).
  *
- * - Zustandsaendernde Anfragen holen vorher ein CSRF-Token und senden es im Header X-XSRF-TOKEN.
- * - Antwortet die API mit 401, wird genau einmal die Sitzung erneuert (Refresh-Token-Cookie) und die
- *   Anfrage wiederholt. Mehrere gleichzeitige 401 teilen sich eine einzige Erneuerung.
- * - Tokens werden nie gelesen oder gespeichert: sie liegen in HttpOnly-Cookies.
+ * - State-changing requests first fetch a CSRF token and send it in the header X-XSRF-TOKEN.
+ * - If the API answers 401, the session is renewed exactly once (refresh token cookie) and the
+ *   request is repeated. Several simultaneous 401s share a single renewal.
+ * - Tokens are never read or stored: they live in HttpOnly cookies.
  */
 
 export interface Me {
@@ -27,9 +27,9 @@ export type ApiErrorKind = 'network' | 'validation' | 'problem' | 'server'
 export interface ParsedApiError {
   status: number
   kind: ApiErrorKind
-  /** Titel aus der API (deutsch), falls vorhanden. */
+  /** Title from the API (English), if present. */
   title?: string
-  /** Maschinenlesbarer Code der API, z. B. email_not_confirmed. */
+  /** Machine-readable code of the API, e.g. email_not_confirmed. */
   code?: string
   fieldErrors: Record<string, string[]>
 }
@@ -84,7 +84,7 @@ export function parseApiError(error: unknown): ParsedApiError {
   }
 }
 
-/** Nur relative Pfade der eigenen Seite zulassen (Schutz vor Open Redirect nach dem Login). */
+/** Allow only relative paths of the own site (protection against open redirect after login). */
 export function safeRedirect(target: unknown, fallback = '/'): string {
   if (typeof target !== 'string') {
     return fallback
@@ -104,7 +104,7 @@ export interface FetchInit {
 
 export interface ApiClientDeps {
   fetcher: (url: string, init: FetchInit) => Promise<unknown>
-  /** Wird aufgerufen, wenn die Sitzung nicht mehr erneuert werden kann (Nutzer ist abgemeldet). */
+  /** Called when the session can no longer be renewed (the user is signed out). */
   onSessionLost?: () => void
 }
 
@@ -113,14 +113,14 @@ export interface ApiClient {
   post: <T>(url: string, body?: unknown) => Promise<T>
   put: <T>(url: string, body?: unknown) => Promise<T>
   delete: <T>(url: string, body?: unknown) => Promise<T>
-  /** CSRF-Token verwerfen: nach Login und Logout ist ein neues noetig (das Token ist an den Anmeldezustand gebunden). */
+  /** Discard the CSRF token: after login and logout a new one is needed (the token is bound to the sign-in state). */
   resetCsrf: () => void
 }
 
 const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 const CSRF_URL = '/api/auth/csrf'
 const REFRESH_URL = '/api/auth/refresh'
-// Bei diesen Endpunkten bedeutet 401 "falsche Zugangsdaten" bzw. "keine Sitzung", nicht "Token abgelaufen".
+// For these endpoints 401 means "wrong credentials" or "no session", not "token expired".
 const NO_REFRESH_ON_401 = new Set(['/api/auth/login', REFRESH_URL, '/api/auth/logout'])
 
 export function createApiClient(deps: ApiClientDeps): ApiClient {
@@ -150,7 +150,7 @@ export function createApiClient(deps: ApiClientDeps): ApiClient {
   }
 
   function isStaleCsrf(error: unknown): boolean {
-    // Stabiler Code der API, nie der (sprachabhaengige) Titel.
+    // Stable code of the API, never the (language-dependent) title.
     return statusOf(error) === 400 && bodyOf(error).code === 'csrf_invalid'
   }
 
@@ -164,7 +164,7 @@ export function createApiClient(deps: ApiClientDeps): ApiClient {
       return await deps.fetcher(url, { method, body, headers })
     } catch (error) {
       if (allowRetry && isStaleCsrf(error)) {
-        // Das Token passt nicht mehr (z. B. Login in einem anderen Tab): neues holen, einmal wiederholen.
+        // The token no longer matches (e.g. login in another tab): fetch a new one, repeat once.
         csrfToken = null
         return send(method, url, body, false)
       }

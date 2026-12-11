@@ -1,23 +1,23 @@
 # Tests
 
-Stand: Phase 6 inklusive MFA, Sicherheitsprotokoll, Speichergrenze und ZIP-Export.
+Status: Phase 6 including MFA, security log, storage limit, ZIP export and cleanup of orphaned media. The medium category "Architecture" is hidden (inactive) for now.
 
-## Überblick
+## Overview
 
-| Ebene | Werkzeug | Anzahl | Wo | Was sie prüft |
+| Level | Tool | Count | Where | What it checks |
 |---|---|---|---|---|
-| Architektur | xUnit + NetArchTest | 2 | `api/tests/Athena.ArchitectureTests` | Modulgrenzen: Features nutzen nur `Common/Contracts` anderer Module, nie deren Entitäten oder DbSets |
-| Unit (API) | xUnit | 161 | `api/tests/Athena.UnitTests` | Validierung, Bild- und Audioverarbeitung, Konfiguration, Benutzernamen-Regeln, Speicher |
-| Integration (API) | xUnit + `WebApplicationFactory` + PostgreSQL | 172 | `api/tests/Athena.IntegrationTests` | Alle HTTP-Endpunkte gegen eine echte Datenbank |
-| Unit (Web) | Vitest | 133 | `web/tests` | Hilfsfunktionen, API-Client, Zustände, Theme und Tokens |
-| E2E | Playwright (Chromium, lokal Edge) | 82 | `web/e2e` | Ganze Abläufe im Browser, dazu Barrierefreiheit mit axe |
-| Statisch | ESLint, Stylelint, `nuxt typecheck` | – | `web` | Code-Stil, Design-Tokens (keine Farbwerte außerhalb der Tokens), Typen |
+| Architecture | xUnit + NetArchTest | 2 | `api/tests/Athena.ArchitectureTests` | Module boundaries: features use only `Common/Contracts` of other modules, never their entities or DbSets |
+| Unit (API) | xUnit | 161 | `api/tests/Athena.UnitTests` | Validation, image and audio processing, configuration, username rules, storage |
+| Integration (API) | xUnit + `WebApplicationFactory` + PostgreSQL | 173 | `api/tests/Athena.IntegrationTests` | All HTTP endpoints against a real database |
+| Unit (Web) | Vitest | 133 | `web/tests` | Helper functions, API client, state, theme and tokens |
+| E2E | Playwright (Chromium, Edge locally) | 83 | `web/e2e` | Whole flows in the browser, plus accessibility with axe |
+| Static | ESLint, Stylelint, `nuxt typecheck` | – | `web` | Code style, design tokens (no color values outside the tokens), types |
 
-Zuletzt grün: .NET 2 + 161 + 172, Vitest 133, E2E 82 von 82 (rund 7 Minuten, ein Worker).
+Last green (2026-12-11): .NET 2 + 161 + 173, Vitest 133, E2E 83 of 83 (about 9 minutes, one worker), ESLint, Stylelint and typecheck without errors.
 
-## Ausführen
+## Running
 
-Voraussetzung: PostgreSQL läuft lokal, die Zugangsdaten stehen in `api/src/Athena.Api/appsettings.Development.json`.
+Prerequisite: PostgreSQL runs locally, the credentials are in `api/src/Athena.Api/appsettings.Development.json`.
 
 ```powershell
 cd C:\Athena\api
@@ -32,7 +32,7 @@ npm run lint:css
 npm run typecheck
 ```
 
-Für die E2E-Tests müssen API (Port 8081) und Nuxt-Dev-Server (Port 3000) laufen:
+For the E2E tests the API (port 8081) and the Nuxt dev server (port 3000) must be running (`branding/start-athena.ps1` starts both), or by hand:
 
 ```powershell
 cd C:\Athena\api\src\Athena.Api
@@ -51,80 +51,80 @@ $env:E2E_BROWSER_CHANNEL = "msedge"
 npm run test:e2e
 ```
 
-`E2E_BROWSER_CHANNEL=msedge` (oder `chrome`) nutzt den installierten Browser, dann ist kein Browser-Download nötig. Die E2E-Tests laufen nacheinander (ein Worker), weil sie Konten anlegen und Mails aus einem gemeinsamen Ordner lesen.
+`E2E_BROWSER_CHANNEL=msedge` (or `chrome`) uses the installed browser, so no browser download is needed. The E2E tests run one after another (one worker) because they create accounts and read mails from a shared folder. The Nuxt development error badge is hidden in the tests (`open()` in `web/e2e/helpers.ts`), because it covers footer links in the bottom corner.
 
-Nach einem E2E-Lauf bleiben Testkonten in der Entwicklungsdatenbank (`e2e-…@example.com`). Aufräumen:
+After an E2E run, test accounts remain in the development database (`e2e-…@example.com`). To clean up:
 
 ```sql
 delete from users where email like 'e2e-%@example.com';
 ```
 
-Danach die verwaisten Ordner unter `api/src/Athena.Api/.media/profiles` löschen.
+Afterwards delete the orphaned folders under `api/src/Athena.Api/.media/profiles`.
 
-## Architekturtests
+## Architecture tests
 
-`FeatureBoundaryTests` stellt sicher, dass das Modulkonzept hält: Ein Feature (Identity, Profiles, Works, Media, Social, Conversations) darf von anderen Features nur die Verträge in `Common/Contracts` verwenden. Greift ein Modul auf Entitäten oder DbSets eines anderen zu, schlägt der Test fehl. So bleibt der modulare Monolith später teilbar.
+`FeatureBoundaryTests` makes sure the module concept holds: a feature (Identity, Profiles, Works, Media, Social, Conversations) may use only the contracts in `Common/Contracts` of other features. If a module touches entities or DbSets of another, the test fails. That keeps the modular monolith splittable later.
 
-## Unit-Tests (API)
+## Unit tests (API)
 
-| Datei | Thema |
+| File | Topic |
 |---|---|
-| `AuthValidationTests` | E-Mail, Passwortlänge, Registrierungsfelder |
-| `UsernamePolicyTests` | erlaubte Zeichen, reservierte Namen |
-| `ProfileValidationTests`, `WorkValidationTests` | Längen, Pflichtfelder, erlaubte Werte |
-| `ImageProcessorTests` | Formate, Maße, EXIF und GPS werden entfernt, Dekompressionsbomben abgelehnt |
-| `AudioProcessorTests` | WAV und MP3, Tags (Metadaten) werden entfernt, kaputte Dateien abgelehnt |
-| `LocalDiskMediaStorageTests` | Schreiben, Lesen, Löschen, kein Pfad außerhalb des Medienordners |
-| `OwnerAuthorizationHandlerTests` | Nur der Besitzer darf ändern |
-| `AthenaOptionsValidatorTests` | Konfiguration mit unzulässigen Werten stoppt den Start |
-| `FlatEnvironmentMappingTests` | Umgebungsvariablen werden korrekt in die Konfiguration übertragen |
+| `AuthValidationTests` | Email, password length, registration fields |
+| `UsernamePolicyTests` | allowed characters, reserved names |
+| `ProfileValidationTests`, `WorkValidationTests` | lengths, required fields, allowed values |
+| `ImageProcessorTests` | formats, dimensions, EXIF and GPS are removed, decompression bombs rejected |
+| `AudioProcessorTests` | WAV and MP3, tags (metadata) are removed, broken files rejected |
+| `LocalDiskMediaStorageTests` | write, read, delete, no path outside the media folder |
+| `OwnerAuthorizationHandlerTests` | only the owner may change |
+| `AthenaOptionsValidatorTests` | configuration with invalid values stops the startup |
+| `FlatEnvironmentMappingTests` | environment variables are mapped into the configuration correctly |
 
-## Integrationstests (API)
+## Integration tests (API)
 
-Jede Testklasse bekommt eine eigene Datenbank (`TestDatabase`), die Mails werden abgefangen (`CapturingEmailSender`). Getestet wird über echte HTTP-Aufrufe mit Cookies und CSRF-Header (`TestClient`).
+Each test class gets its own database (`TestDatabase`), mails are intercepted (`CapturingEmailSender`). Testing happens through real HTTP calls with cookies and CSRF header (`TestClient`).
 
-| Datei | Themen |
+| File | Topics |
 |---|---|
-| `RegistrationTests`, `AuthFlowTests` | Registrierung ohne Hinweis auf bekannte Adressen, E-Mail-Bestätigung, Login, Refresh-Rotation, Wiederverwendung von Refresh-Token, Passwort ändern und zurücksetzen, E-Mail ändern, Sitzungen, Admin-Rolle (nur mit MFA) |
-| `RateLimitTests` | 429 mit Problemcode bei zu vielen Auth-Anfragen |
-| `MfaAndAuditApiTests` | MFA einrichten, Login mit Code, Wiederherstellungscode (einmalig), Ausschalten mit Passwort und Code, Sicherheitsprotokoll nur für Admins und ohne E-Mail-Adresse, ZIP-Export der Dateien |
-| `StorageLimitApiTests` | Upload wird abgelehnt (`storage_limit_reached`), wenn der Speicher des Profils voll ist |
-| `ProfileApiTests` | Profil lesen und ändern, Avatar und Banner, Besitzerprüfung |
-| `WorksApiTests`, `MediaApiTests`, `AudioApiTests` | Werke mit Sichtbarkeit (privat, Entwurf, geplant, öffentlich, Freundes-Link), Bild- und Audio-Upload, Auslieferung nur für Berechtigte |
-| `CollectionsApiTests` | Sammlungen, Serien, Reihenfolge, Highlights |
-| `SocialApiTests` | Favoriten und Folgen, ohne öffentliche Zähler |
-| `DiscoverApiTests` | Filter, Sortierung, nur öffentliche Inhalte |
-| `ConversationsApiTests` | Kommentare, Antworten, Moderation, Meldungen (Admin), Anfrageformular mit Honeypot |
-| `PrivacyApiTests` | Datenexport (JSON), Konto löschen mit Passwort, Löschung entfernt Dateien und anonymisiert Kommentare, Aufräumjob |
-| `HealthEndpointsTests`, `DatabaseTests` | Statusseiten und Datenbankverbindung |
+| `RegistrationTests`, `AuthFlowTests` | Registration without revealing known addresses, email confirmation, login, refresh rotation, reuse of a refresh token, change and reset password, change email, sessions, admin role (only with MFA) |
+| `RateLimitTests` | 429 with a problem code for too many auth requests |
+| `MfaAndAuditApiTests` | Set up MFA, login with a code, recovery code (once), switch off with password and code, security log only for admins and without email addresses, ZIP export of the files |
+| `StorageLimitApiTests` | Upload is rejected (`storage_limit_reached`) when the profile's storage is full |
+| `ProfileApiTests` | Read and change the profile, avatar and banner, owner check, the list of disciplines (without the hidden "Architecture") |
+| `WorksApiTests`, `MediaApiTests`, `AudioApiTests` | Works with visibility (private, draft, scheduled, public, friend link), image and audio upload, delivery only for authorized people |
+| `CollectionsApiTests` | Collections, series, order, highlights |
+| `SocialApiTests` | Favorites and follows, without public counters |
+| `DiscoverApiTests` | Filters, sorting, public content only |
+| `ConversationsApiTests` | Comments, replies, moderation, reports (admin), inquiry form with honeypot |
+| `PrivacyApiTests` | Data export (JSON), delete account with password, deletion removes files and anonymizes comments, cleanup job, orphaned media |
+| `HealthEndpointsTests`, `DatabaseTests` | Status pages and database connection |
 
-Hilfsklassen: `ApiFixture` (Testserver mit Konfiguration), `Totp` (berechnet Einmalcodes wie eine Authenticator-App), `TestImages`, `TestAudio` (Testdateien werden zur Laufzeit erzeugt, keine Binärdateien im Repo).
+Helper classes: `ApiFixture` (test server with configuration), `Totp` (computes one-time codes like an authenticator app), `TestImages`, `TestAudio` (test files are generated at runtime, no binary files in the repo).
 
-## Unit-Tests (Web)
+## Unit tests (Web)
 
-Vitest prüft die Logik ohne Browser: API-Client (CSRF, Refresh bei 401, Fehlerobjekte), Wizard-Zustand des Upload-Assistenten, Betrachter (Zoom), Audio-Player, Profil- und Werk-Hilfen, Sammlungen, Anzeige-Einstellungen, Theme, Geräteerkennung und die Design-Tokens (`tokens.test.ts` liest `tokens.css` und prüft die Kontrastverhältnisse der Farbpaare).
+Vitest checks the logic without a browser: API client (CSRF, refresh on 401, error objects), wizard state of the upload wizard, viewer (zoom), audio player, profile and work helpers, collections, display preferences, theme, device detection and the design tokens (`tokens.test.ts` reads `tokens.css` and checks the contrast ratios of the color pairs).
 
-## E2E-Tests (Playwright)
+## E2E tests (Playwright)
 
-Jeder Test legt sein eigenes Konto an, bestätigt es über die Mail-Datei und meldet sich an. Schnelle Vorbereitung läuft über die API (`apiPost`, `apiUploadImage`), die geprüfte Funktion wird über die Oberfläche bedient.
+Each test creates its own account, confirms it through the mail file and signs in. Quick preparation goes through the API (`apiPost`, `apiUploadImage`); the function under test is operated through the UI.
 
-| Datei | Themen |
+| File | Topics |
 |---|---|
-| `home`, `discover` | Startseite ist die Entdecken-Seite, Statusseite, Farbmodus; Filter nach Medium, Jahr und Suche, Sortierung, leere Zustände, Filter über die Adresse |
-| `auth` | Registrieren, Bestätigen, Anmelden, Passwort vergessen |
-| `profile` | Profil bearbeiten, Avatar, Banner, öffentliche Seite |
-| `works`, `wizard`, `audio` | Werke anlegen, ändern, löschen; Upload-Assistent in vier Schritten; Audio-Player |
-| `collections` | Sammlungen, Serien, Highlights |
-| `social` | Favoriten und Folgen |
-| `conversations` | Kommentare, Meldungen, Anfrageformular, Teilen |
-| `privacy` | Studio-Übersicht, Datenexport, Konto löschen, **MFA einrichten und beim Login abfragen** |
-| `preferences` | Anzeige-Einstellungen (hell, dunkel, Schrift, Bewegung) |
+| `home`, `discover` | The start page is Discover, status page, color mode; filter by medium (including the scroll arrows of the medium row), year and search, sorting, empty states, filters through the address |
+| `auth` | Register, confirm, sign in, forgot password |
+| `profile` | Edit the profile, avatar, banner, public page |
+| `works`, `wizard`, `audio` | Create, change, delete works; upload wizard in four steps; audio player |
+| `collections` | Collections, series, highlights |
+| `social` | Favorites and follows |
+| `conversations` | Comments, reports, inquiry form, sharing |
+| `privacy` | Studio overview, data export, delete account, **set up MFA and ask for it at login** |
+| `preferences` | Display preferences (light, dark, text, motion) |
 
-**Barrierefreiheit:** Die wichtigsten Seiten werden zusätzlich mit axe im hellen und im dunklen Design geprüft. Der Test schlägt bei jedem Verstoß fehl.
+**Accessibility:** the most important pages are additionally checked with axe in the light and the dark design. The test fails on any violation.
 
 ## Screenshots
 
-Die Bilder unten stammen aus dem laufenden System. Sie werden von einem eigenen Skript erzeugt, das nicht zur E2E-Suite gehört:
+The images below come from the running system. They are generated by a separate script that is not part of the E2E suite:
 
 ```powershell
 cd C:\Athena\web
@@ -132,51 +132,44 @@ $env:E2E_BROWSER_CHANNEL = "msedge"
 npm run docs:screenshots
 ```
 
-Das Skript (`web/e2e-docs/screenshots.spec.ts`) legt ein Testkonto mit vier Werken an und speichert die Bilder in `docs/screenshots/`. Danach die Testkonten wie oben aufräumen.
+The script (`web/e2e-docs/screenshots.spec.ts`) creates a test account with four works and saves the images to `docs/screenshots/`. Afterwards clean up the test accounts as above.
 
-### Startseite und Anmeldung
+### Start page and sign-in
 
-![Startseite](screenshots/home.png)
+![Start page](screenshots/home.png)
 
-![Anmeldung und Registrierung](screenshots/login.png)
+![Sign-in and registration](screenshots/login.png)
 
-Getestet in `home.spec.ts` und `auth.spec.ts`. Das Login-Formular zeigt das Feld „Authentication code“ erst, wenn das Konto Zwei-Faktor-Anmeldung hat (`privacy.spec.ts`).
+Tested in `home.spec.ts` and `auth.spec.ts`. The login form shows the field "Authentication code" only when the account has two-step verification (`privacy.spec.ts`).
 
-### Entdecken und Profil
+### Discover and profile
 
-![Entdecken](screenshots/discover.png)
+![Discover](screenshots/discover.png)
 
-![Öffentliches Profil mit Werken](screenshots/profile.png)
+![Public profile with works](screenshots/profile.png)
 
-Getestet in `discover.spec.ts` und `profile.spec.ts`.
+Tested in `discover.spec.ts` and `profile.spec.ts`.
 
 ### Studio
 
-![Studio-Übersicht](screenshots/studio-overview.png)
+![Studio overview](screenshots/studio-overview.png)
 
-![Meine Werke](screenshots/studio-works.png)
+![My works](screenshots/studio-works.png)
 
-![Upload-Assistent](screenshots/upload-wizard.png)
+![Upload wizard](screenshots/upload-wizard.png)
 
-![Posteingang](screenshots/studio-inbox.png)
+![Inbox](screenshots/studio-inbox.png)
 
-Getestet in `privacy.spec.ts` (Übersicht, ohne Tracking-Hinweis), `works.spec.ts`, `wizard.spec.ts` und `conversations.spec.ts`.
+Tested in `privacy.spec.ts` (overview, note about no tracking), `works.spec.ts`, `wizard.spec.ts` and `conversations.spec.ts`.
 
-### Konto
+### Account
 
-![Konto mit Zwei-Faktor-Anmeldung, Datenexport und Konto löschen](screenshots/account.png)
+![Account with two-step verification, data export and delete account](screenshots/account.png)
 
-Getestet in `auth.spec.ts` und `privacy.spec.ts`: Passwort und E-Mail ändern, Sitzungen, MFA, Download der Daten und der Dateien, Konto löschen mit Passwort und Bestätigung.
+Tested in `auth.spec.ts` and `privacy.spec.ts`: change password and email, sessions, MFA, download of the data and the files, delete account with password and confirmation.
 
-### Anzeige-Einstellungen
+### Display preferences
 
-![Anzeige-Einstellungen](screenshots/preferences.png)
+![Display preferences](screenshots/preferences.png)
 
-Getestet in `preferences.spec.ts`.
-
-## Was bewusst nicht automatisch getestet wird
-
-- Die Admin-Seiten (Meldungen, Sicherheitsprotokoll) im Browser: Sie sind über die Integrationstests abgedeckt, im E2E gibt es keinen Admin-Account.
-- Echter Mailversand: Mails werden in der Entwicklung und in den E2E-Tests als Textdatei in einen Ordner geschrieben, in den Integrationstests im Speicher abgefangen.
-- Lasttests und Penetrationstests: gehören zu Phase 8 (Deployment-Bereitschaft).
-- Aufräumen von Waisen-Medien nach Upload-Fehlern: noch nicht gebaut.
+Tested in `preferences.spec.ts`.

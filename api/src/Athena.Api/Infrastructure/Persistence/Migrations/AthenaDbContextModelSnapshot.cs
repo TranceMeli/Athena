@@ -307,7 +307,7 @@ namespace Athena.Api.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = new Guid("0194a6f1-0000-7000-8000-000000000008"),
-                            IsActive = true,
+                            IsActive = false,
                             NameKey = "disciplines.architecture",
                             Slug = "architecture",
                             SortOrder = 80

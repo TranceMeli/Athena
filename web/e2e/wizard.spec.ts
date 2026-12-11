@@ -5,7 +5,7 @@ import { open, waitForHydration } from './helpers'
 
 const png = (width: number, height: number, name = 'work.png') => ({ name, mimeType: 'image/png', buffer: pngBuffer(width, height) })
 
-/** Schritt 1: Vorlage waehlen und den Entwurf anlegen. */
+/** Step 1: choose a template and create the draft. */
 async function start(page: Page, template: RegExp) {
   await open(page, '/studio/works/new')
   await expect(page.getByRole('heading', { level: 1, name: 'New work' })).toBeVisible()
@@ -19,7 +19,7 @@ test('Add images, fill in the details and publish through the four steps', async
   const user = await signedInUser(page)
   await start(page, /^Painting/)
 
-  // Schritt 2: ohne Dateien geht es nicht weiter.
+  // Step 2: it does not continue without files.
   const stepper = page.getByRole('navigation', { name: 'Upload steps' })
   await expect(stepper.getByRole('button', { name: /Files/ })).toBeDisabled() // aktueller Schritt
   await expect(page.getByRole('button', { name: 'Continue to details' })).toBeDisabled()
@@ -30,7 +30,7 @@ test('Add images, fill in the details and publish through the four steps', async
   await expect(page.getByRole('progressbar', { name: 'Overall upload progress' })).toHaveAttribute('aria-valuenow', '100')
   await expect(page.getByRole('heading', { name: 'Your images (2 of 10)' })).toBeVisible()
 
-  // Reihenfolge aendern: das zweite Bild wird das Titelbild.
+  // Change the order: the second image becomes the cover.
   await page.getByRole('button', { name: 'Move image 2 up' }).click()
   await expect(page.getByText('Order saved.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Move image 1 up' })).toBeDisabled()
@@ -38,7 +38,7 @@ test('Add images, fill in the details and publish through the four steps', async
   await page.getByRole('button', { name: 'Continue to details' }).click()
   await expect(page.getByRole('heading', { level: 2, name: 'Details' })).toBeVisible()
 
-  // Ohne Titel geht es nicht weiter.
+  // It does not continue without a title.
   await page.getByRole('button', { name: 'Continue to visibility' }).click()
   await expect(page.getByText('Give your work a title to continue.')).toBeVisible()
 
@@ -49,18 +49,18 @@ test('Add images, fill in the details and publish through the four steps', async
   await page.getByLabel('Dimensions').fill('80 × 60 cm')
   await page.getByLabel('Tags').fill('landscape, oil')
 
-  // Bildbeschreibungen: eine ausfuellen, die andere bleibt als Hinweis offen.
+  // Image descriptions: fill in one, the other stays open as a hint.
   await page.getByLabel('Description of the cover image').fill('Pale salt flats, painted in oil')
   await page.getByLabel('Description of the cover image').blur()
   await expect(page.getByText('Good. This is read aloud by screen readers.')).toBeVisible()
   await expect(page.getByText('Add a short description of this image.')).toBeVisible()
 
-  // Die Vorschau zeigt den Titel.
+  // The preview shows the title.
   await expect(page.getByRole('complementary', { name: 'Preview' }).getByRole('heading', { name: 'Salt Fields' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Continue to visibility' }).click()
   await expect(page.getByRole('heading', { level: 2, name: 'Visibility' })).toBeVisible()
-  await expect(page.getByText('1 image has no description.').first()).toBeVisible() // Hinweis, blockiert nicht
+  await expect(page.getByText('1 image has no description.').first()).toBeVisible() // hint, does not block
 
   await page.getByLabel('License', { exact: true }).selectOption({ label: 'CC BY-NC 4.0' })
   await page.getByRole('radio', { name: /^Public/ }).check()
@@ -69,7 +69,7 @@ test('Add images, fill in the details and publish through the four steps', async
   await expect(page.getByRole('heading', { level: 1, name: 'Your work is saved' })).toBeVisible()
   await expect(page.getByText('It is public now.')).toBeVisible()
 
-  // Der Slug folgt dem Titel, nicht dem Platzhalter des Entwurfs.
+  // The slug follows the title, not the placeholder of the draft.
   await page.getByRole('link', { name: 'View public page' }).click()
   await expect(page).toHaveURL(new RegExp(`/@${user.username}/salt-fields$`))
   await expect(page.getByRole('heading', { level: 1, name: 'Salt Fields' })).toBeVisible()
@@ -110,7 +110,7 @@ test('An audio work with a private link, created in the wizard', async ({ page, 
   await waitForHydration(visitor)
   await expect(visitor.getByRole('heading', { level: 1, name: 'Wizard Track' })).toBeVisible()
   await expect(visitor.getByRole('region', { name: 'Audio player for Wizard Track' })).toBeVisible()
-  // Auf der normalen Adresse bleibt es unsichtbar.
+  // On the normal address it stays invisible.
   expect((await visitor.goto(`/@${user.username}/wizard-track`))?.status()).toBe(404)
   await visitor.close()
 })
@@ -130,7 +130,7 @@ test('A draft can be left and continued later', async ({ page }) => {
   const id = (await card.getAttribute('href'))!.split('/').at(-1)!
   await open(page, `/studio/works/new?work=${id}&step=details`)
   await expect(page.getByRole('heading', { level: 2, name: 'Details' })).toBeVisible()
-  await expect(page.getByLabel('Title')).toHaveValue('') // der Platzhalter-Titel wird nicht als Titel eingetragen
+  await expect(page.getByLabel('Title')).toHaveValue('') // the placeholder title is not entered as the title
   await expect(page.getByLabel('Description of the cover image')).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Upload steps' }).getByRole('button', { name: /Medium/ })).toBeEnabled()
 })

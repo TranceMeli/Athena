@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { coverRatio, formatDuration, type DiscoverWork, type WorkSummary } from '~/utils/works'
 
-/** Kachel fuer ein Werk: Titelbild, Titel, Disziplin. Die ganze Kachel ist ein Link. */
+/** Tile for a work: cover image, title, discipline. The whole tile is a link. */
 defineProps<{
   work: WorkSummary | DiscoverWork
   to: string
-  /** Bild in seinem eigenen Seitenverhaeltnis zeigen (kein Zuschnitt), z. B. im Raster ohne feste Hoehe. */
+  /** Show the image in its own aspect ratio (no cropping), e.g. in a grid without a fixed height. */
   natural?: boolean
 }>()
 </script>
@@ -81,7 +81,7 @@ defineProps<{
     }
   }
 
-  // Mit Titelbild: kleine Marke oben links, damit das Medium auf einen Blick erkennbar ist.
+  // With a cover image: small badge at the top left, so the medium is recognizable at a glance.
   &__badge {
     position: absolute;
     top: var(--space-3);
@@ -102,7 +102,7 @@ defineProps<{
     }
   }
 
-  // Werke ohne Titelbild zeigen das Symbol ihres Mediums auf dem Farbverlauf.
+  // Works without a cover image show the symbol of their medium on the gradient.
   &__icon {
     width: 28%;
     max-width: 96px;
@@ -117,7 +117,7 @@ defineProps<{
     gap: var(--space-1);
     padding: var(--space-4);
 
-    // Platz fuer den Vorschau-Knopf unten rechts (liegt ausserhalb des Links ueber der Kachel).
+    // Room for the preview button at the bottom right (it sits outside the link, above the tile).
     &--audio {
       padding-right: 120px;
     }

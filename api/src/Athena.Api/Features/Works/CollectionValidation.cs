@@ -22,7 +22,7 @@ public static class CollectionValidation
     public const int DescriptionMaxLength = 2000;
     public const int MaxWorks = 100;
 
-    /// <summary>Prueft die Eingaben. Feldnamen: kind, title, description, visibility, publishAt.</summary>
+    /// <summary>Checks the input. Field names: kind, title, description, visibility, publishAt.</summary>
     public static (ValidatedCollection? Value, Dictionary<string, string[]> Errors) Validate(
         CollectionRequest request, DateTimeOffset now, DateTimeOffset? existingPublishAt = null)
     {

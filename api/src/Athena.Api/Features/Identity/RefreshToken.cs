@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace Athena.Api.Features.Identity;
 
 /// <summary>
-/// Refresh Token einer Sitzung. Gespeichert wird nur der Hash. Alle Tokens einer Sitzung teilen
-/// sich die FamilyId; bei Wiederverwendung eines benutzten Tokens wird die ganze Familie widerrufen.
-/// Die Logik folgt in Paket 1.4, die Tabelle wird bereits jetzt angelegt.
+/// Refresh token of a session. Only the hash is stored. All tokens of a session share
+/// the FamilyId; when a used token is reused, the whole family is revoked.
+/// The logic follows in package 1.4, the table is already created now.
 /// </summary>
 public sealed class RefreshToken
 {
@@ -20,7 +20,7 @@ public sealed class RefreshToken
 
     public DateTimeOffset CreatedAt { get; set; }
 
-    /// <summary>Beginn der Sitzung (Login). Wird bei jeder Erneuerung uebernommen, begrenzt die Gesamtdauer.</summary>
+    /// <summary>Start of the session (login). Carried over on every renewal, limits the total duration.</summary>
     public DateTimeOffset SessionStartedAt { get; set; }
 
     public DateTimeOffset ExpiresAt { get; set; }

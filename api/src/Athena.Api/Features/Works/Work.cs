@@ -5,23 +5,23 @@ namespace Athena.Api.Features.Works;
 
 public enum WorkVisibility
 {
-    /// <summary>Nur der Besitzer. Mit gesetztem PublishAt wird das Werk ab diesem Zeitpunkt oeffentlich.</summary>
+    /// <summary>Only the owner. With PublishAt set, the work becomes public from that time on.</summary>
     Draft,
 
     Public,
 
-    /// <summary>Nur der Besitzer und Personen mit einem Freundes-Link.</summary>
+    /// <summary>Only the owner and people with a friend link.</summary>
     Private,
 }
 
-/// <summary>Art des Werks: Bilder (Betrachter) oder Audio (Player, Cover als Bild).</summary>
+/// <summary>Kind of work: images (viewer) or audio (player, cover as an image).</summary>
 public enum WorkMediaKind
 {
     Image,
     Audio,
 }
 
-/// <summary>Ein Werk eines Kuenstlers. Die Beziehung zum Profil wird in AthenaDbContext konfiguriert (modulübergreifend).</summary>
+/// <summary>A work of an artist. The relationship to the profile is configured in AthenaDbContext (across modules).</summary>
 public sealed class CreativeWork
 {
     public Guid Id { get; set; }
@@ -30,60 +30,60 @@ public sealed class CreativeWork
 
     public string Title { get; set; } = "";
 
-    /// <summary>Aus dem Titel erzeugt, je Profil eindeutig und danach stabil (aendert sich beim Umbenennen nicht).</summary>
+    /// <summary>Created from the title, unique per profile and stable afterwards (does not change when renamed).</summary>
     public string Slug { get; set; } = "";
 
     public string? Description { get; set; }
 
-    /// <summary>Slug einer Disziplin (Disziplinen sind Daten im Disciplines-Modul; hier nur der Verweis ueber den Slug).</summary>
+    /// <summary>Slug of a discipline (disciplines are data in the Disciplines module; here only the reference through the slug).</summary>
     public string DisciplineSlug { get; set; } = "";
 
     public int? Year { get; set; }
 
-    /// <summary>Freitext zu Material oder Technik, z. B. "Oil on canvas".</summary>
+    /// <summary>Free text about material or technique, e.g. "Oil on canvas".</summary>
     public string? Medium { get; set; }
 
-    /// <summary>Freitext zu den Massen, z. B. "80 x 60 cm" oder "6000 x 4000 px".</summary>
+    /// <summary>Free text about the dimensions, e.g. "80 x 60 cm" or "6000 x 4000 px".</summary>
     public string? Dimensions { get; set; }
 
-    /// <summary>Lizenz als Kennung (siehe WorkLicenses), Standard: alle Rechte vorbehalten.</summary>
+    /// <summary>License as an identifier (see WorkLicenses), default: all rights reserved.</summary>
     public string License { get; set; } = WorkLicenses.AllRightsReserved;
 
     public WorkMediaKind MediaKind { get; set; } = WorkMediaKind.Image;
 
-    /// <summary>Nur Audio: Genre als Freitext, z. B. "Ambient".</summary>
+    /// <summary>Audio only: genre as free text, e.g. "Ambient".</summary>
     public string? Genre { get; set; }
 
-    /// <summary>Nur Audio: Mitwirkende, je Eintrag eine Zeile wie "Produced by: Ada Okonkwo".</summary>
+    /// <summary>Audio only: contributors, one line per entry like "Produced by: Ada Okonkwo".</summary>
     public List<string> Credits { get; set; } = [];
 
-    /// <summary>Nur Audio: Transkript oder Textbeschreibung des Klangs (reiner Text).</summary>
+    /// <summary>Audio only: transcript or text description of the sound (plain text).</summary>
     public string? Transcript { get; set; }
 
-    /// <summary>Nur Audio: die Audiodatei (Verweis auf das Media-Modul).</summary>
+    /// <summary>Audio only: the audio file (reference to the Media module).</summary>
     public Guid? AudioAssetId { get; set; }
 
     public List<string> Tags { get; set; } = [];
 
     public WorkVisibility Visibility { get; set; } = WorkVisibility.Draft;
 
-    /// <summary>Nur bei Draft: ab diesem Zeitpunkt oeffentlich. Wird bei jeder Abfrage ausgewertet, es gibt keinen Hintergrundjob.</summary>
+    /// <summary>Draft only: public from this time on. Evaluated on every query, there is no background job.</summary>
     public DateTimeOffset? PublishAt { get; set; }
 
     /// <summary>
-    /// War das Werk je oeffentlich oder fuer ein Datum geplant? Bis dahin folgt der Slug dem Titel
-    /// (der Upload-Assistent legt den Entwurf vor der Titel-Eingabe an); danach bleibt die Adresse stabil.
+    /// Was the work ever public or scheduled for a date? Until then the slug follows the title
+    /// (the upload wizard creates the draft before the title is entered); afterwards the address stays stable.
     /// </summary>
     public bool HasBeenPublic { get; set; }
 
-    /// <summary>Highlight auf dem Profil: 1 bis 3 (je Profil eindeutig), sonst null.</summary>
+    /// <summary>Highlight on the profile: 1 to 3 (unique per profile), otherwise null.</summary>
     public int? FeaturedOrder { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }
 
-    /// <summary>Weiches Loeschen. Endgueltig entfernt wird nach der Aufbewahrungsfrist (Phase 6).</summary>
+    /// <summary>Soft delete. Removed for good after the retention period (Phase 6).</summary>
     public DateTimeOffset? DeletedAt { get; set; }
 
     public List<WorkImage> Images { get; set; } = [];
@@ -100,16 +100,16 @@ public sealed class WorkImage
 
     public Guid WorkId { get; set; }
 
-    /// <summary>Verweis auf das Bild im Media-Modul.</summary>
+    /// <summary>Reference to the image in the Media module.</summary>
     public Guid AssetId { get; set; }
 
-    /// <summary>Das erste Bild (kleinste Position) ist das Titelbild.</summary>
+    /// <summary>The first image (smallest position) is the cover.</summary>
     public int Position { get; set; }
 
     public string? AltText { get; set; }
 }
 
-/// <summary>Freundes-Link: Wer den Link kennt, sieht das Werk (nur ansehen). Gespeichert wird nur der Hash des Tokens.</summary>
+/// <summary>Friend link: whoever knows the link sees the work (view only). Only the hash of the token is stored.</summary>
 public sealed class WorkShareLink
 {
     public Guid Id { get; set; }

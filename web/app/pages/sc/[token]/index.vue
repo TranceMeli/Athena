@@ -6,7 +6,7 @@ const { t } = useI18n()
 
 const token = computed(() => String(route.params.token ?? ''))
 
-// Freundes-Link einer Sammlung: nur ansehen, nicht indexierbar, ohne Referrer.
+// Friend link of a collection: view only, not indexable, without a referrer.
 const { data, error } = await useApiFetch<CollectionData>(() => `/api/shared/collections/${encodeURIComponent(token.value)}`)
 
 if (error.value || !data.value) {

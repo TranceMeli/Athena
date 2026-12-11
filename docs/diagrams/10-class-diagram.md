@@ -1,10 +1,10 @@
-# UML-Klassendiagramme
+# UML class diagrams
 
-Stand Phase 6 mit MFA und Sicherheitsprotokoll. Die Diagramme zeigen die fachlichen Klassen (Entitäten) und die Verträge zwischen den Modulen. Spalten und Schlüssel stehen im Domänenmodell ([01-domain-model.md](01-domain-model.md)); hier geht es um Typen, Aufzählungen und Beziehungen. Die Entitäten haben keine Geschäftslogik, sie wird in Endpunkten und Diensten umgesetzt.
+Status Phase 6 with MFA and the security log. The diagrams show the domain classes (entities) and the contracts between the modules. Columns and keys are in the domain model ([01-domain-model.md](01-domain-model.md)); this page is about types, enumerations and relationships. The entities have no business logic; it lives in endpoints and services.
 
-Notation: `*--` Komposition (Teil lebt und stirbt mit dem Ganzen), `o--` Aggregation, `-->` gerichtete Assoziation, `..>` Abhängigkeit, `..|>` implementiert.
+Notation: `*--` composition (the part lives and dies with the whole), `o--` aggregation, `-->` directed association, `..>` dependency, `..|>` implements.
 
-## Fachklassen
+## Domain classes
 
 ```mermaid
 classDiagram
@@ -161,36 +161,36 @@ classDiagram
         Collection
     }
 
-    User "1" --> "1" ArtistProfile : besitzt
-    User "1" *-- "0..*" RefreshToken : Sitzungen
-    User "1" --> "0..*" Favorite : merkt
-    User "1" --> "0..*" Follow : folgt
-    ArtistProfile "1" --> "0..*" Follow : wird gefolgt
+    User "1" --> "1" ArtistProfile : owns
+    User "1" *-- "0..*" RefreshToken : sessions
+    User "1" --> "0..*" Favorite : saves
+    User "1" --> "0..*" Follow : follows
+    ArtistProfile "1" --> "0..*" Follow : is followed
     ArtistProfile "1" *-- "0..*" ExternalLink
-    ArtistProfile "0..*" o-- "0..*" Discipline : übt aus
-    ArtistProfile "1" o-- "0..*" MediaAsset : lädt hoch
+    ArtistProfile "0..*" o-- "0..*" Discipline : practices
+    ArtistProfile "1" o-- "0..*" MediaAsset : uploads
     MediaAsset "1" *-- "1..*" MediaVariant
-    ArtistProfile "1" *-- "0..*" CreativeWork : veröffentlicht
+    ArtistProfile "1" *-- "0..*" CreativeWork : publishes
     CreativeWork "1" *-- "0..*" WorkImage
-    WorkImage "0..*" --> "1" MediaAsset : Bilddatei
-    CreativeWork "0..*" --> "0..1" MediaAsset : Audiodatei
-    CreativeWork ..> Discipline : über disciplineSlug
-    ArtistProfile "1" *-- "0..*" WorkCollection : kuratiert
+    WorkImage "0..*" --> "1" MediaAsset : image file
+    CreativeWork "0..*" --> "0..1" MediaAsset : audio file
+    CreativeWork ..> Discipline : via disciplineSlug
+    ArtistProfile "1" *-- "0..*" WorkCollection : curates
     WorkCollection "1" *-- "0..*" CollectionItem
     CollectionItem "0..*" --> "1" CreativeWork
     ShareLink <|-- WorkShareLink
     ShareLink <|-- CollectionShareLink
-    CreativeWork "1" *-- "0..1" WorkShareLink : aktiver Link
-    WorkCollection "1" *-- "0..1" CollectionShareLink : aktiver Link
-    Favorite ..> CreativeWork : Ziel Werk
-    Favorite ..> WorkCollection : Ziel Sammlung
-    User "0..1" --> "0..*" Comment : schreibt
-    ArtistProfile "1" --> "0..*" Comment : Ziel
+    CreativeWork "1" *-- "0..1" WorkShareLink : active link
+    WorkCollection "1" *-- "0..1" CollectionShareLink : active link
+    Favorite ..> CreativeWork : target work
+    Favorite ..> WorkCollection : target collection
+    User "0..1" --> "0..*" Comment : writes
+    ArtistProfile "1" --> "0..*" Comment : target
     CreativeWork "0..1" <-- "0..*" Comment
-    Comment "0..1" <-- "0..*" Comment : Antwort
+    Comment "0..1" <-- "0..*" Comment : reply
     Comment "1" *-- "0..*" CommentReport
-    User "1" --> "0..*" CommentReport : meldet
-    ArtistProfile "1" --> "0..*" Inquiry : erhält
+    User "1" --> "0..*" CommentReport : reports
+    ArtistProfile "1" --> "0..*" Inquiry : receives
     CreativeWork "0..1" <-- "0..*" Inquiry
     CreativeWork --> Visibility
     CreativeWork --> MediaKind
@@ -200,18 +200,18 @@ classDiagram
     Comment --> CommentStatus
     Inquiry --> InquiryKind
     Favorite --> FavoriteKind
-    User ..> AuditEvent : löst aus (nur Id, kein Fremdschlüssel)
+    User ..> AuditEvent : triggers (id only, no foreign key)
 ```
 
-Hinweise:
+Notes:
 
-- `AuditEvent` hat keinen Fremdschlüssel auf `User`: Die Konto-Id bleibt nach einer Kontolöschung nur als Zahl stehen. Gespeichert werden weder IP noch E-Mail.
-- `ShareLink` ist ein Hilfsbegriff für die beiden Tabellen `WorkShareLink` und `CollectionShareLink`, im Code sind es zwei getrennte Klassen.
-- `Favorite` und `Comment.work` sind Verweise, bei denen das Ziel in zwei Tabellen liegen kann beziehungsweise leer wird. Deshalb stehen sie gestrichelt oder mit `0..1`.
+- `AuditEvent` has no foreign key to `User`: after an account is deleted, the account id stays only as a plain number. Neither IP nor email is stored.
+- `ShareLink` is a helper term for the two tables `WorkShareLink` and `CollectionShareLink`; in the code they are two separate classes.
+- `Favorite` and `Comment.work` are references whose target can be in one of two tables or become empty. That is why they are dashed or marked `0..1`.
 
-## Verträge zwischen den Modulen
+## Contracts between the modules
 
-Module kennen nur diese Schnittstellen. Die Architektur-Tests (NetArchTest) prüfen das bei jedem Lauf.
+Modules know only these interfaces. The architecture tests (NetArchTest) check this on every run.
 
 ```mermaid
 classDiagram
@@ -315,4 +315,4 @@ classDiagram
     SocialDataSource ..> IProfileLookup
 ```
 
-Ablauf der Datenexporte und Löschungen über diese Verträge: [09-account-deletion.md](09-account-deletion.md).
+Flow of the data exports and deletions through these contracts: [09-account-deletion.md](09-account-deletion.md).

@@ -32,7 +32,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
     private static async Task<string?> Title(HttpResponseMessage response) =>
         (await Json(response)).TryGetProperty("title", out var title) ? title.GetString() : null;
 
-    // ---------- CSRF und Origin ----------
+    // ---------- CSRF and origin ----------
 
     [DatabaseFact]
     public async Task Post_without_csrf_token_is_rejected()
@@ -102,7 +102,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Contains("path=/api/auth", refresh);
 
         var body = await response.Content.ReadAsStringAsync();
-        Assert.DoesNotContain(client.CookieValue("athena_at")!, body); // Token steht nie im Body
+        Assert.DoesNotContain(client.CookieValue("athena_at")!, body); // the token is never in the body
 
         var me = JsonDocument.Parse(body).RootElement;
         Assert.Equal(user.Email, me.GetProperty("email").GetString());
@@ -116,9 +116,9 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         var client = fixture.NewClient();
         var user = await fixture.CreateConfirmedUserAsync(client);
 
-        var wrongPassword = await Login(client, user, "falsches-passwort-xyz");
+        var wrongPassword = await Login(client, user, "wrong-password-xyz");
         var unknownEmail = await client.PostAsync(
-            "/api/auth/login", new { email = $"gibts-nicht-{Guid.NewGuid():N}@example.com", password = "irgendwas-langes-123" });
+            "/api/auth/login", new { email = $"does-not-exist-{Guid.NewGuid():N}@example.com", password = "anything-long-123" });
 
         Assert.Equal(HttpStatusCode.Unauthorized, wrongPassword.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, unknownEmail.StatusCode);
@@ -168,7 +168,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Null(ApiFixture.SetCookieHeader(locked, "athena_at"));
     }
 
-    // ---------- Zugriff und Token-Pruefung ----------
+    // ---------- Access and token verification ----------
 
     [DatabaseFact]
     public async Task Me_requires_login()
@@ -194,7 +194,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         {
             "wrong-key" => Forge("ein-ganz-anderer-schluessel-0123456789abcdef", "athena-web"),
             "wrong-audience" => Forge(ApiFixture.SigningKey, "ein-anderes-ziel"),
-            "unknown-session" => Forge(ApiFixture.SigningKey, "athena-web"), // gueltig signiert, aber keine Sitzung dazu
+            "unknown-session" => Forge(ApiFixture.SigningKey, "athena-web"), // validly signed, but no session for it
             _ => ForgeUnsigned(),
         };
         var client = fixture.NewClient();
@@ -264,7 +264,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
     {
         var (client, _) = await LoggedInAsync();
         var stolen = client.CookieValue("athena_rt", "/api/auth")!;
-        await client.PostAsync("/api/auth/refresh"); // rechtmaessige Erneuerung, das alte Token ist jetzt verbraucht
+        await client.PostAsync("/api/auth/refresh"); // legitimate renewal, the old token is now used up
 
         fixture.Time.Advance(TimeSpan.FromSeconds(11)); // Gnadenfrist (10 s) vorbei
         var attacker = fixture.NewClient();
@@ -273,7 +273,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
 
         Assert.Equal(HttpStatusCode.Unauthorized, replay.StatusCode);
 
-        // Die ganze Sitzung ist widerrufen, auch fuer den rechtmaessigen Nutzer.
+        // The whole session is revoked, also for the legitimate user.
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/me")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsync("/api/auth/refresh")).StatusCode);
     }
@@ -308,7 +308,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
     {
         var (client, _) = await LoggedInAsync();
 
-        // 6 x 13 Tage = 78 Tage: noch erlaubt (Grenze: 90 Tage).
+        // 6 x 13 days = 78 days: still allowed (limit: 90 days).
         for (var i = 0; i < 6; i++)
         {
             fixture.Time.Advance(TimeSpan.FromDays(13));
@@ -321,7 +321,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
-    // ---------- Logout und Sitzungen ----------
+    // ---------- Logout and sessions ----------
 
     [DatabaseFact]
     public async Task Logout_revokes_the_session_immediately_and_clears_cookies()
@@ -331,7 +331,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         var thief = fixture.NewClient();
         thief.SetCookie("athena_at", capturedAccessToken, "/");
 
-        // Gegenprobe: Vor dem Logout wird das mitgeschnittene Token akzeptiert (Cookie-Weg funktioniert).
+        // Control: before the logout the captured token is accepted (the cookie route works).
         Assert.Equal(HttpStatusCode.OK, (await thief.GetAsync("/api/me")).StatusCode);
 
         var response = await client.PostAsync("/api/auth/logout");
@@ -339,7 +339,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Null(client.CookieValue("athena_at"));
 
-        // Ein mitgeschnittenes Access Token ist sofort wertlos, obwohl es noch nicht abgelaufen ist.
+        // A captured access token is worthless immediately, although it has not expired yet.
         Assert.Equal(HttpStatusCode.Unauthorized, (await thief.GetAsync("/api/me")).StatusCode);
     }
 
@@ -395,7 +395,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.Unauthorized, (await laptop.GetAsync("/api/me")).StatusCode);
     }
 
-    // ---------- Passwort ----------
+    // ---------- Password ----------
 
     [DatabaseFact]
     public async Task Password_reset_replaces_the_password_ends_all_sessions_and_link_works_once()
@@ -409,21 +409,21 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
             fixture.LastMail(user.Email, "Reset your password").TextBody, "reset-password");
 
         var reset = await anonymous.PostAsync("/api/auth/reset-password",
-            new { userId, token, newPassword = "ein-ganz-neues-passwort-42" });
+            new { userId, token, newPassword = "a-brand-new-password-42" });
         var reuse = await anonymous.PostAsync("/api/auth/reset-password",
-            new { userId, token, newPassword = "noch-ein-anderes-passwort-43" });
+            new { userId, token, newPassword = "yet-another-password-43" });
 
         Assert.Equal(HttpStatusCode.NoContent, reset.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, reuse.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await session.GetAsync("/api/me")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await Login(anonymous, user)).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await Login(anonymous, user, "ein-ganz-neues-passwort-42")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Login(anonymous, user, "a-brand-new-password-42")).StatusCode);
     }
 
     [DatabaseFact]
     public async Task Forgot_password_does_not_reveal_whether_an_account_exists()
     {
-        var email = $"gibts-nicht-{Guid.NewGuid():N}@example.com";
+        var email = $"does-not-exist-{Guid.NewGuid():N}@example.com";
 
         var response = await fixture.NewClient().PostAsync("/api/auth/forgot-password", new { email });
 
@@ -442,11 +442,11 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
 
         var weak = await anonymous.PostAsync("/api/auth/reset-password", new { userId, token, newPassword = "kurz" });
         var badToken = await anonymous.PostAsync("/api/auth/reset-password",
-            new { userId, token = "***", newPassword = "ein-ganz-neues-passwort-42" });
+            new { userId, token = "***", newPassword = "a-brand-new-password-42" });
 
         Assert.Equal(HttpStatusCode.BadRequest, weak.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, badToken.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await Login(anonymous, user)).StatusCode); // altes Passwort gilt weiter
+        Assert.Equal(HttpStatusCode.OK, (await Login(anonymous, user)).StatusCode); // the old password still applies
     }
 
     [DatabaseFact]
@@ -459,15 +459,15 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         await Login(other, user);
 
         var wrong = await current.PostAsync("/api/auth/change-password",
-            new { currentPassword = "falsch-falsch-falsch", newPassword = "ein-ganz-neues-passwort-42" });
+            new { currentPassword = "wrong-wrong-wrong", newPassword = "a-brand-new-password-42" });
         var ok = await current.PostAsync("/api/auth/change-password",
-            new { currentPassword = user.Password, newPassword = "ein-ganz-neues-passwort-42" });
+            new { currentPassword = user.Password, newPassword = "a-brand-new-password-42" });
 
         Assert.Equal(HttpStatusCode.BadRequest, wrong.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, ok.StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await current.GetAsync("/api/me")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await other.GetAsync("/api/me")).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await Login(fixture.NewClient(), user, "ein-ganz-neues-passwort-42")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Login(fixture.NewClient(), user, "a-brand-new-password-42")).StatusCode);
         Assert.NotEmpty(fixture.Emails.Messages.Where(m => m.To == user.Email && m.Subject.Contains("password was changed")));
     }
 
@@ -475,7 +475,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
     public async Task Change_password_requires_login()
     {
         var response = await fixture.NewClient().PostAsync("/api/auth/change-password",
-            new { currentPassword = "x", newPassword = "ein-ganz-neues-passwort-42" });
+            new { currentPassword = "x", newPassword = "a-brand-new-password-42" });
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -489,7 +489,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         var newEmail = $"neu-{Guid.NewGuid():N}@example.com";
 
         var wrongPassword = await client.PostAsync("/api/auth/change-email",
-            new { newEmail, currentPassword = "falsch-falsch-falsch" });
+            new { newEmail, currentPassword = "wrong-wrong-wrong" });
         var request = await client.PostAsync("/api/auth/change-email",
             new { newEmail, currentPassword = user.Password });
 
@@ -540,11 +540,11 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
             Assert.True((await users.AddToRoleAsync(entity, "Admin")).Succeeded);
         }
 
-        // Die Rolle steht im Access Token: erst nach erneutem Login (oder Refresh) gilt sie.
+        // The role is in the access token: it applies only after logging in again (or a refresh).
         var again = fixture.NewClient();
         await Login(again, user);
 
-        // Admin-Endpunkte verlangen zusaetzlich die Zwei-Faktor-Anmeldung.
+        // Admin endpoints additionally require two-step verification.
         Assert.Equal(HttpStatusCode.Forbidden, (await again.GetAsync("/api/admin/ping")).StatusCode);
         await Totp.EnableAsync(again);
         Assert.Equal(HttpStatusCode.OK, (await again.GetAsync("/api/admin/ping")).StatusCode);

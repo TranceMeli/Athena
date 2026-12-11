@@ -9,7 +9,7 @@ public sealed record UpdateProfileRequest(
     ProfileLinkDto[]? Links,
     bool? CommentsEnabled);
 
-/// <summary>Geprueftes und bereinigtes Ergebnis einer Profilaenderung.</summary>
+/// <summary>Checked and cleaned result of a profile change.</summary>
 public sealed record ValidatedProfile(
     string DisplayName,
     string? Bio,
@@ -27,7 +27,7 @@ public static class ProfileValidation
     private const int DisciplineSlugMaxLength = 40;
 
     /// <summary>
-    /// Prueft die Eingaben. Gibt entweder das bereinigte Ergebnis oder Fehler je Feld zurueck.
+    /// Checks the input. Returns either the cleaned result or errors per field.
     /// Feldnamen: displayName, bio, disciplines, links, links[0].label, links[0].url.
     /// </summary>
     public static (ValidatedProfile? Value, Dictionary<string, string[]> Errors) Validate(UpdateProfileRequest request)
@@ -150,7 +150,7 @@ public static class ProfileValidation
         return result;
     }
 
-    /// <summary>Nur absolute https-Adressen ohne Zugangsdaten (kein javascript:, data:, http:, user:pass@).</summary>
+    /// <summary>Only absolute https addresses without credentials (no javascript:, data:, http:, user:pass@).</summary>
     internal static bool TryNormalizeUrl(string? url, out string normalized, out string? error)
     {
         normalized = "";

@@ -4,8 +4,8 @@ export interface DeviceInfo {
 }
 
 /**
- * Grobe, menschenlesbare Beschreibung eines Geraets aus dem User-Agent (fuer die Sitzungsliste).
- * Reihenfolge der Pruefungen ist wichtig: Edge und Opera enthalten auch "Chrome", Chrome enthaelt "Safari".
+ * Rough, human-readable description of a device from the user agent (for the session list).
+ * The order of the checks matters: Edge and Opera also contain "Chrome", Chrome contains "Safari".
  */
 export function describeUserAgent(userAgent: string | null | undefined): DeviceInfo {
   const ua = userAgent ?? ''

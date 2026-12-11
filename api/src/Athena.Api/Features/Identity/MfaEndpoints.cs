@@ -17,7 +17,7 @@ public sealed record MfaSetupResponse(string Key, string Uri);
 
 public sealed record MfaEnabledResponse(IReadOnlyList<string> RecoveryCodes);
 
-/// <summary>Anforderung fuer Admin-Endpunkte: Das Konto hat die Zwei-Faktor-Anmeldung (TOTP) eingeschaltet.</summary>
+/// <summary>Requirement for admin endpoints: the account has switched on two-step verification (TOTP).</summary>
 public sealed class AdminMfaRequirement : IAuthorizationRequirement
 {
 }
@@ -33,7 +33,7 @@ public sealed class AdminMfaHandler(UserManager<AppUser> users) : AuthorizationH
     }
 }
 
-/// <summary>Zwei-Faktor-Anmeldung mit einer Authenticator-App (TOTP). Fuer Admin-Konten Pflicht, fuer alle anderen freiwillig.</summary>
+/// <summary>Two-step verification with an authenticator app (TOTP). Required for admin accounts, optional for everyone else.</summary>
 public static class MfaEndpoints
 {
     private const int RecoveryCodeCount = 10;
@@ -52,10 +52,10 @@ public static class MfaEndpoints
         return app;
     }
 
-    /// <summary>Entfernt Leerzeichen und Bindestriche aus einem App-Code ("123 456").</summary>
+    /// <summary>Removes spaces and hyphens from an app code ("123 456").</summary>
     internal static string NormalizeCode(string? code) => (code ?? "").Replace(" ", "").Replace("-", "");
 
-    /// <summary>Prueft einen Code aus der App oder einen Wiederherstellungscode (der dabei verbraucht wird).</summary>
+    /// <summary>Checks a code from the app or a recovery code (which is consumed in the process).</summary>
     internal static async Task<bool> VerifyAsync(UserManager<AppUser> users, AppUser user, string? code)
     {
         var normalized = NormalizeCode(code);
@@ -64,7 +64,7 @@ public static class MfaEndpoints
             return false;
         }
 
-        // Wiederherstellungscodes enthalten einen Bindestrich und werden unveraendert (nur getrimmt) geprueft.
+        // Recovery codes contain a hyphen and are checked unchanged (only trimmed).
         return await users.VerifyTwoFactorTokenAsync(user, users.Options.Tokens.AuthenticatorTokenProvider, normalized)
             || (await users.RedeemTwoFactorRecoveryCodeAsync(user, (code ?? "").Trim())).Succeeded;
     }
@@ -83,7 +83,7 @@ public static class MfaEndpoints
             principal.IsInRole(Roles.Admin)));
     }
 
-    /// <summary>Erzeugt (oder liefert) den geheimen Schluessel. Eingeschaltet wird erst, wenn der Nutzer einen gueltigen Code zurueckgibt.</summary>
+    /// <summary>Generates (or returns) the secret key. It is switched on only when the user returns a valid code.</summary>
     private static async Task<IResult> Setup(ClaimsPrincipal principal, UserManager<AppUser> users)
     {
         var user = await users.FindByIdAsync(principal.GetUserId()!.Value.ToString());

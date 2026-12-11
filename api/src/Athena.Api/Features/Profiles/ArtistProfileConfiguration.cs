@@ -20,7 +20,7 @@ public sealed class ArtistProfileConfiguration : IEntityTypeConfiguration<Artist
         builder.HasIndex(p => p.Username).IsUnique().HasDatabaseName(UsernameIndexName);
         builder.HasIndex(p => p.UserId).IsUnique();
 
-        // Username ist immer klein geschrieben, damit "Mira" und "mira" nicht beide existieren.
+        // The username is always lowercase, so that "Mira" and "mira" cannot both exist.
         builder.ToTable(t => t.HasCheckConstraint("ck_artist_profiles_username_lowercase", "username = lower(username)"));
     }
 }

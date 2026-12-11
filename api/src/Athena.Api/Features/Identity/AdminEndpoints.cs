@@ -6,7 +6,7 @@ public static class AdminEndpoints
 {
     public static IEndpointRouteBuilder MapAdminEndpoints(this IEndpointRouteBuilder app)
     {
-        // Grundlage fuer den Admin-Bereich; zeigt dem Frontend und den Tests, dass die Rollenpruefung greift.
+        // Basis for the admin area; shows the frontend and the tests that the role check works.
         app.MapGet("/api/admin/ping", () => Results.Ok(new { status = "ok" }))
             .WithTags("Admin")
             .RequireAuthorization(AuthPolicies.Admin);

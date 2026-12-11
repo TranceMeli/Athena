@@ -4,8 +4,8 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace Athena.Api.Features.Works;
 
 /// <summary>
-/// Sammlung: freie Zusammenstellung von Werken. Serie: eine geordnete Reihe zusammengehoeriger Werke
-/// (ein Werk gehoert hoechstens zu einer Serie); Werke einer Serie zeigen "vorheriges" und "naechstes".
+/// Collection: a free selection of works. Series: an ordered sequence of related works
+/// (a work belongs to at most one series); works of a series show "previous" and "next".
 /// </summary>
 public enum CollectionKind
 {
@@ -23,7 +23,7 @@ public sealed class WorkCollection
 
     public string Title { get; set; } = "";
 
-    /// <summary>Adresse unter /@name/c/&lt;slug&gt;, je Profil eindeutig und stabil.</summary>
+    /// <summary>Address under /@name/c/&lt;slug&gt;, unique per profile and stable.</summary>
     public string Slug { get; set; } = "";
 
     public string? Description { get; set; }
@@ -57,7 +57,7 @@ public sealed class CollectionItem
     public CreativeWork Work { get; set; } = null!;
 }
 
-/// <summary>Freundes-Link fuer eine Sammlung oder Serie (nur ansehen). Gespeichert wird nur der Hash des Tokens.</summary>
+/// <summary>Friend link for a collection or series (view only). Only the hash of the token is stored.</summary>
 public sealed class CollectionShareLink
 {
     public Guid Id { get; set; }
@@ -108,7 +108,7 @@ public sealed class CollectionItemConfiguration : IEntityTypeConfiguration<Colle
         builder.HasIndex(i => new { i.CollectionId, i.Position });
         builder.HasIndex(i => i.WorkId);
 
-        // Wird ein Werk endgueltig entfernt, verschwindet es aus allen Sammlungen.
+        // If a work is removed for good, it disappears from all collections.
         builder.HasOne(i => i.Work).WithMany().HasForeignKey(i => i.WorkId).OnDelete(DeleteBehavior.Cascade);
     }
 }

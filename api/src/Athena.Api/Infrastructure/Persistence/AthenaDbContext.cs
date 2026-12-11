@@ -14,9 +14,9 @@ using AppRoles = Athena.Api.Common.Authorization.Roles;
 namespace Athena.Api.Infrastructure.Persistence;
 
 /// <summary>
-/// Gemeinsamer Datenbankkontext. Entitaeten und ihre Konfiguration liegen in den Feature-Modulen
-/// (IEntityTypeConfiguration). Beziehungen ZWISCHEN Modulen werden hier konfiguriert, damit sich
-/// die Module nicht gegenseitig referenzieren muessen.
+/// Shared database context. Entities and their configuration live in the feature modules
+/// (IEntityTypeConfiguration). Relationships BETWEEN modules are configured here, so that
+/// the modules do not have to reference each other.
 /// </summary>
 public sealed class AthenaDbContext(DbContextOptions<AthenaDbContext> options)
     : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>(options), IDataProtectionKeyContext
@@ -59,7 +59,7 @@ public sealed class AthenaDbContext(DbContextOptions<AthenaDbContext> options)
 
     public DbSet<Inquiry> Inquiries => Set<Inquiry>();
 
-    /// <summary>Schluessel fuer Token (E-Mail-Bestaetigung, Passwort-Reset), damit sie Neustarts ueberleben.</summary>
+    /// <summary>Key for tokens (email confirmation, password reset), so that they survive restarts.</summary>
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -76,7 +76,7 @@ public sealed class AthenaDbContext(DbContextOptions<AthenaDbContext> options)
 
         builder.ApplyConfigurationsFromAssembly(typeof(AthenaDbContext).Assembly);
 
-        // Feste Rollen (mit konstanten Ids, damit die Migration stabil bleibt).
+        // Fixed roles (with constant ids, so that the migration stays stable).
         builder.Entity<IdentityRole<Guid>>().HasData(
             new IdentityRole<Guid>
             {
@@ -93,14 +93,14 @@ public sealed class AthenaDbContext(DbContextOptions<AthenaDbContext> options)
                 ConcurrencyStamp = "role-user-v1",
             });
 
-        // Modulübergreifend: ein Benutzer hat genau ein Kuenstlerprofil; Loeschen des Benutzers loescht das Profil.
+        // Across modules: a user has exactly one artist profile; deleting the user deletes the profile.
         builder.Entity<ArtistProfile>()
             .HasOne<AppUser>()
             .WithOne()
             .HasForeignKey<ArtistProfile>(p => p.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Disziplinen und Bilder gehoeren zu einem Profil und verschwinden mit ihm.
+        // Disciplines and images belong to a profile and disappear with it.
         builder.Entity<ArtistDiscipline>()
             .HasOne<ArtistProfile>()
             .WithMany()
@@ -113,7 +113,7 @@ public sealed class AthenaDbContext(DbContextOptions<AthenaDbContext> options)
             .HasForeignKey(a => a.OwnerProfileId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Avatar und Banner verweisen auf Bilder; fehlt ein Bild, bleibt das Profil bestehen.
+        // Avatar and banner refer to images; if an image is missing, the profile stays.
         builder.Entity<ArtistProfile>()
             .HasOne<MediaAsset>()
             .WithMany()
@@ -126,21 +126,21 @@ public sealed class AthenaDbContext(DbContextOptions<AthenaDbContext> options)
             .HasForeignKey(p => p.BannerAssetId)
             .OnDelete(DeleteBehavior.SetNull);
 
-        // Werke gehoeren zu einem Profil und verschwinden mit ihm; Werkbilder verweisen auf Bilder im Media-Modul.
+        // Works belong to a profile and disappear with it; work images refer to images in the Media module.
         builder.Entity<CreativeWork>()
             .HasOne<ArtistProfile>()
             .WithMany()
             .HasForeignKey(w => w.ProfileId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Die Audiodatei eines Werks ist ein Bild-aehnliches Medium im Media-Modul; fehlt sie, bleibt das Werk bestehen.
+        // The audio file of a work is an image-like medium in the Media module; if it is missing, the work stays.
         builder.Entity<CreativeWork>()
             .HasOne<MediaAsset>()
             .WithMany()
             .HasForeignKey(w => w.AudioAssetId)
             .OnDelete(DeleteBehavior.SetNull);
 
-        // Favoriten und Folgen gehoeren dem Nutzer und verschwinden mit seinem Konto; ein gefolgtes Profil kann verschwinden.
+        // Favorites and follows belong to the user and disappear with their account; a followed profile can disappear.
         builder.Entity<Favorite>()
             .HasOne<AppUser>()
             .WithMany()
@@ -159,20 +159,20 @@ public sealed class AthenaDbContext(DbContextOptions<AthenaDbContext> options)
             .HasForeignKey(f => f.ProfileId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Sammlungen und Serien gehoeren zu einem Profil und verschwinden mit ihm.
+        // Collections and series belong to a profile and disappear with them.
         builder.Entity<WorkCollection>()
             .HasOne<ArtistProfile>()
             .WithMany()
             .HasForeignKey(c => c.ProfileId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Kommentare werden bei der Kontoloeschung des Autors anonymisiert (Autor leer) und verschwinden mit Profil und Werk; Meldungen mit dem Melder.
+        // Comments are anonymized on the author's account deletion (author empty) and disappear with profile and work; reports with the reporter.
         builder.Entity<Comment>().HasOne<AppUser>().WithMany().HasForeignKey(c => c.AuthorUserId).OnDelete(DeleteBehavior.SetNull);
         builder.Entity<Comment>().HasOne<ArtistProfile>().WithMany().HasForeignKey(c => c.ProfileId).OnDelete(DeleteBehavior.Cascade);
         builder.Entity<Comment>().HasOne<CreativeWork>().WithMany().HasForeignKey(c => c.WorkId).OnDelete(DeleteBehavior.Cascade);
         builder.Entity<CommentReport>().HasOne<AppUser>().WithMany().HasForeignKey(r => r.ReporterUserId).OnDelete(DeleteBehavior.Cascade);
 
-        // Anfragen gehoeren zum Profil des Kuenstlers; das Werk darf verschwinden, die Anfrage bleibt.
+        // Inquiries belong to the artist's profile; the work may disappear, the inquiry stays.
         builder.Entity<Inquiry>().HasOne<ArtistProfile>().WithMany().HasForeignKey(i => i.ProfileId).OnDelete(DeleteBehavior.Cascade);
         builder.Entity<Inquiry>().HasOne<CreativeWork>().WithMany().HasForeignKey(i => i.WorkId).OnDelete(DeleteBehavior.SetNull);
 

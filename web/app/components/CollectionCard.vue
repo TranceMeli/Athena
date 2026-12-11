@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CollectionSummary, DiscoverCollection } from '~/utils/collections'
 
-/** Kachel fuer eine Sammlung oder Serie: Titelbild (nie beschnitten), Art, Titel und Anzahl der Werke. */
+/** Tile for a collection or series: cover image (never cropped), kind, title and number of works. */
 defineProps<{
   collection: CollectionSummary | DiscoverCollection
   to: string

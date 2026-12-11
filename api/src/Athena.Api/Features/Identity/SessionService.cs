@@ -27,9 +27,9 @@ public sealed record RotationResult(RotationStatus Status, AppUser? User = null,
 public sealed record SessionInfo(Guid Id, DateTimeOffset StartedAt, DateTimeOffset LastSeenAt, string? UserAgent, bool IsCurrent);
 
 /// <summary>
-/// Sitzungen = Refresh-Token-Familien. Jedes Refresh Token wird bei der Nutzung durch ein neues ersetzt
-/// (Rotation). Wird ein bereits benutztes Token nach der Gnadenfrist erneut vorgelegt, gilt das als
-/// Diebstahlsverdacht und die gesamte Familie wird widerrufen. In der Datenbank liegt nur der Hash.
+/// Sessions = refresh token families. Every refresh token is replaced by a new one on use
+/// (rotation). If an already used token is presented again after the grace period, that counts as
+/// suspected theft and the whole family is revoked. Only the hash is in the database.
 /// </summary>
 public sealed class SessionService(
     AthenaDbContext db,
@@ -82,18 +82,18 @@ public sealed class SessionService(
                 return new RotationResult(RotationStatus.ReuseDetected);
             }
 
-            // Innerhalb der Gnadenfrist (z. B. zweiter Tab): wie eine normale Erneuerung behandeln.
+            // Within the grace period (e.g. second tab): treat like a normal renewal.
         }
         else
         {
-            // Atomar beanspruchen: nur eine von mehreren gleichzeitigen Anfragen setzt UsedAt.
+            // Claim atomically: only one of several simultaneous requests sets UsedAt.
             var claimed = await db.RefreshTokens
                 .Where(t => t.Id == token.Id && t.UsedAt == null)
                 .ExecuteUpdateAsync(s => s.SetProperty(t => t.UsedAt, now), cancellationToken);
 
             if (claimed == 0)
             {
-                // Jemand war eine Millisekunde schneller: gilt als Gnadenfall.
+                // Someone was a millisecond faster: counts as a grace case.
                 logger.LogDebug("Refresh Token {TokenId} gleichzeitig benutzt, Gnadenfrist greift", token.Id);
             }
         }
@@ -122,7 +122,7 @@ public sealed class SessionService(
         return new RotationResult(RotationStatus.Rotated, user, await BuildAsync(user, token.FamilyId, raw, expires));
     }
 
-    /// <summary>Widerruft die Sitzung, zu der das (rohe) Refresh Token gehoert. Unbekannte Tokens werden ignoriert.</summary>
+    /// <summary>Revokes the session the (raw) refresh token belongs to. Unknown tokens are ignored.</summary>
     public async Task RevokeByTokenAsync(string rawToken, CancellationToken cancellationToken)
     {
         var hash = Hash(rawToken);
@@ -146,7 +146,7 @@ public sealed class SessionService(
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now), cancellationToken);
     }
 
-    /// <summary>Widerruft alle Sitzungen eines Benutzers, optional bis auf eine.</summary>
+    /// <summary>Revokes all sessions of a user, optionally all but one.</summary>
     public async Task<int> RevokeAllAsync(Guid userId, Guid? exceptSessionId, CancellationToken cancellationToken)
     {
         var now = timeProvider.GetUtcNow();
@@ -155,7 +155,7 @@ public sealed class SessionService(
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now), cancellationToken);
     }
 
-    /// <summary>Ist die Sitzung noch aktiv? Wird bei jeder authentifizierten Anfrage geprueft, damit ein Widerruf sofort wirkt.</summary>
+    /// <summary>Is the session still active? Checked on every authenticated request so that a revocation takes effect immediately.</summary>
     public Task<bool> IsSessionActiveAsync(Guid userId, Guid sessionId, CancellationToken cancellationToken) =>
         db.RefreshTokens.AnyAsync(
             t => t.UserId == userId && t.FamilyId == sessionId && t.RevokedAt == null, cancellationToken);
@@ -208,7 +208,7 @@ public sealed class SessionService(
         return (raw, entity);
     }
 
-    // Das Token hat 256 Bit Zufall, ein schneller Hash (SHA-256) genuegt.
+    // The token has 256 bits of randomness, a fast hash (SHA-256) is enough.
     public static string Hash(string rawToken) =>
         Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(rawToken)));
 
