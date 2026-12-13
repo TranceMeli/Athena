@@ -12,6 +12,23 @@
 
 Sign in at <http://localhost:3000/login>.
 
+## Admin account (local development)
+
+| Field | Value |
+|---|---|
+| Email address | `admin@example.com` |
+| Password | `Athena-Admin-4vR8nT2w` |
+| Username | `athena-admin` |
+| Role | `Admin` |
+
+Admin endpoints (`/admin/reports`, `/admin/audit`) require two-step verification: after signing in, switch on MFA on the account page (authenticator app) and sign in again.
+
+Create it (the API must be running, environment `Development`); the script also assigns the role directly in the local database:
+
+```powershell
+powershell -File deploy/create-dev-user.ps1 -Admin
+```
+
 ## Creating the account (again)
 
 If the database is empty or was set up anew, this script creates the account (the API must be running, environment `Development`):

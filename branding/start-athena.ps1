@@ -21,18 +21,18 @@ if ($pg -and $pg.Status -ne 'Running') {
 }
 
 if (-not (Test-Port 8081)) {
-    Write-Host 'Starte API ...'
+    Write-Host 'Starting API ...'
     $env:ASPNETCORE_ENVIRONMENT = 'Development'
     Start-Process -FilePath 'dotnet' -ArgumentList 'run', '--no-launch-profile', '--urls', 'http://localhost:8081' `
         -WorkingDirectory (Join-Path $root 'api\src\Athena.Api') -WindowStyle Minimized
 }
 
 if (-not (Test-Port 3000)) {
-    Write-Host 'Starte Webseite ...'
+    Write-Host 'Starting website ...'
     Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', 'npm run dev' -WorkingDirectory (Join-Path $root 'web') -WindowStyle Minimized
 }
 
-Write-Host 'Warte auf die Anwendung ...'
+Write-Host 'Waiting for the application ...'
 if (Wait-Url 'http://localhost:3000/' 180) {
     Start-Process 'http://localhost:3000/'
 } else {
