@@ -10,7 +10,7 @@
 | Artist name | Test Artist |
 | Role | `User` |
 
-Sign in at <http://localhost:3000/login>.
+Sign in at <http://localhost:3100/login>.
 
 ## Admin account (local development)
 

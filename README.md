@@ -32,7 +32,7 @@ docs/     Diagrams (Mermaid, see docs/diagrams), decisions, tests, privacy
    dotnet run --launch-profile http
    ```
 
-3. Start the frontend (port 3000, forwards `/api` to the API in development):
+3. Start the frontend (port 3100, forwards `/api` to the API in development):
 
    ```powershell
    cd web
@@ -40,7 +40,7 @@ docs/     Diagrams (Mermaid, see docs/diagrams), decisions, tests, privacy
    npm run dev
    ```
 
-4. Open <http://localhost:3000> (Discover). The system status (API, database) is at <http://localhost:3000/status>.
+4. Open <http://localhost:3100> (Discover). The system status (API, database) is at <http://localhost:3100/status>.
 5. Optional: create a test account for development (`powershell -File deploy/create-dev-user.ps1`), credentials in [deploy/dev-test-account.md](deploy/dev-test-account.md).
 
 `branding/start-athena.ps1` does steps 2 to 4 in one go (the desktop shortcut "ATHENA" runs it), `branding/stop-athena.ps1` stops both servers.

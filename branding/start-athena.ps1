@@ -1,4 +1,4 @@
-# Starts ATHENA locally: API (8081) and Nuxt (3000), if they are not running yet, and then opens the browser.
+# Starts ATHENA locally: API (8081) and Nuxt (3100), if they are not running yet, and then opens the browser.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 
@@ -27,14 +27,14 @@ if (-not (Test-Port 8081)) {
         -WorkingDirectory (Join-Path $root 'api\src\Athena.Api') -WindowStyle Minimized
 }
 
-if (-not (Test-Port 3000)) {
+if (-not (Test-Port 3100)) {
     Write-Host 'Starting website ...'
     Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', 'npm run dev' -WorkingDirectory (Join-Path $root 'web') -WindowStyle Minimized
 }
 
 Write-Host 'Waiting for the application ...'
-if (Wait-Url 'http://localhost:3000/' 180) {
-    Start-Process 'http://localhost:3000/'
+if (Wait-Url 'http://localhost:3100/' 180) {
+    Start-Process 'http://localhost:3100/'
 } else {
     Write-Host 'The website is not responding. See the opened console windows.' -ForegroundColor Red
     Read-Host 'Press Enter to close'

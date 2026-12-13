@@ -32,7 +32,7 @@ npm run lint:css
 npm run typecheck
 ```
 
-For the E2E tests the API (port 8081) and the Nuxt dev server (port 3000) must be running (`branding/start-athena.ps1` starts both), or by hand:
+For the E2E tests the API (port 8081) and the Nuxt dev server (port 3100) must be running (`branding/start-athena.ps1` starts both), or by hand:
 
 ```powershell
 cd C:\Athena\api\src\Athena.Api

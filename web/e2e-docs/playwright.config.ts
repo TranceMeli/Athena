@@ -8,6 +8,6 @@ export default defineConfig({
   timeout: 120_000,
   workers: 1,
   reporter: 'list',
-  use: { baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:3000', viewport: { width: 1280, height: 800 } },
+  use: { baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:3100', viewport: { width: 1280, height: 800 } },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 }, ...(channel ? { channel } : {}) } }]
 })

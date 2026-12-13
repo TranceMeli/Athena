@@ -8,6 +8,9 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
 
+  // 3000 is often taken by other local apps; ATHENA's dev server uses 3100.
+  devServer: { port: 3100 },
+
   modules: ['@nuxt/eslint', '@nuxtjs/i18n'],
 
   css: [

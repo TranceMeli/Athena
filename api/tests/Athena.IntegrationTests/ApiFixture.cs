@@ -87,7 +87,7 @@ public partial class ApiFixture : IAsyncLifetime
                 builder.UseSetting("Athena:Storage:MaxBytesPerProfile", MaxBytesPerProfile);
             }
             builder.UseSetting("Athena:PublicOrigin", "http://localhost:8080");
-            builder.UseSetting("Athena:AllowedOrigins:0", "http://localhost:3000");
+            builder.UseSetting("Athena:AllowedOrigins:0", "http://localhost:3100");
             builder.UseSetting("Athena:Storage:LocalPath", MediaDirectory);
             builder.UseSetting("Athena:Storage:MaxAvatarBytes", "200000"); // small, so that tests can easily check "too large"
             builder.ConfigureTestServices(services =>

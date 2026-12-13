@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 // Expects a running environment (npm run dev or docker compose). Default: the Nuxt development server.
-const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:3000'
+const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:3100'
 
 // Test locally without a browser download: E2E_BROWSER_CHANNEL=msedge (or chrome) uses the installed browser.
 const channel = process.env.E2E_BROWSER_CHANNEL

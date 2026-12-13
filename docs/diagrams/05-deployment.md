@@ -7,7 +7,7 @@ flowchart TB
     Browser["Browser"]
 
     subgraph Local["Local (today)"]
-        Nuxt["Nuxt 4 dev server :3000<br/>public pages SSR, /studio and /account SPA"]
+        Nuxt["Nuxt 4 dev server :3100<br/>public pages SSR, /studio and /account SPA"]
         Api["ASP.NET Core API :8081<br/>Modules: Identity, Profiles, Disciplines,<br/>Media, Works, Social, Conversations"]
         Db[("PostgreSQL<br/>database athena")]
         Media[/"Media on disk<br/>api/src/Athena.Api/.media"/]

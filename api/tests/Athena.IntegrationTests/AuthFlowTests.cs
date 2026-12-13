@@ -60,7 +60,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
     {
         var response = await fixture.Client.PostAsync(
             "/api/auth/login", new { email = "nobody@example.com", password = "x" },
-            configure: request => request.Headers.Add("Origin", "http://localhost:3000"));
+            configure: request => request.Headers.Add("Origin", "http://localhost:3100"));
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }

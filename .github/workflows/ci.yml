@@ -110,9 +110,9 @@ jobs:
           dotnet run --project api/src/Athena.Api --no-launch-profile --urls http://localhost:8081 > api.log 2>&1 &
           # Dev server: forwards /api to the API (in production the proxy does that) and the API
           # writes mails as files (Development), from which the tests read links.
-          (cd web && npx nuxt dev --port 3000 > ../web.log 2>&1 &)
+          (cd web && npx nuxt dev --port 3100 > ../web.log 2>&1 &)
           for i in $(seq 1 60); do
-            curl -sf http://localhost:8081/api/health/ready && curl -sf http://localhost:3000/ > /dev/null && exit 0
+            curl -sf http://localhost:8081/api/health/ready && curl -sf http://localhost:3100/ > /dev/null && exit 0
             sleep 2
           done
           echo "Services were not ready in time"; cat api.log web.log; exit 1
