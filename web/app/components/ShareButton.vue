@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { absoluteUrl } from '~/utils/conversations'
+import { shareUrl } from '~/utils/conversations'
 
 /**
  * Share: copies the public link, on devices with a share menu (phone) it opens that.
@@ -12,7 +12,7 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const status = ref<'idle' | 'copied' | 'failed'>('idle')
-const url = computed(() => (import.meta.client ? absoluteUrl(props.path, window.location.origin) : props.path))
+const url = computed(() => (import.meta.client ? shareUrl(props.path, window.location.origin) : props.path))
 
 async function share() {
   status.value = 'idle'

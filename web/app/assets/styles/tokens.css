@@ -25,6 +25,7 @@
   --accent: #8e2f8c;
   --accent-text: #d9a0d8;
   --accent-hover: #ecc3eb;
+  --accent-deep: #6a1f68;
   --on-accent: #fff;
   --overlay: #131216cc;
   --chip-selected: #3a1d3a;
@@ -52,6 +53,7 @@
   --accent: #7a2278;
   --accent-text: #7a2278;
   --accent-hover: #5a1658;
+  --accent-deep: #5a1658;
   --on-accent: #fff;
   --overlay: #131216cc;
   --chip-selected: #f0dcef;
@@ -70,6 +72,7 @@
   --radius-s: 8px;
   --radius-m: 12px;
   --radius-l: 16px;
+  --radius-pill: 10rem;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

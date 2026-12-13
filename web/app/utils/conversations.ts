@@ -68,6 +68,6 @@ export interface AdminReport {
 }
 
 /** Address under which a link is shared: always the public address of the site. */
-export function absoluteUrl(path: string, origin: string): string {
+export function shareUrl(path: string, origin: string): string {
   return new URL(path, origin).toString()
 }
