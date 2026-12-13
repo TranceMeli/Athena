@@ -1,6 +1,6 @@
 # Tests
 
-Status: Phase 6 including MFA, security log, storage limit, ZIP export and cleanup of orphaned media. The medium category "Architecture" is hidden (inactive) for now.
+Status: Phase 6 including MFA, security log, storage limit, ZIP export and cleanup of orphaned media. The medium category "Architecture" is hidden (inactive) for now. The structure of this document follows the test layers of a web application test guide (functional, API, security, performance, accessibility, compatibility and usability).
 
 ## Overview
 
@@ -13,7 +13,7 @@ Status: Phase 6 including MFA, security log, storage limit, ZIP export and clean
 | E2E | Playwright (Chromium, Edge locally) | 83 | `web/e2e` | Whole flows in the browser, plus accessibility with axe |
 | Static | ESLint, Stylelint, `nuxt typecheck` | – | `web` | Code style, design tokens (no color values outside the tokens), types |
 
-Last green (2026-12-11): .NET 2 + 161 + 173, Vitest 133, E2E 83 of 83 (about 9 minutes, one worker), ESLint, Stylelint and typecheck without errors.
+Last green (2026-12-13): .NET 2 + 161 + 173, Vitest 133, E2E 83 of 83 (about 12 minutes, one worker), ESLint, Stylelint and typecheck without errors. Screenshots regenerated on the same day (new pill buttons and work cards).
 
 ## Running
 
@@ -32,7 +32,7 @@ npm run lint:css
 npm run typecheck
 ```
 
-For the E2E tests the API (port 8081) and the Nuxt dev server (port 3100) must be running (`branding/start-athena.ps1` starts both), or by hand:
+For the E2E tests the API (port 8081) and the Nuxt dev server (port 3100) must be running (`branding/start-athena.ps1` starts both; port 3000 is deliberately not used because other local apps often occupy it), or by hand:
 
 ```powershell
 cd C:\Athena\api\src\Athena.Api
@@ -60,6 +60,22 @@ delete from users where email like 'e2e-%@example.com';
 ```
 
 Afterwards delete the orphaned folders under `api/src/Athena.Api/.media/profiles`.
+
+## Coverage by test layer
+
+Release checklist: functional, API and visual tests with every release, accessibility with every UI change, performance before big releases.
+
+| Layer | Covered by | Status |
+|---|---|---|
+| Functional | E2E (forms, required fields, navigation, search and filters, sign-in and sign-out, empty states), Vitest | automated |
+| Database and data integrity | Integration tests against real PostgreSQL (cascades, unique indexes, anonymization on account deletion, cleanup job) | automated |
+| API | Integration tests: status codes, problem codes, validation, other people's and unknown ids, authorization per role | automated |
+| Security | CSRF token required and bound to the session, rate limits, lockout after five failed attempts, refresh token rotation and reuse detection, owner checks, MFA for admin endpoints, uploads detected by content (a text file named `.png` is rejected), EXIF and GPS removed, comments rendered as text, no tokens or hashes in exports | automated, no penetration test yet |
+| Accessibility | axe in light and dark mode on the main pages (the test fails on any violation), minimum target size 44 px in the styles, keyboard use in the viewer and player | automated, no screen reader pass yet |
+| Visual | Screenshots of the main pages (see below), reviewed by eye | manual review |
+| Performance and load | none (no budgets, no Lighthouse or k6 run yet) | not automated, planned for Phase 8 |
+| Browser compatibility | E2E runs in one browser (Chromium engine, Edge locally) | not automated for Firefox, Safari and real phones |
+| Usability | design review against the mockups | manual |
 
 ## Architecture tests
 
