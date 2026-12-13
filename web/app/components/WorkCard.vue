@@ -54,10 +54,11 @@ defineProps<{
   overflow: hidden;
   color: var(--text);
   text-decoration: none;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, transform 0.15s ease;
 
   &:hover {
     border-color: var(--accent-text);
+    transform: translateY(-2px);
   }
 
   &:focus-visible {
@@ -91,9 +92,9 @@ defineProps<{
     justify-content: center;
     width: 36px;
     height: 36px;
-    border: 1px solid var(--accent-line);
+    border: 1px solid var(--line);
     border-radius: 10px;
-    background: linear-gradient(135deg, var(--surface2), var(--accent-line));
+    background: var(--surface);
     color: var(--accent-text);
 
     svg {
@@ -115,7 +116,7 @@ defineProps<{
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
-    padding: var(--space-4);
+    padding: var(--space-4) var(--space-4) var(--space-5);
 
     // Room for the preview button at the bottom right (it sits outside the link, above the tile).
     &--audio {
