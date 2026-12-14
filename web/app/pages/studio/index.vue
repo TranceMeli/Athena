@@ -50,6 +50,8 @@ onMounted(async () => {
   }
 })
 
+const statusOrder: WorkStatus[] = ['public', 'scheduled', 'draft', 'private']
+
 const username = computed(() => auth.user.value?.profile?.username ?? '')
 
 function megabytes(bytes: number) {
@@ -99,32 +101,43 @@ function megabytes(bytes: number) {
           {{ $t('studio.dashboard.content') }}
         </h2>
         <ul class="dash__grid">
-          <li class="card dash__tile">
+          <li class="card dash__tile dash__tile--main">
             <span class="dash__label">{{ $t('studio.dashboard.works') }}</span>
-            <strong class="dash__value">{{ works }}</strong>
+            <strong class="dash__value dash__value--big">{{ works }}</strong>
+            <div
+              class="dash__bar"
+              aria-hidden="true"
+            >
+              <i
+                v-for="status in statusOrder"
+                :key="status"
+                :class="`dash__seg dash__seg--${status}`"
+                :style="{ flexGrow: counts[status] }"
+              />
+            </div>
             <p class="muted">
               {{ $t('studio.dashboard.breakdown', { public: counts.public, scheduled: counts.scheduled, draft: counts.draft, private: counts.private }) }}
             </p>
           </li>
-          <li class="card dash__tile">
-            <span class="dash__label">{{ $t('studio.dashboard.collections') }}</span>
-            <strong class="dash__value">{{ collections }}</strong>
-            <NuxtLink to="/studio/collections">
-              {{ $t('studio.sections.collections') }}
-            </NuxtLink>
-          </li>
-          <li class="card dash__tile">
+          <li :class="['card', 'dash__tile', { 'dash__tile--hot': unseenComments > 0 }]">
             <span class="dash__label">{{ $t('studio.dashboard.newComments') }}</span>
             <strong class="dash__value">{{ unseenComments }}</strong>
             <NuxtLink to="/studio/inbox">
               {{ $t('studio.sections.inbox') }}
             </NuxtLink>
           </li>
-          <li class="card dash__tile">
+          <li :class="['card', 'dash__tile', { 'dash__tile--hot': unreadInquiries > 0 }]">
             <span class="dash__label">{{ $t('studio.dashboard.newInquiries') }}</span>
             <strong class="dash__value">{{ unreadInquiries }}</strong>
             <NuxtLink to="/studio/inbox">
               {{ $t('studio.sections.inbox') }}
+            </NuxtLink>
+          </li>
+          <li class="card dash__tile">
+            <span class="dash__label">{{ $t('studio.dashboard.collections') }}</span>
+            <strong class="dash__value">{{ collections }}</strong>
+            <NuxtLink to="/studio/collections">
+              {{ $t('studio.sections.collections') }}
             </NuxtLink>
           </li>
           <li class="card dash__tile">
@@ -158,14 +171,56 @@ function megabytes(bytes: number) {
 
   &__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(8rem, auto);
     gap: var(--space-3);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
+  // Bento: the main number is big, the rest supplements it.
+  &__tile--main {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  &__tile--hot {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+
+    a,
+    a:hover {
+      color: var(--on-accent);
+    }
+
+    .muted {
+      color: inherit;
+    }
+  }
+
+  &__bar {
+    display: flex;
+    gap: 2px;
+    height: 8px;
+    margin-block: var(--space-3);
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+  }
+
+  &__seg {
+    display: block;
+    min-width: 0;
+
+    &--public { background: var(--accent); }
+    &--scheduled { background: var(--accent-text); }
+    &--draft { background: var(--accent-line); }
+    &--private { background: var(--line2); }
+  }
+
   &__tile {
+    padding: var(--space-4);
     display: grid;
     gap: var(--space-1);
     align-content: start;
@@ -176,10 +231,21 @@ function megabytes(bytes: number) {
 
     .dash__value {
       font-size: 2rem;
+      font-variant-numeric: tabular-nums;
+
+      &--big {
+        font-size: 3.25rem;
+      }
     }
 
     p {
       margin: 0;
+    }
+  }
+
+  @media (width <= 760px) {
+    &__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 

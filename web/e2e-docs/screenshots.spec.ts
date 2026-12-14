@@ -10,6 +10,9 @@ async function shot(page: Page, name: string, fullPage = false) {
   await page.screenshot({ path: `${out}/${name}.png`, fullPage })
 }
 
+// Dark mode is the default look of ATHENA; the display mode follows the system setting.
+test.use({ colorScheme: 'dark' })
+
 test('Screenshots for docs/tests.md', async ({ page }) => {
   await open(page, '/')
   await shot(page, 'home')
@@ -29,6 +32,7 @@ test('Screenshots for docs/tests.md', async ({ page }) => {
   await open(page, '/account')
   await shot(page, 'account', true)
   await open(page, '/studio')
+  await page.getByRole('heading', { name: 'Your content' }).waitFor()
   await shot(page, 'studio-overview')
   await open(page, '/studio/works')
   await shot(page, 'studio-works')

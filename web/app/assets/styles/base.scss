@@ -179,7 +179,7 @@ a {
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  transition: color 0.3s;
+  transition: color 0.3s, transform 0.12s;
 
   // The sliding fill sits behind the label.
   &::before {
@@ -193,9 +193,25 @@ a {
     transition: width 0.3s;
   }
 
-  &:hover:not(:disabled)::before,
+  // Hover only where a pointer can hover (not on touch screens); keyboard focus gets the same fill.
+  @media (hover: hover) {
+    &:hover:not(:disabled)::before {
+      width: 100%;
+    }
+  }
+
   &:focus-visible:not(:disabled)::before {
     width: 100%;
+  }
+
+  // Pressed: a short, small press so the button feels physical.
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 3px;
   }
 
   &:disabled {
@@ -207,8 +223,10 @@ a {
     background: var(--accent);
     color: var(--on-accent);
 
-    &:hover:not(:disabled) {
-      color: var(--on-accent);
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        color: var(--on-accent);
+      }
     }
   }
 
@@ -218,7 +236,14 @@ a {
     border-color: var(--accent-line);
     color: var(--accent-text);
 
-    &:hover:not(:disabled) {
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        border-color: var(--accent);
+        color: var(--on-accent);
+      }
+    }
+
+    &:focus-visible:not(:disabled) {
       border-color: var(--accent);
       color: var(--on-accent);
     }

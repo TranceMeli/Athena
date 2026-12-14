@@ -80,8 +80,17 @@ async function onLogout() {
 
 <style lang="scss" scoped>
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
+
+  // Frosted glass where the browser supports it; otherwise the solid surface stays.
+  @supports (backdrop-filter: blur(1px)) {
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    backdrop-filter: blur(12px);
+  }
 
   &__inner {
     display: flex;
@@ -121,7 +130,8 @@ async function onLogout() {
     text-decoration: none;
 
     &.is-active {
-      background: var(--surface2);
+      border-radius: 0;
+      box-shadow: inset 0 -2px 0 var(--accent);
       color: var(--text);
     }
   }
