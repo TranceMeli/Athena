@@ -1,6 +1,6 @@
 # Record of processing activities (draft)
 
-Status: Phase 6. Living document under Art. 30 GDPR, extended with every phase. It is a working basis and not legal advice. The controller is not yet determined (see [../build-phases.md](../build-phases.md), section 6).
+Status: Phase 6. Living document under Art. 30 GDPR, extended with every phase. It is a working basis and not legal advice. The controller is ArtHeart GmbH, Karlsruhe, a fictitious company for local development (see `web/app/utils/operator.ts`; real details and legal review are needed before a launch).
 
 Rule: pull requests that change data, services or cookies update this document.
 

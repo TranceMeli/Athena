@@ -34,7 +34,7 @@ Status: **fulfilled**, **partial**, **open** (relating to today's code).
 
 | Requirement | Status | Plan |
 |---|---|---|
-| Determine the controller | open | Decide on the operator (person or company), a prerequisite for the imprint and the privacy policy. Phase 8, decision earlier. |
+| Determine the controller | **fulfilled (fictional)** | Decided: ArtHeart GmbH, Karlsruhe, a fictitious company for local development. The data lives in `web/app/utils/operator.ts` and must be replaced before a real launch. |
 | Record processors | open | See section 4. The list grows with the hosting decisions. |
 | DPA with every service provider | open | Conclude before going live (host, email service, object storage, backup target). Phase 8. |
 | Check transfers to third countries | open | Especially for US providers (e.g. Cloudflare R2). Document standard contractual clauses or prefer an EU provider. Phase 8. |
@@ -66,7 +66,7 @@ Status: **fulfilled**, **partial**, **open** (relating to today's code).
 
 | Requirement | Status | Plan |
 |---|---|---|
-| Privacy policy with all mandatory information | open (placeholder page) | Contents are in checklist section 4. Draft in Phase 8, but create the outline already in Phase 2. |
+| Privacy policy with all mandatory information | **drafted** (`/privacy`, English, fictional operator; needs legal review before a real launch) | Contents are in checklist section 4. Draft in Phase 8, but create the outline already in Phase 2. |
 | Notice at registration | partial | A link to the privacy policy is in the form. Also state briefly that profile and works are **public**. |
 | Notice of the right to complain, rights, retention period | open | Part of the privacy policy. |
 
@@ -122,8 +122,8 @@ Further points:
 
 | Requirement | Status | Plan |
 |---|---|---|
-| Imprint (§ 5 DDG) | partial | The page `/imprint` and a footer with links to Imprint, Privacy and Terms on every page exist (placeholder text). Content once the operator is determined. |
-| Privacy policy | open (placeholder) | See 2.4. |
+| Imprint (§ 5 DDG) | **drafted** | The page `/imprint` with the details of the fictitious operator ArtHeart GmbH and a footer with links to Imprint, Privacy and Terms on every page exist. Real details and legal review before launch. |
+| Privacy policy | drafted | See 2.4. |
 | Terms of use | open (placeholder) | Phase 8, together with rules for content, copyright, reporting procedure (DSA). |
 | Permanent link to cookie/consent settings | not needed | Only needed if services requiring consent come later. |
 | Version the DPA, TOMs, deletion concept, risk assessment | open | Stored under `docs/privacy/` in the repo (versioned documents, without secrets). |
@@ -167,7 +167,7 @@ Nothing is decided yet, development is local. Every entry needs a DPA and a chec
 
 ## 6. Open privacy decisions
 
-1. **Who is the operator?** (private person, association, company) This determines imprint, privacy policy and contracts.
+1. **Who is the operator?** Decided for local development: ArtHeart GmbH, Karlsruhe (fictitious). Real operator before a launch.
 2. **Host and region**: target EU. Determines third-country questions and the DPA.
 3. **Object storage**: R2 (US provider) or an EU alternative.
 4. **Email service**: EU provider with a DPA.

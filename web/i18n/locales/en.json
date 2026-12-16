@@ -179,6 +179,151 @@
     "placeholder": "This text will be added before the platform launches.",
     "imprint": "Imprint"
   },
+  "imprintPage": {
+    "provider": "Provider (§ 5 DDG)",
+    "represented": "Represented by managing director",
+    "contact": "Contact",
+    "email": "Email",
+    "phone": "Phone",
+    "register": "Commercial register",
+    "registerEntry": "{court}, {number}",
+    "vat": "VAT identification number (§ 27a UStG)",
+    "responsible": "Responsible for content (§ 18(2) MStV)",
+    "dispute": "Consumer dispute resolution",
+    "disputeText": "We are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.",
+    "dsa": "Contact point under the Digital Services Act",
+    "dsaText": "Authorities and users can reach us about illegal content at the email address above. Users can also report comments directly on the platform.",
+    "fictional": "ArtHeart GmbH is a fictitious company. This platform runs locally for development and testing only, and all details on this page are placeholders."
+  },
+  "privacyPage": {
+    "updated": "Last updated: December 2026",
+    "intro": "This policy explains which personal data ATHENA processes, why, and what rights you have. In short: ATHENA has no tracking, no advertising and no analytics, and it loads nothing from third-party servers.",
+    "controllerTitle": "1. Controller",
+    "controllerText": "The controller within the meaning of Art. 4(7) GDPR is:",
+    "controllerContact": "For all questions about your data, including requests to exercise your rights, write to the email address above. We have not appointed a data protection officer, as we are not required to.",
+    "cookiesTitle": "7. Cookies and local storage",
+    "cookiesText": "ATHENA stores the following small pieces of information on your device. All of them are technically necessary or switch on something you asked for, so under § 25(2) TDDDG no consent is needed and there is no cookie banner.",
+    "cookieName": "Name",
+    "cookieKind": "Kind",
+    "cookiePurpose": "Purpose",
+    "cookieLifetime": "Lifetime",
+    "cookies": {
+      "athena_at": {
+        "kind": "Cookie (HttpOnly)",
+        "purpose": "Keeps you signed in.",
+        "lifetime": "Short-lived, renewed while you are active"
+      },
+      "athena_rt": {
+        "kind": "Cookie (HttpOnly)",
+        "purpose": "Renews your session without asking for the password again.",
+        "lifetime": "Until you sign out or the session expires"
+      },
+      "athena_csrf": {
+        "kind": "Cookie (HttpOnly)",
+        "purpose": "Protects forms and actions against forged requests.",
+        "lifetime": "Until the session ends"
+      },
+      "athena-theme": {
+        "kind": "Local storage",
+        "purpose": "Remembers your light or dark mode.",
+        "lifetime": "Until you clear it; never sent to the server"
+      },
+      "athena-prefs": {
+        "kind": "Local storage",
+        "purpose": "Remembers your display settings (reduced motion, text size, contrast).",
+        "lifetime": "Until you clear it; never sent to the server"
+      },
+      "athena-session-hint": {
+        "kind": "Local storage",
+        "purpose": "Notes that you were signed in, which saves a request. It contains no secret.",
+        "lifetime": "Until you sign out"
+      }
+    },
+    "rightsTitle": "10. Your rights",
+    "rightsText": "You have the following rights regarding your personal data. Write to the contact address in section 1 to use them; we answer within one month.",
+    "complaintTitle": "11. Right to complain",
+    "complaintText": "You may lodge a complaint with a data protection supervisory authority. The authority responsible for us is:",
+    "sections": {
+      "overview": {
+        "title": "2. What we process, in short",
+        "paragraphs": [
+          "We process only what the platform needs to work: your account, the profile and works you publish, your interactions (comments, reports, inquiries) and short technical logs. We do not sell data, we do not profile you and we do not analyse your behaviour."
+        ]
+      },
+      "hosting": {
+        "title": "3. Hosting and server logs",
+        "paragraphs": [
+          "ATHENA is hosted on servers inside the European Union by a hosting provider that processes data on our behalf under a data processing agreement (Art. 28 GDPR). Data is not transferred to countries outside the EU or the EEA.",
+          "When you open a page, the web server briefly records technical data that is needed to deliver it and to keep the platform secure: date and time, requested address, status code and transferred volume. Logs never contain passwords, tokens or the content of emails. They are deleted after 14 days. The legal basis is our legitimate interest in a secure and stable platform (Art. 6(1)(f) GDPR).",
+          "Your IP address is not stored in the database. It is held only in memory for a short time to limit the rate of requests, for example against password guessing."
+        ]
+      },
+      "account": {
+        "title": "4. Account and sign-in",
+        "paragraphs": [
+          "To create an account we ask for your artist name, a username, your email address and a password, and we record that and when you accepted the terms of use. The legal basis is the contract about using the platform (Art. 6(1)(b) GDPR)."
+        ],
+        "items": [
+          "Your password is stored only as a salted hash, never in plain text.",
+          "For each signed-in device we store a hash of the session token, the start and last use of the session and the browser name (user agent), so that you can see and end your sessions in the account page.",
+          "Optional two-step verification stores the secret of your authenticator app and hashed recovery codes. It is mandatory for administrators.",
+          "A security log records events such as a changed password or email address, switching two-step verification on or off, deleting an account and moderation decisions. It holds the event, the time and your account number, but no IP address and no email address, and is kept for 365 days (Art. 6(1)(f) GDPR, security of processing).",
+          "Accounts whose email address is never confirmed are deleted after 7 days. Sessions that have ended are removed after 30 days."
+        ]
+      },
+      "content": {
+        "title": "5. Profile, works and collections",
+        "paragraphs": [
+          "Your artist name, username, biography, links, profile image and banner, and the works and collections you set to public are visible to everyone and can be found by search engines. Your email address is never shown. You decide what you publish; please do not put third-party personal data into texts or images without a good reason.",
+          "Works and collections set to draft or private are visible only to you, or to people who have a friend link from you. A friend link is a secret address: whoever knows it can see the item. You can revoke it at any time, and it can expire.",
+          "Images are re-encoded when you upload them: location, camera and other metadata (EXIF) is removed, and the original file is not kept. Metadata is also removed from audio files. The legal basis is the contract (Art. 6(1)(b) GDPR).",
+          "Favorites and follows are visible only to you. We do not count views, plays or favorites and we pass nothing on to artists or third parties."
+        ]
+      },
+      "interaction": {
+        "title": "6. Comments, reports and inquiries",
+        "paragraphs": [
+          "Comments are public (unless hidden by moderation) and show your artist name. If you report a comment, the reason you give is visible only to administrators. Legal basis: contract and our legitimate interest in moderating abuse (Art. 6(1)(b) and (f) GDPR).",
+          "Anyone can send an inquiry to an artist, for example about a purchase, a commission or a collaboration, without an account. We store the name, email address and message you enter, and forward them to the artist in the inbox and by email. Legal basis: steps at your request (Art. 6(1)(b) GDPR). Inquiries are deleted when the artist deletes them or their profile disappears. A hidden field and rate limits protect the form against bots."
+        ]
+      },
+      "email": {
+        "title": "8. Emails",
+        "paragraphs": [
+          "We send only system emails: email confirmation, password reset, security notices and a notice to the artist about a new inquiry. They contain your email address, your artist name and one-time links that are valid for 24 hours. We use an email service inside the EU as a processor under a data processing agreement. There are no newsletters and no advertising."
+        ]
+      },
+      "retention": {
+        "title": "9. Retention and deletion",
+        "paragraphs": [
+          "We keep data only as long as it is needed:"
+        ],
+        "items": [
+          "Account, profile, works, collections and files: until you delete them or your account. Deleted works and collections are removed for good after 30 days; empty, abandoned drafts after 30 days; uploads that belong to nothing after 1 day.",
+          "Deleting your account removes your profile, works, collections, files, favorites, follows, sessions and the inquiries you received straight away. Your comments on other people's pages stay without your name, so they are no longer personal data.",
+          "Server logs: 14 days. Security log: 365 days. Backups are rotated after about 30 days, so deleted data disappears from them as well.",
+          "You can download everything we hold about you as a JSON file and your media as a ZIP file in your account at any time."
+        ]
+      },
+      "rights": {
+        "items": [
+          "Access to your data (Art. 15 GDPR)",
+          "Rectification (Art. 16)",
+          "Erasure (Art. 17), which you can also do yourself by deleting your account",
+          "Restriction of processing (Art. 18)",
+          "Data portability (Art. 20), through the export in your account",
+          "Objection to processing based on legitimate interest (Art. 21)",
+          "Withdrawal of a consent you gave, with effect for the future (Art. 7(3))"
+        ]
+      },
+      "changes": {
+        "title": "12. Changes",
+        "paragraphs": [
+          "If the platform changes in a way that affects your data, for example a new service provider, we update this policy before the change takes effect and show the date above."
+        ]
+      }
+    }
+  },
   "footer": {
     "label": "Legal",
     "rights": "© ATHENA",
