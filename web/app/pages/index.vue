@@ -272,9 +272,10 @@ const statusText = computed(() => (items.value.length ? t('discover.count', item
     gap: var(--space-4);
   }
 
+  // The search field and its button together span the full page width, like the medium filter above.
   &__search {
-    flex: 1 1 260px;
-    max-width: 420px;
+    flex: 1 1 0;
+    min-width: 0;
   }
 
   &__grid {
