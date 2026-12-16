@@ -33,6 +33,7 @@ public static class SessionEndpoints
     private static async Task<IResult> Login(
         LoginRequest request,
         UserManager<AppUser> users,
+        TotpVerifier totp,
         SessionService sessions,
         AuthCookies cookies,
         IProfileLookup profiles,
@@ -73,7 +74,7 @@ public static class SessionEndpoints
                 return ProblemCodes.Problem("Enter the code from your authenticator app.", StatusCodes.Status401Unauthorized, ProblemCodes.MfaRequired);
             }
 
-            if (!await MfaEndpoints.VerifyAsync(users, user, request.Code))
+            if (!await MfaEndpoints.VerifyAsync(users, totp, user, request.Code))
             {
                 await users.AccessFailedAsync(user);
                 return ProblemCodes.Problem("The code is not correct.", StatusCodes.Status401Unauthorized, ProblemCodes.InvalidMfaCode);
@@ -216,7 +217,7 @@ public static class SessionEndpoints
             profile is null ? null : new MeProfile(profile.Username, profile.DisplayName));
     }
 
-    private static void SetCookies(AuthCookies cookies, HttpResponse response, IssuedSession session)
+    internal static void SetCookies(AuthCookies cookies, HttpResponse response, IssuedSession session)
     {
         cookies.SetAccess(response, session.AccessToken, session.AccessExpiresAt);
         cookies.SetRefresh(response, session.RefreshToken, session.RefreshExpiresAt);

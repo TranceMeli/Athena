@@ -12,6 +12,8 @@ namespace Athena.Api.Features.Identity;
 
 public static class IdentityFeature
 {
+    public const int PasswordHashIterations = 210_000;
+
     public static IServiceCollection AddIdentityFeature(this IServiceCollection services)
     {
         services
@@ -33,6 +35,7 @@ public static class IdentityFeature
                 options.Lockout.MaxFailedAccessAttempts = 5;
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
             })
+            .AddPasswordValidator<WeakPasswordValidator>()
             .AddRoles<IdentityRole<Guid>>()
             .AddEntityFrameworkStores<AthenaDbContext>()
             .AddDefaultTokenProviders();
@@ -41,9 +44,14 @@ public static class IdentityFeature
         services.Configure<DataProtectionTokenProviderOptions>(options =>
             options.TokenLifespan = TimeSpan.FromHours(24));
 
+        // PBKDF2-HMAC-SHA512: OWASP recommends at least 210,000 iterations (Identity's default is 100,000).
+        // Older hashes are replaced automatically at the next sign-in.
+        services.Configure<PasswordHasherOptions>(options => options.IterationCount = PasswordHashIterations);
+
         services.AddSingleton<TokenService>();
         services.AddSingleton<AuthCookies>();
         services.AddScoped<SessionService>();
+        services.AddScoped<TotpVerifier>();
         services.AddScoped<IAccountStatus, AccountStatus>();
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();

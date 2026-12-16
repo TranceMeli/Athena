@@ -23,7 +23,7 @@ public class MfaAndAuditApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         var (client, user) = await fixture.CreateLoggedInUserAsync();
         Assert.False((await Json(await client.GetAsync("/api/me/mfa/status"))).GetProperty("enabled").GetBoolean());
 
-        var setup = await Json(await client.PostAsync("/api/me/mfa/setup"));
+        var setup = await Json(await client.PostAsync("/api/me/mfa/setup", new { password = user.Password }));
         var key = setup.GetProperty("key").GetString()!;
         Assert.StartsWith("otpauth://totp/ATHENA:", setup.GetProperty("uri").GetString());
 
@@ -31,7 +31,7 @@ public class MfaAndAuditApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.BadRequest, wrong.StatusCode);
         Assert.Equal("invalid_mfa_code", (await Json(wrong)).GetProperty("code").GetString());
 
-        var enabled = await Json(await client.PostAsync("/api/me/mfa/enable", new { code = Totp.Code(key) }));
+        var enabled = await Json(await client.PostAsync("/api/me/mfa/enable", new { code = Totp.Next(fixture, key) }));
         var recovery = enabled.GetProperty("recoveryCodes").EnumerateArray().Select(e => e.GetString()!).ToArray();
         Assert.Equal(10, recovery.Length);
         Assert.Equal(10, (await Json(await client.GetAsync("/api/me/mfa/status"))).GetProperty("recoveryCodesLeft").GetInt32());
@@ -45,7 +45,7 @@ public class MfaAndAuditApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         var bad = await fresh.PostAsync("/api/auth/login", new { login.email, login.password, code = "000000" });
         Assert.Equal(HttpStatusCode.Unauthorized, bad.StatusCode);
         Assert.Equal("invalid_mfa_code", (await Json(bad)).GetProperty("code").GetString());
-        Assert.Equal(HttpStatusCode.OK, (await fresh.PostAsync("/api/auth/login", new { login.email, login.password, code = Totp.Code(key) })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await fresh.PostAsync("/api/auth/login", new { login.email, login.password, code = Totp.Next(fixture, key) })).StatusCode);
 
         // Wiederherstellungscode: einmal nutzbar.
         var viaRecovery = fixture.NewClient();
@@ -53,8 +53,8 @@ public class MfaAndAuditApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.Unauthorized, (await fixture.NewClient().PostAsync("/api/auth/login", new { login.email, login.password, code = recovery[0] })).StatusCode);
 
         // Switching off needs the password and a code.
-        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsync("/api/me/mfa/disable", new { password = "wrong-password-123", code = Totp.Code(key) })).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync("/api/me/mfa/disable", new { password = user.Password, code = Totp.Code(key) })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsync("/api/me/mfa/disable", new { password = "wrong-password-123", code = Totp.Next(fixture, key) })).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync("/api/me/mfa/disable", new { password = user.Password, code = Totp.Next(fixture, key) })).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await fixture.NewClient().PostAsync("/api/auth/login", login)).StatusCode);
     }
 
@@ -77,7 +77,7 @@ public class MfaAndAuditApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         var admin = fixture.NewClient();
         Assert.True((await admin.PostAsync("/api/auth/login", new { email = user.Email, password = "another-password-456" })).IsSuccessStatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await admin.GetAsync("/api/admin/audit")).StatusCode); // without two-step verification
-        await Totp.EnableAsync(admin);
+        await Totp.EnableAsync(admin, fixture, "another-password-456");
 
         var events = (await Json(await admin.GetAsync("/api/admin/audit"))).EnumerateArray().ToList();
         Assert.Contains(events, e => e.GetProperty("name").GetString() == "password_changed" && e.GetProperty("actorUserId").GetGuid() == user.Id);

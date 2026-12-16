@@ -111,6 +111,8 @@ public static class AccountEndpoints
         ClaimsPrincipal principal,
         UserManager<AppUser> users,
         SessionService sessions,
+        AuthCookies cookies,
+        HttpContext http,
         IEmailSender mail,
         IAuditLog audit,
         ILoggerFactory loggerFactory,
@@ -143,8 +145,9 @@ public static class AccountEndpoints
             return Results.ValidationProblem(IdentityErrorMapper.ToErrors(result.Errors, "newPassword"));
         }
 
-        // Sign out all other devices, the current session stays.
-        await sessions.RevokeAllAsync(user.Id, principal.GetSessionId(), cancellationToken);
+        // Sign out all devices; this device gets a new session (so a token copied earlier no longer works).
+        var issued = await sessions.RenewAllAsync(user, http.Request.Headers.UserAgent.ToString(), cancellationToken);
+        SessionEndpoints.SetCookies(cookies, http.Response, issued);
 
         await audit.RecordAsync(user.Id, "password_changed", null, cancellationToken);
         await AuthEndpoints.TrySendAsync(
@@ -221,6 +224,7 @@ public static class AccountEndpoints
     private static async Task<IResult> ConfirmEmailChange(
         ConfirmEmailChangeRequest request,
         UserManager<AppUser> users,
+        SessionService sessions,
         IEmailSender mail,
         IAuditLog audit,
         ILoggerFactory loggerFactory,
@@ -247,6 +251,9 @@ public static class AccountEndpoints
 
         // Login name and email address stay identical.
         await users.SetUserNameAsync(user, newEmail);
+
+        // The email address is the key to the account (password reset): all devices must sign in again.
+        await sessions.RevokeAllAsync(user.Id, exceptSessionId: null, cancellationToken);
 
         await audit.RecordAsync(user.Id, "email_changed", null, cancellationToken);
         await AuthEndpoints.TrySendAsync(

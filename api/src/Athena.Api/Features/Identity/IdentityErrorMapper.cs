@@ -14,6 +14,7 @@ public static class IdentityErrorMapper
     {
         "PasswordTooShort" => "The password must be at least 12 characters long.",
         "PasswordRequiresUniqueChars" => "The password contains too few different characters.",
+        "PasswordTooCommon" => "This password is too easy to guess. Choose a longer or less common one.",
         "PasswordMismatch" => "Your current password is incorrect.",
         _ => error.Description,
     };

@@ -546,7 +546,7 @@ public class AuthFlowTests(ApiFixture fixture) : IClassFixture<ApiFixture>
 
         // Admin endpoints additionally require two-step verification.
         Assert.Equal(HttpStatusCode.Forbidden, (await again.GetAsync("/api/admin/ping")).StatusCode);
-        await Totp.EnableAsync(again);
+        await Totp.EnableAsync(again, fixture, user.Password);
         Assert.Equal(HttpStatusCode.OK, (await again.GetAsync("/api/admin/ping")).StatusCode);
     }
 }

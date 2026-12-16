@@ -8,4 +8,10 @@ public sealed class AppUser : IdentityUser<Guid>
     public DateTimeOffset TermsAcceptedAt { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
+
+    /// <summary>
+    /// Time step (30 s) of the last accepted authenticator code. A code of the same or an earlier
+    /// step is rejected, so that an intercepted code cannot be used again (RFC 6238, section 5.2).
+    /// </summary>
+    public long? LastTotpStep { get; set; }
 }

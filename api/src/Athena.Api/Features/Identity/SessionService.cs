@@ -146,6 +146,17 @@ public sealed class SessionService(
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now), cancellationToken);
     }
 
+    /// <summary>
+    /// After a change of security settings (password, two-step verification): signs out every device,
+    /// including the current one, and starts a new session for the current device. A token that
+    /// was copied earlier is worthless afterwards.
+    /// </summary>
+    public async Task<IssuedSession> RenewAllAsync(AppUser user, string? userAgent, CancellationToken cancellationToken)
+    {
+        await RevokeAllAsync(user.Id, exceptSessionId: null, cancellationToken);
+        return await StartAsync(user, userAgent, cancellationToken);
+    }
+
     /// <summary>Revokes all sessions of a user, optionally all but one.</summary>
     public async Task<int> RevokeAllAsync(Guid userId, Guid? exceptSessionId, CancellationToken cancellationToken)
     {
