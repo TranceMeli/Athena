@@ -147,6 +147,7 @@
       "intro": "Protect your account with a code from an authenticator app. Optional for artists.",
       "introAdmin": "Administrator accounts need two-step verification to use the admin area.",
       "start": "Set up two-step verification",
+      "passwordToStart": "Your password",
       "scan": "Add this key to your authenticator app (time-based, 6 digits), then enter the code it shows.",
       "code": "Code",
       "enable": "Turn on",

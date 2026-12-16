@@ -149,6 +149,7 @@ const mfaRecoveryCodes = ref<string[]>([])
 const mfaForm = useFormSubmit()
 const mfaCode = ref('')
 const mfaPassword = ref('')
+const mfaSetupPassword = ref('')
 
 async function loadMfa() {
   try {
@@ -159,7 +160,8 @@ async function loadMfa() {
 }
 
 async function startMfa() {
-  mfaSetup.value = await mfaForm.run(() => nuxtApp.$api.post<{ key: string, uri: string }>('/api/me/mfa/setup')) ?? null
+  mfaSetup.value = await mfaForm.run(() => nuxtApp.$api.post<{ key: string, uri: string }>('/api/me/mfa/setup', { password: mfaSetupPassword.value })) ?? null
+  mfaSetupPassword.value = ''
 }
 
 async function enableMfa() {
@@ -501,16 +503,37 @@ async function onDeleteAccount() {
       </template>
 
       <template v-if="mfa && !mfa.enabled">
-        <div v-if="!mfaSetup">
+        <form
+          v-if="!mfaSetup"
+          class="account__form"
+          @submit.prevent="startMfa"
+        >
+          <FormField
+            id="mfa-setup-password"
+            :label="$t('account.mfa.passwordToStart')"
+            :error="mfaForm.fieldError('currentPassword')"
+          >
+            <template #default="{ describedBy, invalid }">
+              <input
+                id="mfa-setup-password"
+                v-model="mfaSetupPassword"
+                class="input"
+                type="password"
+                autocomplete="current-password"
+                required
+                :aria-describedby="describedBy"
+                :aria-invalid="invalid"
+              >
+            </template>
+          </FormField>
           <button
-            type="button"
+            type="submit"
             class="btn btn--outline"
             :disabled="mfaForm.disabled.value"
-            @click="startMfa"
           >
             {{ $t('account.mfa.start') }}
           </button>
-        </div>
+        </form>
         <form
           v-else
           class="account__form"
