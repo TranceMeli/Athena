@@ -7,13 +7,15 @@ Status: Phase 6 including MFA, security log, storage limit, ZIP export and clean
 | Level | Tool | Count | Where | What it checks |
 |---|---|---|---|---|
 | Architecture | xUnit + NetArchTest | 2 | `api/tests/Athena.ArchitectureTests` | Module boundaries: features use only `Common/Contracts` of other modules, never their entities or DbSets |
-| Unit (API) | xUnit | 161 | `api/tests/Athena.UnitTests` | Validation, image and audio processing, configuration, username rules, storage |
-| Integration (API) | xUnit + `WebApplicationFactory` + PostgreSQL | 173 | `api/tests/Athena.IntegrationTests` | All HTTP endpoints against a real database |
+| Unit (API) | xUnit | 185 | `api/tests/Athena.UnitTests` | Validation, image and audio processing, configuration, username rules, storage |
+| Integration (API) | xUnit + `WebApplicationFactory` + PostgreSQL | 186 | `api/tests/Athena.IntegrationTests` | All HTTP endpoints against a real database |
 | Unit (Web) | Vitest | 133 | `web/tests` | Helper functions, API client, state, theme and tokens |
 | E2E | Playwright (Chromium, Edge locally) | 83 | `web/e2e` | Whole flows in the browser, plus accessibility with axe |
 | Static | ESLint, Stylelint, `nuxt typecheck` | – | `web` | Code style, design tokens (no color values outside the tokens), types |
 
-Last green (2026-12-13): .NET 2 + 161 + 173, Vitest 133, E2E 83 of 83 (about 12 minutes, one worker), ESLint, Stylelint and typecheck without errors. Screenshots regenerated on the same day (new pill buttons and work cards).
+Last green (2026-12-16): .NET 2 + 185 + 186, Vitest 133, ESLint, Stylelint and typecheck without errors. The .NET suites ran in a copy of the repository because the dev API was running.
+
+**E2E not re-run since 2026-12-13** (83 of 83 then, about 12 minutes, one worker). Changed since then: header, studio overview and buttons, the search row on Discover, the imprint and privacy pages, and the MFA flow (the account page now asks for the password before setup; `privacy.spec.ts` was adapted and has not been run). The screenshots in `docs/screenshots` date from 2026-12-13 as well.
 
 ## Running
 
@@ -70,7 +72,7 @@ Release checklist: functional, API and visual tests with every release, accessib
 | Functional | E2E (forms, required fields, navigation, search and filters, sign-in and sign-out, empty states), Vitest | automated |
 | Database and data integrity | Integration tests against real PostgreSQL (cascades, unique indexes, anonymization on account deletion, cleanup job) | automated |
 | API | Integration tests: status codes, problem codes, validation, other people's and unknown ids, authorization per role | automated |
-| Security | CSRF token required and bound to the session, rate limits, lockout after five failed attempts, refresh token rotation and reuse detection, owner checks, MFA for admin endpoints, uploads detected by content (a text file named `.png` is rejected), EXIF and GPS removed, comments rendered as text, no tokens or hashes in exports | automated, no penetration test yet |
+| Security | CSRF token required and bound to the session, rate limits, lockout after five failed attempts, refresh token rotation and reuse detection, sessions ended after password, email and MFA changes, one-time authenticator codes, weak-password check, owner checks, MFA for admin endpoints, uploads detected by content (a text file named `.png` is rejected), EXIF and GPS removed, comments rendered as text, no tokens or hashes in exports | automated, no penetration test yet |
 | Accessibility | axe in light and dark mode on the main pages (the test fails on any violation), minimum target size 44 px in the styles, keyboard use in the viewer and player | automated, no screen reader pass yet |
 | Visual | Screenshots of the main pages (see below), reviewed by eye | manual review |
 | Performance and load | none (no budgets, no Lighthouse or k6 run yet) | not automated, planned for Phase 8 |
@@ -86,6 +88,7 @@ Release checklist: functional, API and visual tests with every release, accessib
 | File | Topic |
 |---|---|
 | `AuthValidationTests` | Email, password length, registration fields |
+| `WeakPasswordValidatorTests` | common words and keyboard patterns, repeated units, runs, short numeric passwords, own email part; ordinary strong passwords pass |
 | `UsernamePolicyTests` | allowed characters, reserved names |
 | `ProfileValidationTests`, `WorkValidationTests` | lengths, required fields, allowed values |
 | `ImageProcessorTests` | formats, dimensions, EXIF and GPS are removed, decompression bombs rejected |
@@ -103,6 +106,7 @@ Each test class gets its own database (`TestDatabase`), mails are intercepted (`
 |---|---|
 | `RegistrationTests`, `AuthFlowTests` | Registration without revealing known addresses, email confirmation, login, refresh rotation, reuse of a refresh token, change and reset password, change email, sessions, admin role (only with MFA) |
 | `RateLimitTests` | 429 with a problem code for too many auth requests |
+| `AuthHardeningTests` | Password change, email change and MFA on or off end the other sessions; MFA setup needs the password; an authenticator code works only once (also with simultaneous requests); weak passwords are refused at registration and when changing; hashes use 210,000 iterations and old ones are upgraded at the next sign-in |
 | `MfaAndAuditApiTests` | Set up MFA, login with a code, recovery code (once), switch off with password and code, security log only for admins and without email addresses, ZIP export of the files |
 | `StorageLimitApiTests` | Upload is rejected (`storage_limit_reached`) when the profile's storage is full |
 | `ProfileApiTests` | Read and change the profile, avatar and banner, owner check, the list of disciplines (without the hidden "Architecture") |
