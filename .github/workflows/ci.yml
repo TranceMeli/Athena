@@ -139,6 +139,7 @@ jobs:
         working-directory: api
         run: |
           dotnet tool restore
+          dotnet restore src/Athena.Api
           dotnet ef database update --project src/Athena.Api --startup-project src/Athena.Api
       - name: Start API and web
         run: |
