@@ -1,5 +1,5 @@
 // The frame all dashboard pages share: header with navigation, footer, styles and small formatters.
-import { branch, commit, failures, generated, runUrl } from './data.mjs'
+import { branch, commit, failures, generated, perSuite, runUrl } from './data.mjs'
 
 export const PAGES = [
   { key: 'dashboard', file: 'athena-dashboard.html', name: 'Dashboard' },
@@ -42,6 +42,7 @@ const STYLES = `
   .tabs a.external { color:var(--primary); } .tabs a.right { margin-left:auto; } .tabs a.external + a.external { margin-left:0; }
   .pill { font-size:12px; font-weight:600; padding:3px 12px; border-radius:999px; background:#047857; color:#fff; }
   .pill.red { background:#B91C1C; }
+  .pill.amber { background:#B45309; }
   main { max-width:1100px; margin:0 auto; padding:20px 16px 32px; display:grid; gap:12px; }
   h2.page { margin:0; font-size:20px; font-weight:600; }
   .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; }
@@ -107,6 +108,14 @@ const STYLES = `
 `
 
 // A page with header, navigation and footer; "script" is optional inline JavaScript of the page
+// Failed tests come first; a suite without any result (for example the browser tests after a failed CI job) is not "passed"
+function statusPill() {
+  if (failures.length) return `<span class="pill red">${failures.length} failed</span>`
+  const missing = perSuite.filter((s) => !s.count).map((s) => s.short)
+  if (missing.length) return `<span class="pill amber">Passed, ${esc(missing.join(' and '))} tests not run</span>`
+  return '<span class="pill">All passed</span>'
+}
+
 export function page({ title, active, content, script = '' }) {
   const tabs = PAGES.map((p) => `<a href="${p.file}"${p.key === active ? ' aria-current="page"' : ''}>${p.name}</a>`).join('')
   return `<!doctype html>
@@ -121,7 +130,7 @@ export function page({ title, active, content, script = '' }) {
 <header>
   <h1>ATHENA · Test dashboard</h1>
   <span class="meta">${esc(branch)} @ ${esc(commit)} · ${esc(generated.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }))}</span>
-  <span class="pill${failures.length ? ' red' : ''}">${failures.length ? `${failures.length} failed` : 'All passed'}</span>
+  ${statusPill()}
   <nav class="tabs" aria-label="Pages">${tabs}<a class="external right" href="${REPORT}">Allure test report</a>${runUrl ? `<a class="external" href="${esc(runUrl)}">CI run</a>` : ''}</nav>
 </header>
 <main>
