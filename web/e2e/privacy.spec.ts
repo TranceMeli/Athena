@@ -39,15 +39,16 @@ test('Deleting the account needs the password and a confirmation and removes the
   expect((await visitor.goto(`/@${user.username}`))?.status()).toBe(200)
 
   await open(page, '/account')
+  const deleteSection = page.getByRole('region', { name: 'Delete account' })
   const submit = page.getByRole('button', { name: 'Delete my account permanently' })
   await expect(submit).toBeDisabled()
-  await page.getByLabel('Your password').fill('not-the-right-password')
+  await deleteSection.getByLabel('Your password').fill('not-the-right-password')
   await page.getByLabel('I understand that this cannot be undone.').check()
   await submit.click()
   await expect(page.getByText('Your current password is incorrect.')).toBeVisible()
   await expect(page).toHaveURL(/\/account$/)
 
-  await page.getByLabel('Your password').fill(password)
+  await deleteSection.getByLabel('Your password').fill(password)
   await submit.click()
   await expect(page).toHaveURL(/\/account-deleted$/)
   await expect(page.getByRole('heading', { level: 1, name: 'Your account was deleted' })).toBeVisible()

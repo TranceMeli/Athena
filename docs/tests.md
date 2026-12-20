@@ -13,9 +13,7 @@ Status: Phase 6 including MFA, security log, storage limit, ZIP export and clean
 | E2E | Playwright (Chromium, Edge locally) | 83 | `web/e2e` | Whole flows in the browser, plus accessibility with axe |
 | Static | ESLint, Stylelint, `nuxt typecheck` | – | `web` | Code style, design tokens (no color values outside the tokens), types |
 
-Last green (2026-12-16): .NET 2 + 185 + 186, Vitest 133, ESLint, Stylelint and typecheck without errors. The .NET suites ran in a copy of the repository because the dev API was running.
-
-**E2E not re-run since 2026-12-13** (83 of 83 then, about 12 minutes, one worker). Changed since then: header, studio overview and buttons, the search row on Discover, the imprint and privacy pages, and the MFA flow (the account page now asks for the password before setup; `privacy.spec.ts` was adapted and has not been run). The screenshots in `docs/screenshots` date from 2026-12-13 as well.
+Last green (2026-12-20): .NET 2 + 185 + 186, Vitest 133, E2E 83 of 83 (about 13 minutes, one worker). The E2E run happens inside `npm run test:report`, which also builds the Allure report and the dashboard (see "Test report and dashboard"). The screenshots in `docs/screenshots` date from 2026-12-20.
 
 ## Running
 
@@ -55,10 +53,10 @@ npm run test:e2e
 
 `E2E_BROWSER_CHANNEL=msedge` (or `chrome`) uses the installed browser, so no browser download is needed. The E2E tests run one after another (one worker) because they create accounts and read mails from a shared folder. The Nuxt development error badge is hidden in the tests (`open()` in `web/e2e/helpers.ts`), because it covers footer links in the bottom corner.
 
-After an E2E run, test accounts remain in the development database (`e2e-…@example.com`). To clean up:
+After an E2E run, test accounts remain in the development database (`e2e-…@example.com`, plus `lena.hartmann@example.com` from the screenshot script). To clean up:
 
 ```sql
-delete from users where email like 'e2e-%@example.com';
+delete from users where email like 'e2e-%@example.com' or email = 'lena.hartmann@example.com';
 ```
 
 Afterwards delete the orphaned folders under `api/src/Athena.Api/.media/profiles`.
@@ -152,7 +150,7 @@ $env:E2E_BROWSER_CHANNEL = "msedge"
 npm run docs:screenshots
 ```
 
-The script (`web/e2e-docs/screenshots.spec.ts`) creates a test account with four works and saves the images to `docs/screenshots/`. Afterwards clean up the test accounts as above.
+The script (`web/e2e-docs/screenshots.spec.ts`) creates a test account for the fictitious artist Lena Hartmann (`@lena-hartmann`) with four works and saves the images to `docs/screenshots/`. Afterwards clean up the test accounts as above.
 
 ### Start page and sign-in
 
@@ -193,3 +191,15 @@ Tested in `auth.spec.ts` and `privacy.spec.ts`: change password and email, sessi
 ![Display preferences](screenshots/preferences.png)
 
 Tested in `preferences.spec.ts`.
+
+## Test report and dashboard
+
+```powershell
+cd C:\Athena\web
+$env:E2E_BROWSER_CHANNEL = "msedge"
+npm run test:report              # API, Vitest and E2E (API on 8081 and Nuxt on 3100 must run)
+npm run test:report -- --no-e2e  # without the browser tests
+npm run test:open                # shows the report in the browser
+```
+
+The run writes raw results to `allure-results/` and the report to `allure-report/` (repository root, not committed). `athena-dashboard.html` shows the testing pyramid, durations, the trend over the last runs, the slowest tests, coverage of `web/app/utils`, npm audit and NuGet vulnerabilities; the pages Tests, Coverage and Runs hold the details. `allure-history.jsonl` keeps the earlier runs for the trend. The API tests are built into a temporary folder, so a running dev API does not get in the way. `dotnet test` writes TRX files, and `web/scripts/trx-to-allure.mjs` turns them into Allure results, so the test projects need no Allure package.

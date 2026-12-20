@@ -39,3 +39,8 @@ tools/
 !.vscode/extensions.json
 .DS_Store
 Thumbs.db
+
+# Allure test report (npm run test:report in web)
+allure-results/
+allure-report/
+allure-history.jsonl

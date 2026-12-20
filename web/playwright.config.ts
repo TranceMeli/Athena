@@ -12,7 +12,11 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   // The tests create accounts and read mails from a shared folder: run them one after another.
   workers: 1,
-  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  reporter: [
+    ...(process.env.CI ? [['github'], ['html', { open: 'never' }]] : [['list']]),
+    // Allure results only on request (npm run test:report sets ALLURE_RESULTS_DIR)
+    ...(process.env.ALLURE_RESULTS_DIR ? [['allure-playwright', { resultsDir: process.env.ALLURE_RESULTS_DIR }]] : [])
+  ] as import('@playwright/test').ReporterDescription[],
   use: {
     baseURL,
     trace: 'on-first-retry'
