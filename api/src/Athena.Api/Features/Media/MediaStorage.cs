@@ -79,6 +79,13 @@ public sealed class LocalDiskMediaStorage : IMediaStorage
     /// <summary>Resolves the key to a path and makes sure it stays in the media folder (no path traversal).</summary>
     private string ResolvePath(string key)
     {
+        // Keys always use "/". A backslash is a separator on Windows but part of the name on Linux,
+        // so it is rejected everywhere to keep keys the same on every system.
+        if (key.Contains('\\'))
+        {
+            throw new InvalidOperationException("Invalid media key.");
+        }
+
         var full = Path.GetFullPath(Path.Combine(_root, key));
         if (!full.StartsWith(_root + Path.DirectorySeparatorChar, StringComparison.Ordinal))
         {

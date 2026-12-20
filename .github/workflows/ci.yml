@@ -229,7 +229,8 @@ jobs:
   pages:
     name: Publish the dashboard
     needs: allure
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Also after failed tests (GitHub would otherwise skip this job), but only when the site was built
+    if: ${{ !cancelled() && needs.allure.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write
