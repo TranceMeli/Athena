@@ -1,6 +1,6 @@
 // Page "Dashboard": key figures, pyramid, duration by suite, trend, slowest tests and quality
 import {
-  accessibility, coverage, failures, isOk, npmAudit, nugetAudit, perLayer, perSuite, rate, slowest, suiteOf, total, totalSeconds, trend
+  accessibility, coverage, failures, flaky, isOk, npmAudit, nugetAudit, perLayer, perSuite, rate, slowest, suiteOf, total, totalSeconds, trend
 } from '../data.mjs'
 import { dateText, esc, page, percent, timeText } from '../layout.mjs'
 
@@ -96,6 +96,14 @@ function failedCard() {
   }</ul><p class="note"><a href="athena-tests.html">Open the list of tests</a></p></section>`
 }
 
+// Tests that failed first and passed on the retry: not a failure of the run, but worth a look
+function flakyCard() {
+  if (flaky.length === 0) return ''
+  return `<section class="card flaky-card" aria-labelledby="h-flaky"><h2 id="h-flaky">${flaky.length} flaky ${flaky.length === 1 ? 'test' : 'tests'} (passed on the retry)</h2><ul>${
+    flaky.slice(0, 12).map((t) => `<li><b>${esc(t.name)}</b> <small>${esc(suiteOf(t)?.name ?? '')}</small></li>`).join('')
+  }</ul></section>`
+}
+
 function quality() {
   const a11y = accessibility
   return `<ul class="list">
@@ -114,6 +122,7 @@ export function dashboardPage() {
     <div class="kpi"><small>Frontend logic coverage</small><strong>${coverage ? percent(coverage.statements) : 'n/a'}</strong></div>
   </section>
   ${failedCard()}
+  ${flakyCard()}
   <div class="grid">
     <section class="card" aria-labelledby="h-pyr"><h2 id="h-pyr">Testing pyramid</h2>${pyramid()}<p class="note">A wider bar means more tests, the percentage is the success rate of the layer.</p></section>
     <section class="card" aria-labelledby="h-time"><h2 id="h-time">Duration by suite</h2>${suiteBars()}<p class="note">Time from the first to the last test of a suite. API tests run against a real PostgreSQL database.</p></section>

@@ -8,6 +8,7 @@ const SLOW = 2 // from this many seconds on a test counts as slow
 const rows = results
   .map((t) => ({
     status: isOk(t) ? 'passed' : isFailed(t) ? 'failed' : 'other',
+    flaky: t.flaky,
     name: t.name,
     group: group(t),
     suite: suiteOf(t),
@@ -22,7 +23,7 @@ const rows = results
 const slowCount = rows.filter((r) => r.seconds >= SLOW).length
 
 function row(r) {
-  const statusText = r.status === 'passed' ? 'Passed' : r.status === 'failed' ? 'Failed' : 'Skipped'
+  const statusText = r.status === 'passed' ? (r.flaky ? 'Passed on retry' : 'Passed') : r.status === 'failed' ? 'Failed' : 'Skipped'
   const dot = r.status === 'passed' ? 'ok' : r.status === 'failed' ? 'bad' : 'other'
   const text = `${r.group} ${r.name} ${r.suite?.name ?? ''}`.toLowerCase()
   return `<tr data-suite="${esc(r.suite?.key ?? '')}" data-layer="${esc(r.layer)}" data-status="${r.status}" data-slow="${r.seconds >= SLOW ? 1 : 0}" data-time="${r.seconds}" data-text="${esc(text)}">

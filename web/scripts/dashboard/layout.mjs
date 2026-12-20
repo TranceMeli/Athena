@@ -82,6 +82,7 @@ const STYLES = `
   .sort[aria-sort="descending"]::after { content:" \\2193"; content:" \\2193" / ""; opacity:1; }
   .list { list-style:none; margin:0; padding:0; font-size:13px; }
   .list li { display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px solid var(--line); } .list li:last-child { border-bottom:0; }
+  .flaky-card { border-color:#B45309; } .flaky-card ul { margin:0; padding-left:18px; }
   .failed-card { border-color:#B91C1C; } .failed-card ul { margin:0; padding-left:18px; } .failed-card pre, td pre { white-space:pre-wrap; font-size:12px; background:var(--stripe); padding:6px 8px; border-radius:6px; margin:6px 0 0; }
   code { background:var(--stripe); padding:1px 5px; border-radius:4px; }
   .filter { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; }

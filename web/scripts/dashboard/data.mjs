@@ -44,9 +44,27 @@ export const group = (t) => {
 export const suiteOf = (t) => SUITES.find((s) => s.key === label(t, 'framework'))
 
 // ---------- Results of this run ----------
-export const results = existsSync(resultsDir)
+const attempts = existsSync(resultsDir)
   ? readdirSync(resultsDir).filter((f) => f.endsWith('-result.json')).map((f) => JSON.parse(readFileSync(join(resultsDir, f), 'utf8')))
   : []
+
+// A retried test (only Playwright retries, once in CI) has one result per attempt: only the last attempt counts, and a
+// test that failed first and then passed is marked as flaky instead of being counted twice. Other frameworks are left
+// alone, because two different tests there can share a name.
+function lastAttempts(list) {
+  const byTest = new Map()
+  for (const t of list) {
+    const key = label(t, 'framework') === 'playwright' ? `pw:${t.historyId ?? t.fullName ?? t.name}` : t.uuid
+    byTest.set(key, [...(byTest.get(key) ?? []), t])
+  }
+  return [...byTest.values()].map((tries) => {
+    tries.sort((x, y) => (x.stop ?? x.start ?? 0) - (y.stop ?? y.start ?? 0))
+    const last = tries.at(-1)
+    return { ...last, retries: tries.length - 1, flaky: isOk(last) && tries.some(isFailed) }
+  })
+}
+export const results = lastAttempts(attempts)
+export const flaky = results.filter((t) => t.flaky)
 if (results.length === 0) {
   console.error('No results in allure-results/. Run npm run test:report (in web) first.')
   process.exit(1)
