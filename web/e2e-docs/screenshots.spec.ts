@@ -1,5 +1,5 @@
 import { test, type Page } from '@playwright/test'
-import { apiPost, apiUploadImage, signedInUser } from '../e2e/accounts'
+import { apiPost, apiUploadImage, signedInUser, uniqueUser } from '../e2e/accounts'
 import { open } from '../e2e/helpers'
 
 const out = '../docs/screenshots'
@@ -20,7 +20,9 @@ test('Screenshots for docs/tests.md', async ({ page }) => {
   await open(page, '/login')
   await shot(page, 'login')
 
-  const user = await signedInUser(page)
+  // A fictitious artist instead of the random test account. The cleanup in docs/tests.md removes it as well;
+  // until then username and email are taken and a second run fails at registration.
+  const user = await signedInUser(page, { ...uniqueUser(), name: 'Lena Hartmann', username: 'lena-hartmann', email: 'lena.hartmann@example.com' })
   const ids: string[] = []
   for (const [title, discipline] of [['Morning harbour', 'photography'], ['Blue study', 'photography'], ['Night walk', 'photography']] as const) {
     const created = await apiPost<{ work: { id: string } }>(page, '/api/me/works', { title, discipline, visibility: 'public' })

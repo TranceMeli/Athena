@@ -67,9 +67,8 @@ export async function login(page: Page, user: TestUser, pw = password) {
   await form.getByRole('button', { name: 'Sign in' }).click()
 }
 
-/** New, confirmed and signed-in account. Afterwards the page is on /account. */
-export async function signedInUser(page: Page): Promise<TestUser> {
-  const user = uniqueUser()
+/** New, confirmed and signed-in account (by default with a random name). Afterwards the page is on /account. */
+export async function signedInUser(page: Page, user: TestUser = uniqueUser()): Promise<TestUser> {
   await register(page, user)
   await confirm(page, user)
   await login(page, user)

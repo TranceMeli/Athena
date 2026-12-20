@@ -2,7 +2,19 @@
 
 Platform for creative portfolios (working title). Vue/Nuxt frontend, ASP.NET Core API (.NET 10), PostgreSQL, S3-compatible media storage.
 
-Status: **Phase 6 complete** (accounts, profiles, works with visibility and friend link, Discover with filters, zoom viewer, display preferences, audio works with player; upload wizard, collections and series, highlights, favorites and follows; comments with moderation, inquiry form, sharing; studio overview, account deletion, data export, cleanup job including orphaned media; plus MFA, security log, storage limit, ZIP export; Phase 7 is next). Build phases and privacy plan: [docs/build-phases.md](docs/build-phases.md), diagrams: [docs/diagrams/](docs/diagrams/).
+Status: **Phase 6 complete** (accounts, profiles, works with visibility and friend link, Discover with filters, zoom viewer, display preferences, audio works with player; upload wizard, collections and series, highlights, favorites and follows; comments with moderation, inquiry form, sharing; studio overview, account deletion, data export, cleanup job including orphaned media; plus MFA, security log, storage limit, ZIP export, hardened sign-in, imprint and privacy pages; Phase 7 is next). Build phases and privacy plan: [docs/build-phases.md](docs/build-phases.md), diagrams: [docs/diagrams/](docs/diagrams/).
+
+## Screenshots
+
+Dark mode is the default look; the display mode follows the system setting and can be switched in the header. More images and the test dashboard: [docs/screenshots/](docs/screenshots/).
+
+| Discover | Public profile |
+|---|---|
+| ![Discover with medium filters, search, year and sort](docs/screenshots/home.png) | ![Public profile with cover, avatar and works](docs/screenshots/profile.png) |
+| **Studio overview** | **Upload wizard** |
+| ![Studio overview with works, comments, inquiries and storage](docs/screenshots/studio-overview.png) | ![Upload wizard for a new work](docs/screenshots/upload-wizard.png) |
+| **Account and security** | **Display preferences** |
+| ![Account page with password, two-step verification and sessions](docs/screenshots/account.png) | ![Display preferences](docs/screenshots/preferences.png) |
 
 ## Structure
 
@@ -11,7 +23,7 @@ api/      .NET 10 solution (src/Athena.Api, tests/*)
 web/      Nuxt 4 (Vue 3, TypeScript, SCSS, custom design tokens, no Tailwind)
 deploy/   Docker Compose, Caddy proxy, .env.example
 branding/ App icon and the scripts that start and stop ATHENA locally
-docs/     Diagrams (Mermaid, see docs/diagrams), decisions, tests, privacy
+docs/     Diagrams (Mermaid, see docs/diagrams), decisions, tests, privacy, screenshots
 ```
 
 ## Prerequisites
@@ -19,20 +31,29 @@ docs/     Diagrams (Mermaid, see docs/diagrams), decisions, tests, privacy
 - .NET 10 SDK
 - Node.js 24 and npm
 - PostgreSQL 17 or newer (installed locally **or** via Docker)
-- Optional: Docker (for `deploy/compose.yaml`, Testcontainers tests and MinIO/Mailpit)
+- Optional: Docker (for `deploy/compose.yaml` with PostgreSQL, MinIO, Mailpit and the Caddy proxy)
 
 ## Quick start (without Docker, only a database is needed)
 
 1. Create the database and user (once), matching `api/src/Athena.Api/appsettings.Development.json`:
    user `athena`, password `change-me-local-only`, database `athena`.
-2. Start the API (port 8081):
+2. Create the tables (once, and again after every pull that adds a migration; the API does not migrate on its own):
+
+   ```powershell
+   cd api
+   dotnet tool restore
+   $env:ASPNETCORE_ENVIRONMENT = "Development"
+   dotnet ef database update --project src/Athena.Api --startup-project src/Athena.Api
+   ```
+
+3. Start the API (port 8081):
 
    ```powershell
    cd api/src/Athena.Api
    dotnet run --launch-profile http
    ```
 
-3. Start the frontend (port 3100, forwards `/api` to the API in development):
+4. Start the frontend (port 3100, forwards `/api` to the API in development):
 
    ```powershell
    cd web
@@ -40,10 +61,10 @@ docs/     Diagrams (Mermaid, see docs/diagrams), decisions, tests, privacy
    npm run dev
    ```
 
-4. Open <http://localhost:3100> (Discover). The system status (API, database) is at <http://localhost:3100/status>.
-5. Optional: create a test account for development (`powershell -File deploy/create-dev-user.ps1`), credentials in [deploy/dev-test-account.md](deploy/dev-test-account.md).
+5. Open <http://localhost:3100> (Discover). The system status (API, database) is at <http://localhost:3100/status>.
+6. Optional: create a test account for development (`powershell -File deploy/create-dev-user.ps1`), credentials in [deploy/dev-test-account.md](deploy/dev-test-account.md).
 
-`branding/start-athena.ps1` does steps 2 to 4 in one go (the desktop shortcut "ATHENA" runs it), `branding/stop-athena.ps1` stops both servers.
+`branding/start-athena.ps1` does steps 3 to 5 in one go (the desktop shortcut "ATHENA" runs it), `branding/stop-athena.ps1` stops both servers.
 
 ## With Docker (infrastructure and single-origin proxy)
 
@@ -64,12 +85,18 @@ Mailpit: <http://localhost:8025>, MinIO console: <http://localhost:9001>.
 | Frontend unit tests (including token contrast) | `cd web; npm test` |
 | ESLint / Stylelint / types | `npm run lint`, `npm run lint:css`, `npm run typecheck` |
 | E2E (Playwright, axe) | Start the environment (API and `npm run dev`), then `npm run test:e2e`. Without a browser download, use the installed Edge: `$env:E2E_BROWSER_CHANNEL="msedge"`. The tests create accounts `e2e-*@example.com` (delete them from the development database afterwards). |
+| Everything plus report and dashboard (Allure) | `cd web; npm run test:report` (with E2E, the environment must run) or `npm run test:report -- --no-e2e`, then `npm run test:open` |
+| Screenshots for the docs | With the environment running: `cd web; npm run docs:screenshots` |
 
 The integration tests need a PostgreSQL database and create their own database `athena_test_*` per test class (and drop it afterwards).
 The connection comes from the environment variable `TEST_DB_CONNECTION` (a user with the `CREATEDB` right; default: the local development user `athena`).
 If no database is reachable they are skipped locally; in CI (`CI=true`) or with `REQUIRE_TEST_DB=1` they fail instead.
 
-Details, counts and screenshots: [docs/tests.md](docs/tests.md).
+`npm run test:report` writes the raw results to `allure-results/` and the report to `allure-report/` (both in the repository root, not committed). The dashboard shows the testing pyramid, durations, the trend over the runs, the slowest tests, coverage, accessibility checks and the npm and NuGet vulnerability scans:
+
+![Test dashboard with key figures, testing pyramid, durations, slowest tests and quality](docs/screenshots/test-dashboard.png)
+
+Details and counts: [docs/tests.md](docs/tests.md).
 
 ## Database migrations
 
@@ -93,7 +120,9 @@ A test fails if the model was changed without creating a migration.
 - Refresh tokens rotate on every renewal. A reused token (after a 10 s grace period) revokes the whole session.
 - Sessions can be revoked individually (`GET/DELETE /api/auth/sessions`); a revocation takes effect immediately.
 - Roles: `User` (every user) and `Admin`. There is no automatic first admin yet; administration follows later.
-- Two-step verification (TOTP) is optional for users and required for admin endpoints.
+- Two-step verification (TOTP) is optional for users and required for admin endpoints. Setting it up needs the current password, and every code is accepted only once.
+- Changing the password or turning two-step verification on or off signs out all other devices; confirming an email change signs out every device.
+- Passwords are checked locally against common words, keyboard patterns and the own email address, and hashed with PBKDF2-SHA512 (210,000 iterations; older hashes are upgraded at the next sign-in).
 
 ## Media in development
 
