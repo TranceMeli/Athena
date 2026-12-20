@@ -134,9 +134,17 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium
+      # The API does not migrate on its own, the fresh database needs the tables first
+      - name: Database schema
+        working-directory: api
+        run: |
+          dotnet tool restore
+          dotnet ef database update --project src/Athena.Api --startup-project src/Athena.Api
       - name: Start API and web
         run: |
-          dotnet run --project api/src/Athena.Api --no-launch-profile --urls http://localhost:8081 > api.log 2>&1 &
+          # Started in the project folder (as locally): appsettings.Development.json, .dev-mail and .media
+          # are resolved from there, and the tests read the mails from api/src/Athena.Api/.dev-mail.
+          (cd api/src/Athena.Api && dotnet run --no-launch-profile --urls http://localhost:8081 > "$GITHUB_WORKSPACE/api.log" 2>&1 &)
           # Dev server: forwards /api to the API (in production the proxy does that) and the API
           # writes mails as files (Development), from which the tests read links.
           (cd web && npx nuxt dev --port 3100 > ../web.log 2>&1 &)
