@@ -96,6 +96,8 @@ If no database is reachable they are skipped locally; in CI (`CI=true`) or with 
 
 ![Test dashboard with key figures, testing pyramid, durations, slowest tests and quality](docs/screenshots/test-dashboard.png)
 
+The CI runs all suites on every push to `main` and publishes the dashboard on GitHub Pages: <https://trancemeli.github.io/Athena/> (the Allure report is under `report/`).
+
 Details and counts: [docs/tests.md](docs/tests.md).
 
 ## Database migrations

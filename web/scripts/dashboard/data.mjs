@@ -95,24 +95,26 @@ export const allRuns = history.map((h) => runOf(h.testResults ?? {}, h.timestamp
 export const trend = allRuns.slice(-15)
 
 // ---------- Coverage (frontend only) ----------
-export let coverage = null
-export let coverageFiles = []
-if (existsSync(coverageFile)) {
+function readCoverage() {
+  if (!existsSync(coverageFile)) return { coverage: null, coverageFiles: [] }
   const raw = JSON.parse(readFileSync(coverageFile, 'utf8'))
   const z = raw.total
-  coverage = { statements: z.statements.pct, branches: z.branches.pct, functions: z.functions.pct, lines: z.lines.pct, sums: z }
   const prefix = (frontend + '/').replace(/\\/g, '/')
   const pct = (m) => (typeof m.pct === 'number' ? m.pct : null)
-  coverageFiles = Object.entries(raw)
-    .filter(([path]) => path !== 'total')
-    .map(([path, m]) => ({
-      file: path.replace(/\\/g, '/').replace(prefix, ''),
-      statements: pct(m.statements), branches: pct(m.branches), functions: pct(m.functions), lines: pct(m.lines),
-      open: m.statements.total - m.statements.covered,
-      all: m.statements.total,
-      m
-    }))
+  return {
+    coverage: { statements: z.statements.pct, branches: z.branches.pct, functions: z.functions.pct, lines: z.lines.pct, sums: z },
+    coverageFiles: Object.entries(raw)
+      .filter(([path]) => path !== 'total')
+      .map(([path, m]) => ({
+        file: path.replace(/\\/g, '/').replace(prefix, ''),
+        statements: pct(m.statements), branches: pct(m.branches), functions: pct(m.functions), lines: pct(m.lines),
+        open: m.statements.total - m.statements.covered,
+        all: m.statements.total,
+        m
+      }))
+  }
 }
+export const { coverage, coverageFiles } = readCoverage()
 
 // ---------- Security scans (production dependencies, no network needed beyond the registries) ----------
 function npmScan() {

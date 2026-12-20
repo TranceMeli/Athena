@@ -9,6 +9,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Read access is all the test jobs need; only the pages job may write to GitHub Pages
+permissions:
+  contents: read
+
 jobs:
   api:
     name: API (.NET)
@@ -41,7 +45,17 @@ jobs:
           dotnet-version: 10.0.x
       - run: dotnet restore
       - run: dotnet build --no-restore -c Release
-      - run: dotnet test --no-build -c Release
+      - run: dotnet test --no-build -c Release --logger trx --results-directory TestResults
+      # Allure results for the dashboard; failed tests also show up as annotations on the run
+      - name: Allure results from the TRX files
+        if: ${{ !cancelled() }}
+        run: node ../web/scripts/trx-to-allure.mjs TestResults ../allure-results
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: allure-results-api
+          path: allure-results
+          retention-days: 14
       - name: Bekannte Schwachstellen in Paketen
         run: dotnet list package --vulnerable --include-transitive
 
@@ -62,7 +76,22 @@ jobs:
       - run: npm run lint
       - run: npm run lint:css
       - run: npm run typecheck
-      - run: npm test
+      - name: Unit tests with coverage
+        run: npx vitest run --coverage
+        env:
+          ALLURE_RESULTS_DIR: ${{ github.workspace }}/allure-results
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: allure-results-unit
+          path: allure-results
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: coverage
+          path: web/coverage
+          retention-days: 14
       - run: npm run build
       - name: npm audit (warning only)
         run: npm audit --omit=dev
@@ -119,6 +148,14 @@ jobs:
       - name: E2E tests
         working-directory: web
         run: npm run test:e2e
+        env:
+          ALLURE_RESULTS_DIR: ${{ github.workspace }}/allure-results
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: allure-results-e2e
+          path: allure-results
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -128,3 +165,81 @@ jobs:
             web/test-results
             api.log
             web.log
+
+  allure:
+    name: Test report and dashboard
+    needs: [api, web, e2e]
+    # Built even when a test failed, which is when it is needed most
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Dependencies (npm, and NuGet for the vulnerability scan)
+        run: |
+          npm ci --prefix web
+          dotnet restore api/Athena.sln
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: allure-results-*
+          path: allure-results
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: coverage
+          path: web/coverage
+      # The trend over the runs: the history of the published site, if there is one yet
+      - name: History of the earlier runs
+        run: curl -sfL "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/allure-history.jsonl" -o allure-history.jsonl || rm -f allure-history.jsonl
+      - name: Build the report and the dashboard pages
+        working-directory: web
+        run: |
+          node -e "import('./scripts/allure-layers.mjs').then(m => m.addLayers('../allure-results'))"
+          npx allure generate ../allure-results --config allurerc.mjs --clean
+          node scripts/test-dashboard.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report
+          retention-days: 14
+      # The web site: the dashboard at the top, the Allure report in the folder report/
+      - name: Build the GitHub Pages site
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        working-directory: web
+        run: |
+          REPORT_LINK=report/index.html DASHBOARD_OUT=site node scripts/test-dashboard.mjs
+          mkdir -p ../site/report
+          cp -r ../allure-report/. ../site/report/
+          cp ../site/athena-dashboard.html ../site/index.html
+          cp ../allure-history.jsonl ../site/allure-history.jsonl
+          touch ../site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: site
+
+  pages:
+    name: Publish the dashboard
+    needs: allure
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
