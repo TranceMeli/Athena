@@ -1,5 +1,23 @@
 # ATHENA
 
+![Nuxt](https://img.shields.io/badge/Nuxt-4-00DC82?logo=nuxt&logoColor=white&style=for-the-badge&logoSize=auto)
+![Vue](https://img.shields.io/badge/Vue-3-42B883?logo=vuedotjs&logoColor=white&style=for-the-badge&logoSize=auto)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white&style=for-the-badge&logoSize=auto)
+![SCSS](https://img.shields.io/badge/SCSS-design%20tokens-CC6699?logo=sass&logoColor=white&style=for-the-badge&logoSize=auto)
+![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white&style=for-the-badge&logoSize=auto)
+![ASP.NET Core](https://img.shields.io/badge/ASP.NET%20Core-10-512BD4?logo=dotnet&logoColor=white&style=for-the-badge&logoSize=auto)
+![EF Core](https://img.shields.io/badge/EF%20Core-10-512BD4?logo=dotnet&logoColor=white&style=for-the-badge&logoSize=auto)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white&style=for-the-badge&logoSize=auto)
+![Docker Compose](https://img.shields.io/badge/Docker%20Compose-dev%20setup-2496ED?logo=docker&logoColor=white&style=for-the-badge&logoSize=auto)
+![Caddy](https://img.shields.io/badge/Caddy-2-1F88C0?logo=caddy&logoColor=white&style=for-the-badge&logoSize=auto)
+
+[![CI](https://img.shields.io/github/actions/workflow/status/TranceMeli/Athena/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white&style=for-the-badge&logoSize=auto)](https://github.com/TranceMeli/Athena/actions/workflows/ci.yml)
+[![Test dashboard](https://img.shields.io/badge/Test%20dashboard-live-8E2F8C?logo=githubpages&logoColor=white&style=for-the-badge&logoSize=auto)](https://trancemeli.github.io/Athena/)
+[![Allure report](https://img.shields.io/badge/Allure%20report-open-6A1F68?style=for-the-badge&logoSize=auto)](https://trancemeli.github.io/Athena/report/)
+![xUnit](https://img.shields.io/badge/xUnit-API%20tests-512BD4?logo=dotnet&logoColor=white&style=for-the-badge&logoSize=auto)
+![Vitest](https://img.shields.io/badge/Vitest-5-6E9F18?logo=vitest&logoColor=white&style=for-the-badge&logoSize=auto)
+![Playwright](https://img.shields.io/badge/Playwright-E2E-2EAD33?style=for-the-badge&logoSize=auto)
+
 Platform for creative portfolios (working title). Vue/Nuxt frontend, ASP.NET Core API (.NET 10), PostgreSQL, S3-compatible media storage.
 
 Status: **Phase 6 complete** (accounts, profiles, works with visibility and friend link, Discover with filters, zoom viewer, display preferences, audio works with player; upload wizard, collections and series, highlights, favorites and follows; comments with moderation, inquiry form, sharing; studio overview, account deletion, data export, cleanup job including orphaned media; plus MFA, security log, storage limit, ZIP export, hardened sign-in, imprint and privacy pages; Phase 7 is next). Overview of all documents: [docs/documents.md](docs/documents.md). Build phases and privacy plan: [docs/build-phases.md](docs/build-phases.md), diagrams: [docs/diagrams/](docs/diagrams/).
