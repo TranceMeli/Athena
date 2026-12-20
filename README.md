@@ -2,7 +2,7 @@
 
 Platform for creative portfolios (working title). Vue/Nuxt frontend, ASP.NET Core API (.NET 10), PostgreSQL, S3-compatible media storage.
 
-Status: **Phase 6 complete** (accounts, profiles, works with visibility and friend link, Discover with filters, zoom viewer, display preferences, audio works with player; upload wizard, collections and series, highlights, favorites and follows; comments with moderation, inquiry form, sharing; studio overview, account deletion, data export, cleanup job including orphaned media; plus MFA, security log, storage limit, ZIP export, hardened sign-in, imprint and privacy pages; Phase 7 is next). Build phases and privacy plan: [docs/build-phases.md](docs/build-phases.md), diagrams: [docs/diagrams/](docs/diagrams/).
+Status: **Phase 6 complete** (accounts, profiles, works with visibility and friend link, Discover with filters, zoom viewer, display preferences, audio works with player; upload wizard, collections and series, highlights, favorites and follows; comments with moderation, inquiry form, sharing; studio overview, account deletion, data export, cleanup job including orphaned media; plus MFA, security log, storage limit, ZIP export, hardened sign-in, imprint and privacy pages; Phase 7 is next). Overview of all documents: [docs/documents.md](docs/documents.md). Build phases and privacy plan: [docs/build-phases.md](docs/build-phases.md), diagrams: [docs/diagrams/](docs/diagrams/).
 
 ## Screenshots
 
